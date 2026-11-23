@@ -2,12 +2,49 @@
 
 namespace Database\Seeders;
 
+use App\Models\Permission;
+use App\Models\Role;
 use Illuminate\Database\Seeder;
 
 class DatabaseSeeder extends Seeder
 {
     public function run(): void
     {
-        // No default administrator is seeded. Create privileged accounts explicitly.
+        $permissions = [
+            'pages.view' => ['View pages', 'pages'],
+            'pages.create' => ['Create pages', 'pages'],
+            'pages.update' => ['Update draft pages', 'pages'],
+            'pages.submit_review' => ['Submit pages for review', 'publishing'],
+            'pages.approve' => ['Approve page revisions', 'publishing'],
+            'pages.publish' => ['Publish approved pages', 'publishing'],
+            'pages.archive' => ['Archive pages', 'pages'],
+        ];
+
+        $permissionModels = [];
+        foreach ($permissions as $slug => [$name, $module]) {
+            $permissionModels[$slug] = Permission::query()->firstOrCreate(
+                ['slug' => $slug],
+                ['name' => $name, 'module' => $module]
+            );
+        }
+
+        $rolePermissions = [
+            'super-admin' => array_keys($permissions),
+            'website-administrator' => array_keys($permissions),
+            'content-manager' => ['pages.view', 'pages.create', 'pages.update', 'pages.submit_review'],
+            'reviewer' => ['pages.view', 'pages.approve'],
+            'publisher' => ['pages.view', 'pages.publish'],
+        ];
+
+        foreach ($rolePermissions as $slug => $permissionSlugs) {
+            $role = Role::query()->firstOrCreate(
+                ['slug' => $slug],
+                ['name' => str($slug)->replace('-', ' ')->title()->toString()]
+            );
+
+            $role->permissions()->syncWithoutDetaching(
+                collect($permissionSlugs)->map(fn (string $permission) => $permissionModels[$permission]->id)->all()
+            );
+        }
     }
 }

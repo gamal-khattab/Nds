@@ -4,7 +4,7 @@ Status: logical schema proposal for the Laravel/PostgreSQL implementation. No mi
 
 ## Core entities
 - `users`: dashboard identities, status and authentication fields.
-- `roles`, `permissions`, `role_user`, `permission_role`: server-enforced access control.
+- `roles`, `permissions`, `role_user`, `permission_role`: server-enforced page-management access control.
 - `markets`: stable codes `sa` and `eg`, display metadata and default locale.
 - `locales`: stable codes `ar` and `en`, direction and enabled status.
 - `pages`: stable content identity, slug, type, status, market scope, author and timestamps.

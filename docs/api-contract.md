@@ -14,6 +14,7 @@ Status: implementation contract; Laravel runtime is not bootstrapped yet.
 ## Public endpoints
 | Method | Endpoint | Purpose |
 |---|---|---|
+| GET | `/health` | API service health |
 | GET | `/public/site?market=sa&locale=ar` | Public site settings for one market and locale |
 | GET | `/public/pages/{slug}?market=sa&locale=ar` | Published page resolved to one locale |
 | GET | `/public/services?market=sa&locale=en` | Published services |
@@ -23,11 +24,20 @@ Status: implementation contract; Laravel runtime is not bootstrapped yet.
 | POST | `/public/contact` | Validated public inquiry submission |
 
 ## Admin endpoints
-All endpoints below require authentication. Mutations require a matching Laravel policy and are audited.
+All endpoints below require a valid Sanctum bearer token. Page operations are authorized through Laravel PagePolicy and role-permission assignments. Current implementation creates immutable page revision snapshots; a general audit-event stream is still pending. Editing is restricted to draft pages so approved/published content cannot be silently modified.
 
 | Method | Endpoint | Purpose |
 |---|---|---|
+| POST | `/auth/login` | Issue a Sanctum access token (rate limited) |
+| GET | `/auth/me` | Current authenticated user |
+| POST | `/auth/logout` | Revoke the current access token |
 | GET/POST | `/admin/pages` | List/create pages |
+| GET/PATCH | `/admin/pages/{id}` | Read/update draft page |
+| POST | `/admin/pages/{id}/submit-review` | Submit a draft for review |
+| POST | `/admin/pages/{id}/approve` | Approve a revision |
+| POST | `/admin/pages/{id}/publish` | Publish an approved page |
+| POST | `/admin/pages/{id}/archive` | Archive a page |
+| GET | `/admin/pages/{id}/revisions` | Read immutable revision snapshots |
 | GET/PATCH/DELETE | `/admin/pages/{id}` | Read/update/archive a page |
 | POST | `/admin/pages/{id}/submit-review` | Submit a draft for review |
 | POST | `/admin/pages/{id}/approve` | Approve a revision |
@@ -68,10 +78,10 @@ Admin page writes carry both locale objects in one request. Either locale may be
 The server validates locale keys, market scope, slug uniqueness, content length and publishing requirements. The public resolver selects exactly one translation using the requested locale.
 
 ## Publishing invariants
-1. Only authorized reviewers can approve; only authorized publishers can publish.
+1. Only users with the matching server-side permission can create, view, update, review, approve, publish or archive pages.
 2. A page cannot be published until every required locale for its selected market scope passes validation.
 3. Draft and review content never appears on public endpoints.
-4. Every mutation creates an audit event and immutable revision snapshot.
+4. Page mutations and workflow transitions create immutable revision snapshots. A cross-module audit-event stream remains a future requirement.
 5. Scheduled publishing stores timestamps in UTC and evaluates them consistently.
 6. Publishing invalidates the relevant market/locale cache keys only after the database transaction commits.
 

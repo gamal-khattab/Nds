@@ -1,0 +1,248 @@
+<?php
+
+namespace App\Http\Controllers\Api;
+
+use App\Http\Controllers\Controller;
+use App\Models\Page;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
+use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
+use Symfony\Component\HttpKernel\Exception\ConflictHttpException;
+
+class AdminPageController extends Controller
+{
+    public function index(Request $request): JsonResponse
+    {
+        Gate::authorize('viewAny', Page::class);
+        $filters = $request->validate([
+            'market' => ['sometimes', 'string', 'in:sa,eg'],
+            'status' => ['sometimes', 'string', 'in:draft,in_review,approved,scheduled,published,archived'],
+            'q' => ['sometimes', 'string', 'max:120'],
+            'per_page' => ['sometimes', 'integer', 'min:1', 'max:100'],
+        ]);
+
+        $pages = Page::query()
+            ->with('translations')
+            ->when($filters['market'] ?? null, fn (Builder $query, string $market) => $query->whereJsonContains('market_scope', $market))
+            ->when($filters['status'] ?? null, fn (Builder $query, string $status) => $query->where('status', $status))
+            ->when($filters['q'] ?? null, function (Builder $query, string $term): void {
+                $needle = '%'.mb_strtolower($term).'%';
+                $query->where(function (Builder $nested) use ($needle): void {
+                    $nested->whereRaw('LOWER(slug) LIKE ?', [$needle])
+                        ->orWhereHas('translations', fn (Builder $translations) => $translations->whereRaw('LOWER(title) LIKE ?', [$needle]));
+                });
+            })
+            ->latest('updated_at')
+            ->paginate($filters['per_page'] ?? 20);
+
+        return response()->json($pages);
+    }
+
+    public function store(Request $request): JsonResponse
+    {
+        Gate::authorize('create', Page::class);
+        $validated = $this->validatePage($request, true);
+
+        $page = DB::transaction(function () use ($validated, $request): Page {
+            $page = Page::query()->create([
+                'slug' => $validated['slug'],
+                'type' => $validated['type'] ?? 'page',
+                'status' => 'draft',
+                'market_scope' => $validated['market_scope'],
+                'created_by' => $request->user()->id,
+                'updated_by' => $request->user()->id,
+            ]);
+            $this->syncTranslations($page, $validated['translations']);
+            $this->createRevision($page, $request->user()->id);
+
+            return $page->load('translations');
+        });
+
+        return response()->json(['data' => $page], 201);
+    }
+
+    public function show(Page $page): JsonResponse
+    {
+        Gate::authorize('view', $page);
+
+        return response()->json(['data' => $page->load(['translations', 'revisions'])]);
+    }
+
+    public function update(Request $request, Page $page): JsonResponse
+    {
+        Gate::authorize('update', $page);
+
+        if ($page->status !== 'draft') {
+            throw new ConflictHttpException('Only draft pages can be edited. Create a new draft revision before changing reviewed or published content.');
+        }
+
+        $validated = $this->validatePage($request, false);
+        $page = DB::transaction(function () use ($page, $validated, $request): Page {
+            $page->fill([
+                'slug' => $validated['slug'] ?? $page->slug,
+                'type' => $validated['type'] ?? $page->type,
+                'market_scope' => $validated['market_scope'] ?? $page->market_scope,
+                'updated_by' => $request->user()->id,
+            ])->save();
+
+            if (isset($validated['translations'])) {
+                $this->syncTranslations($page, $validated['translations']);
+            }
+
+            $this->createRevision($page, $request->user()->id);
+
+            return $page->load('translations');
+        });
+
+        return response()->json(['data' => $page]);
+    }
+
+    public function submitForReview(Request $request, Page $page): JsonResponse
+    {
+        Gate::authorize('submitForReview', $page);
+        $this->assertStatus($page, 'draft');
+        $page->update(['status' => 'in_review', 'updated_by' => $request->user()->id]);
+        $this->createRevision($page, $request->user()->id);
+
+        return response()->json(['data' => $page->fresh('translations')]);
+    }
+
+    public function approve(Request $request, Page $page): JsonResponse
+    {
+        Gate::authorize('approve', $page);
+        $this->assertStatus($page, 'in_review');
+        $page->update(['status' => 'approved', 'updated_by' => $request->user()->id]);
+        $this->createRevision($page, $request->user()->id);
+
+        return response()->json(['data' => $page->fresh('translations')]);
+    }
+
+    public function publish(Request $request, Page $page): JsonResponse
+    {
+        Gate::authorize('publish', $page);
+        $this->assertStatus($page, 'approved');
+
+        $completeLocales = $page->translations()
+            ->whereIn('locale', ['ar', 'en'])
+            ->whereNotNull('title')
+            ->where('title', '!=', '')
+            ->whereNotNull('summary')
+            ->where('summary', '!=', '')
+            ->pluck('locale')
+            ->all();
+        $missingLocales = array_values(array_diff(['ar', 'en'], $completeLocales));
+
+        if ($missingLocales !== []) {
+            throw ValidationException::withMessages([
+                'translations' => ['Publishing requires a title and summary in Arabic and English. Missing or incomplete: '.implode(', ', $missingLocales)],
+            ]);
+        }
+
+        $page->update([
+            'status' => 'published',
+            'published_at' => now(),
+            'updated_by' => $request->user()->id,
+        ]);
+        $this->createRevision($page, $request->user()->id);
+
+        return response()->json(['data' => $page->fresh('translations')]);
+    }
+
+    public function archive(Request $request, Page $page): JsonResponse
+    {
+        Gate::authorize('archive', $page);
+
+        if ($page->status === 'archived') {
+            throw new ConflictHttpException('This page is already archived.');
+        }
+
+        $page->update(['status' => 'archived', 'updated_by' => $request->user()->id]);
+        $this->createRevision($page, $request->user()->id);
+
+        return response()->json(['data' => $page->fresh('translations')]);
+    }
+
+    public function revisions(Page $page): JsonResponse
+    {
+        Gate::authorize('viewRevisions', $page);
+
+        return response()->json(['data' => $page->revisions()->get()]);
+    }
+
+    private function validatePage(Request $request, bool $creating): array
+    {
+        $boundPage = $request->route('page');
+        $ignoreId = $boundPage instanceof Page ? $boundPage->id : null;
+        $type = $request->input('type', $boundPage instanceof Page ? $boundPage->type : 'page');
+
+        $validated = $request->validate([
+            'slug' => [
+                $creating ? 'required' : 'sometimes',
+                'string',
+                'max:160',
+                'regex:/^[a-z0-9]+(?:-[a-z0-9]+)*$/',
+                Rule::unique('pages', 'slug')->where(fn ($query) => $query->where('type', $type))->ignore($ignoreId),
+            ],
+            'type' => ['sometimes', 'string', 'max:40'],
+            'market_scope' => [$creating ? 'required' : 'sometimes', 'array', 'min:1'],
+            'market_scope.*' => ['required', 'string', 'in:sa,eg', 'distinct'],
+            'translations' => [$creating ? 'required' : 'sometimes', 'array', 'min:1'],
+            'translations.*' => ['array'],
+            'translations.*.title' => ['required_with:translations.*', 'string', 'max:180'],
+            'translations.*.summary' => ['nullable', 'string', 'max:2000'],
+            'translations.*.body' => ['nullable', 'array'],
+            'translations.*.seo_title' => ['nullable', 'string', 'max:180'],
+            'translations.*.seo_description' => ['nullable', 'string', 'max:500'],
+        ]);
+
+        foreach (array_keys($validated['translations'] ?? []) as $locale) {
+            if (! in_array($locale, ['ar', 'en'], true)) {
+                throw ValidationException::withMessages([
+                    'translations' => ['Only ar and en translations are supported.'],
+                ]);
+            }
+        }
+
+        return $validated;
+    }
+
+    private function syncTranslations(Page $page, array $translations): void
+    {
+        foreach ($translations as $locale => $values) {
+            $page->translations()->updateOrCreate(
+                ['locale' => $locale],
+                [
+                    'title' => $values['title'],
+                    'summary' => $values['summary'] ?? null,
+                    'body' => $values['body'] ?? null,
+                    'seo_title' => $values['seo_title'] ?? null,
+                    'seo_description' => $values['seo_description'] ?? null,
+                ]
+            );
+        }
+    }
+
+    private function createRevision(Page $page, int $userId): void
+    {
+        $page->load('translations');
+        $version = ((int) $page->revisions()->max('version')) + 1;
+        $page->revisions()->create([
+            'version' => $version,
+            'status' => $page->status,
+            'snapshot' => $page->toArray(),
+            'created_by' => $userId,
+            'created_at' => now(),
+        ]);
+    }
+
+    private function assertStatus(Page $page, string $expected): void
+    {
+        if ($page->status !== $expected) {
+            throw new ConflictHttpException("Expected page status '{$expected}', received '{$page->status}'.");
+        }
+    }
+}

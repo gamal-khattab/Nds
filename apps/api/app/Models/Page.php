@@ -29,4 +29,9 @@ class Page extends Model
     {
         return $this->hasMany(PageTranslation::class);
     }
+
+    public function revisions(): HasMany
+    {
+        return $this->hasMany(PageRevision::class)->orderByDesc('version');
+    }
 }

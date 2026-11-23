@@ -13,6 +13,7 @@ composer install
 cp .env.example .env
 php artisan key:generate
 php artisan migrate
+php artisan db:seed
 php artisan test
 php artisan serve --host=0.0.0.0 --port=8000
 ```
@@ -26,8 +27,12 @@ Set `NEXT_PUBLIC_API_BASE_URL=http://localhost:8000/api` in the web app environm
 - `POST /api/v1/auth/login` — issue a Sanctum personal access token.
 - `GET /api/v1/auth/me` — authenticated user profile.
 - `POST /api/v1/auth/logout` — revoke the current token.
+- `GET /api/v1/admin/pages` and `POST /api/v1/admin/pages` — permission-protected page listing and draft creation.
+- `GET/PATCH /api/v1/admin/pages/{id}` — read/update draft pages.
+- `POST /api/v1/admin/pages/{id}/submit-review|approve|publish|archive` — controlled workflow transitions.
+- `GET /api/v1/admin/pages/{id}/revisions` — immutable page revision history.
 
-No administrator account is seeded automatically. Create a user through a controlled local provisioning process. Do not expose the token response to browser local storage; the Next.js server-side/BFF integration must protect it before enabling the admin UI in production.
+The database seeder creates the initial role and permission catalogue but no administrator account. Create privileged users through a controlled local provisioning process, then assign a role. Do not expose the token response to browser local storage; the Next.js server-side/BFF integration must protect it before enabling the admin UI in production.
 
 ## Important boundaries
 
