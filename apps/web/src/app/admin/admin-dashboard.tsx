@@ -1,7 +1,6 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import "./admin.css";
 
 type SectionKey = "overview" | "pages" | "navigation" | "services" | "industries" | "projects" | "news" | "media" | "leads" | "seo" | "markets" | "users" | "publishing" | "activity" | "settings";
 
@@ -32,7 +31,7 @@ const sectionDescriptions: Record<SectionKey, string> = {
   projects: "اعرض المشروعات ودراسات الحالة والنتائج المعتمدة.",
   news: "أدر الأخبار والمقالات والإعلانات والتصنيفات.",
   media: "نظّم الصور والملفات والبيانات البديلة وحقوق الاستخدام.",
-  leads: "راجع رسائل التواصل وطلبات الخدمات والعملاء المحتملين.",
+  leads: "راجع رسائل التواصل وطلبات الخدمات والعملاء المحتملون.",
   seo: "تحكم في بيانات محركات البحث والروابط والتحويلات.",
   markets: "أدر إعدادات السعودية ومصر واللغات المتاحة لكل سوق.",
   users: "أدر حسابات الفريق والأدوار ونطاقات الوصول.",
