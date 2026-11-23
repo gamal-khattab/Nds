@@ -1,0 +1,190 @@
+"use client";
+
+import { useEffect, useState } from "react";
+
+type ContentKind = "service" | "industry" | "project" | "article";
+type ContentStatus = "draft" | "in_review" | "approved" | "published" | "archived";
+type ContentItem = {
+  id: number;
+  kind: ContentKind;
+  slug: string;
+  status: ContentStatus;
+  market_scope: Array<"sa" | "eg">;
+  translations: Array<{ locale: string; title: string; summary?: string }>;
+};
+
+const statusLabels: Record<ContentStatus, string> = {
+  draft: "مسودة",
+  in_review: "قيد المراجعة",
+  approved: "معتمد",
+  published: "منشور",
+  archived: "مؤرشف"
+};
+
+export default function ContentModule({ kind, label, permissions }: { kind: ContentKind; label: string; permissions: string[] }) {
+  const [items, setItems] = useState<ContentItem[]>([]);
+  const [entryId, setEntryId] = useState<number | null>(null);
+  const [slug, setSlug] = useState("");
+  const [marketScope, setMarketScope] = useState<Array<"sa" | "eg">>(["sa", "eg"]);
+  const [arabicTitle, setArabicTitle] = useState("");
+  const [englishTitle, setEnglishTitle] = useState("");
+  const [arabicSummary, setArabicSummary] = useState("");
+  const [englishSummary, setEnglishSummary] = useState("");
+  const [status, setStatus] = useState<ContentStatus>("draft");
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [notice, setNotice] = useState("");
+
+  const canCreate = permissions.includes("content.create");
+  const canUpdate = permissions.includes("content.update");
+  const canSubmit = permissions.includes("content.submit_review");
+  const canApprove = permissions.includes("content.approve");
+  const canPublish = permissions.includes("content.publish");
+
+  useEffect(() => { void refresh(); }, [kind]);
+
+  async function refresh() {
+    setLoading(true);
+    try {
+      const response = await fetch(`/api/admin/content?kind=${kind}&per_page=50`);
+      const payload = await response.json();
+      if (!response.ok) throw new Error(payload.message ?? "تعذر تحميل المحتوى.");
+      setItems(Array.isArray(payload.data) ? payload.data : []);
+    } catch (error) {
+      setNotice(error instanceof Error ? error.message : "تعذر تحميل المحتوى.");
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  function newEntry() {
+    setEntryId(null);
+    setSlug("");
+    setMarketScope(["sa", "eg"]);
+    setArabicTitle("");
+    setEnglishTitle("");
+    setArabicSummary("");
+    setEnglishSummary("");
+    setStatus("draft");
+    setNotice("");
+  }
+
+  async function openEntry(id: number) {
+    setNotice("");
+    try {
+      const response = await fetch(`/api/admin/content/${id}`);
+      const payload = await response.json();
+      if (!response.ok) throw new Error(payload.message ?? "تعذر فتح السجل.");
+      const entry = payload.data as ContentItem;
+      const ar = entry.translations.find((translation) => translation.locale === "ar");
+      const en = entry.translations.find((translation) => translation.locale === "en");
+      setEntryId(entry.id);
+      setSlug(entry.slug);
+      setMarketScope(entry.market_scope);
+      setStatus(entry.status);
+      setArabicTitle(ar?.title ?? "");
+      setEnglishTitle(en?.title ?? "");
+      setArabicSummary(ar?.summary ?? "");
+      setEnglishSummary(en?.summary ?? "");
+    } catch (error) {
+      setNotice(error instanceof Error ? error.message : "تعذر فتح السجل.");
+    }
+  }
+
+  async function save() {
+    if (!slug.trim() || marketScope.length === 0) {
+      setNotice("أدخل الرابط وحدد سوقًا واحدًا على الأقل.");
+      return;
+    }
+    setSaving(true);
+    setNotice("");
+    try {
+      const response = await fetch(entryId ? `/api/admin/content/${entryId}` : "/api/admin/content", {
+        method: entryId ? "PATCH" : "POST",
+        headers: { "Content-Type": "application/json", Accept: "application/json" },
+        body: JSON.stringify({
+          kind,
+          slug: slug.trim(),
+          market_scope: marketScope,
+          translations: {
+            ar: { title: arabicTitle, summary: arabicSummary },
+            en: { title: englishTitle, summary: englishSummary }
+          }
+        })
+      });
+      const payload = await response.json();
+      if (!response.ok) {
+        const detail = payload.errors ? Object.values(payload.errors as Record<string, string[]>).flat().join(" · ") : payload.message;
+        throw new Error(detail ?? "تعذر حفظ المحتوى.");
+      }
+      setEntryId(payload.data.id);
+      setStatus(payload.data.status);
+      setNotice("تم حفظ المسودة وتسجيل إصدار جديد.");
+      await refresh();
+    } catch (error) {
+      setNotice(error instanceof Error ? error.message : "تعذر حفظ المحتوى.");
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  async function workflow(action: "submit-review" | "approve" | "publish") {
+    if (!entryId) return;
+    setSaving(true);
+    setNotice("");
+    try {
+      const response = await fetch(`/api/admin/content/${entryId}/${action}`, { method: "POST" });
+      const payload = await response.json();
+      if (!response.ok) {
+        const detail = payload.errors ? Object.values(payload.errors as Record<string, string[]>).flat().join(" · ") : payload.message;
+        throw new Error(detail ?? "تعذر تنفيذ الإجراء.");
+      }
+      setStatus(payload.data.status);
+      setNotice(({ "submit-review": "تم إرسال المحتوى للمراجعة.", approve: "تم اعتماد المحتوى.", publish: "تم نشر المحتوى." })[action]);
+      await refresh();
+    } catch (error) {
+      setNotice(error instanceof Error ? error.message : "تعذر تنفيذ الإجراء.");
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  return (
+    <section className="content-module">
+      <div className="content-module-header">
+        <div><h2>{label}</h2><p>إدارة المحتوى والترجمات والأسواق من مساحة واحدة.</p></div>
+        <button className="gold-button" onClick={newEntry} disabled={!canCreate}>＋ إضافة سجل</button>
+      </div>
+      <div className="content-module-grid">
+        <div className="content-list-card">
+          <h3>السجلات الحالية</h3>
+          {loading ? <p className="content-empty">جارٍ التحميل...</p> : items.length === 0 ? <p className="content-empty">لا توجد سجلات في هذا القسم بعد.</p> : items.map((item) => (
+            <button key={item.id} className={`content-list-row ${entryId === item.id ? "selected" : ""}`} onClick={() => openEntry(item.id)}>
+              <span><strong>{item.translations.find((translation) => translation.locale === "ar")?.title ?? item.slug}</strong><small dir="ltr">{item.slug}</small></span>
+              <i className={`content-status status-${item.status}`}>{statusLabels[item.status]}</i>
+            </button>
+          ))}
+        </div>
+        <div className="content-editor-card">
+          <div className="content-editor-head"><div><h3>{entryId ? "تحرير السجل" : "سجل جديد"}</h3><p>أدخل المحتوى العربي والإنجليزي معًا.</p></div><span className="content-status status-draft">{statusLabels[status]}</span></div>
+          <label className="content-slug">الرابط <input value={slug} onChange={(event) => setSlug(event.target.value)} dir="ltr" placeholder="content-slug" /></label>
+          <div className="content-market">
+            <label><input type="checkbox" checked={marketScope.includes("sa")} onChange={(event) => setMarketScope((current) => event.target.checked ? [...current, "sa"] : current.filter((item) => item !== "sa"))} /> السعودية</label>
+            <label><input type="checkbox" checked={marketScope.includes("eg")} onChange={(event) => setMarketScope((current) => event.target.checked ? [...current, "eg"] : current.filter((item) => item !== "eg"))} /> مصر</label>
+          </div>
+          <div className="content-translation-grid">
+            <div dir="rtl"><h4>العربية</h4><label>العنوان<input value={arabicTitle} onChange={(event) => setArabicTitle(event.target.value)} /></label><label>الوصف<textarea rows={4} value={arabicSummary} onChange={(event) => setArabicSummary(event.target.value)} /></label></div>
+            <div dir="ltr"><h4>English</h4><label>Title<input value={englishTitle} onChange={(event) => setEnglishTitle(event.target.value)} /></label><label>Summary<textarea rows={4} value={englishSummary} onChange={(event) => setEnglishSummary(event.target.value)} /></label></div>
+          </div>
+          {notice && <p className="content-notice" role="status">{notice}</p>}
+          <div className="content-actions">
+            <button className="gold-button" onClick={save} disabled={saving || !canCreate && !entryId || Boolean(entryId && (!canUpdate || status !== "draft"))}>{saving ? "جارٍ الحفظ..." : "حفظ المسودة"}</button>
+            {entryId && status === "draft" && canSubmit && <button className="outline-button" onClick={() => workflow("submit-review")} disabled={saving}>إرسال للمراجعة</button>}
+            {entryId && status === "in_review" && canApprove && <button className="outline-button" onClick={() => workflow("approve")} disabled={saving}>اعتماد</button>}
+            {entryId && status === "approved" && canPublish && <button className="outline-button" onClick={() => workflow("publish")} disabled={saving}>نشر</button>}
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}

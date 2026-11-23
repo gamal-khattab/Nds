@@ -76,3 +76,41 @@ export async function getPublicSite(
     return { kind: "unavailable" };
   }
 }
+
+export interface PublicContentItem {
+  id: number;
+  slug: string;
+  kind: string;
+  featured: boolean;
+  title: string;
+  summary?: string | null;
+  body?: Record<string, unknown> | null;
+  seo_title?: string | null;
+  seo_description?: string | null;
+}
+
+export async function getPublicContent(
+  collection: "services" | "industries" | "projects" | "articles",
+  market: MarketCode,
+  locale: LocaleCode
+): Promise<PublicContentItem[]> {
+  const siteEndpoint = getApiEndpoint();
+  if (!siteEndpoint) return [];
+
+  const endpoint = siteEndpoint.replace(/\/public\/site$/, `/public/${collection}`);
+  const url = new URL(endpoint);
+  url.searchParams.set("market", market);
+  url.searchParams.set("locale", locale);
+
+  try {
+    const response = await fetch(url, {
+      headers: { Accept: "application/json" },
+      cache: "no-store"
+    });
+    if (!response.ok) return [];
+    const payload = await response.json() as { data?: PublicContentItem[] };
+    return Array.isArray(payload.data) ? payload.data : [];
+  } catch {
+    return [];
+  }
+}

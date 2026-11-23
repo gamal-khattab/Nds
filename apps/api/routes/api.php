@@ -1,9 +1,11 @@
 <?php
 
+use App\Http\Controllers\Api\AdminContentController;
 use App\Http\Controllers\Api\AdminLeadController;
 use App\Http\Controllers\Api\AdminPageController;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\PublicContactController;
+use App\Http\Controllers\Api\PublicContentController;
 use App\Http\Controllers\Api\PublicSiteController;
 use Illuminate\Support\Facades\Route;
 
@@ -15,6 +17,8 @@ Route::prefix('v1')->group(function (): void {
     ]));
 
     Route::get('/public/site', [PublicSiteController::class, 'show']);
+    Route::get('/public/{collection}', [PublicContentController::class, 'index'])
+        ->whereIn('collection', ['services', 'industries', 'projects', 'articles']);
     Route::middleware('throttle:5,1')->post('/public/contact', [PublicContactController::class, 'store']);
 
     Route::middleware('throttle:5,1')->post('/auth/login', [AuthController::class, 'login']);
@@ -32,6 +36,14 @@ Route::prefix('v1')->group(function (): void {
             Route::post('/pages/{page}/publish', [AdminPageController::class, 'publish']);
             Route::post('/pages/{page}/archive', [AdminPageController::class, 'archive']);
             Route::get('/pages/{page}/revisions', [AdminPageController::class, 'revisions']);
+
+            Route::get('/content', [AdminContentController::class, 'index']);
+            Route::post('/content', [AdminContentController::class, 'store']);
+            Route::get('/content/{entry}', [AdminContentController::class, 'show']);
+            Route::patch('/content/{entry}', [AdminContentController::class, 'update']);
+            Route::post('/content/{entry}/submit-review', [AdminContentController::class, 'submitForReview']);
+            Route::post('/content/{entry}/approve', [AdminContentController::class, 'approve']);
+            Route::post('/content/{entry}/publish', [AdminContentController::class, 'publish']);
 
             Route::get('/leads', [AdminLeadController::class, 'index']);
             Route::patch('/leads/{lead}', [AdminLeadController::class, 'update']);

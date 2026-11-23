@@ -17,6 +17,10 @@ Status: Laravel 13 API foundation and page-management workflow are implemented; 
 |---|---|---|
 | GET | `/health` | API service health |
 | GET | `/public/site?market=sa&locale=ar` | Published home page for one market and locale |
+| GET | `/public/services?market=sa&locale=ar` | Published services |
+| GET | `/public/industries?market=sa&locale=ar` | Published industries |
+| GET | `/public/projects?market=sa&locale=en` | Published projects/case studies |
+| GET | `/public/articles?market=eg&locale=ar` | Published articles and news |
 | POST | `/public/contact` | Validated public inquiry; rate-limited and consent-required |
 
 ## Implemented authentication endpoints
@@ -44,6 +48,12 @@ All require authentication. Page operations are authorized by `PagePolicy` using
 | POST | `/admin/pages/{id}/publish` | `pages.publish`; approved → published |
 | POST | `/admin/pages/{id}/archive` | `pages.archive`; archive a page |
 | GET | `/admin/pages/{id}/revisions` | `pages.view`; immutable revision snapshots |
+| GET | `/admin/content?kind=service` | `content.view`; list services, industries, projects or articles |
+| POST | `/admin/content` | `content.create`; create a bilingual draft |
+| GET/PATCH | `/admin/content/{id}` | `content.view/update`; read/update a draft |
+| POST | `/admin/content/{id}/submit-review` | `content.submit_review`; submit draft |
+| POST | `/admin/content/{id}/approve` | `content.approve`; approve draft |
+| POST | `/admin/content/{id}/publish` | `content.publish`; publish approved entry |
 | GET | `/admin/leads` | `leads.view`; filter/search contact inquiries |
 | PATCH | `/admin/leads/{id}` | `leads.manage`; update status and assignment |
 

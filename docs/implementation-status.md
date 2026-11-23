@@ -10,29 +10,30 @@ Last updated: 2026-11-23
 
 ## Delivered
 - Public Next.js market/locale routes with correct document language/direction and no silent translation fallback.
-- Public localized contact form connected through the Next.js BFF to Laravel.
+- Public homepage consumes CMS content for services, industries, projects and articles, plus a bilingual contact form.
 - Laravel API with PostgreSQL configuration, Sanctum authentication and health endpoint.
-- CMS schema for pages, translations and immutable revisions; public home resolver scoped to market and locale.
-- Role/permission tables and policies for pages and contact leads.
-- Page APIs for list/create/read/draft update, review, approval, publish, archive and revisions.
+- CMS page schema, bilingual translations, immutable revisions and protected page workflow.
+- Shared content engine for services, industries, projects and articles with translations and revision snapshots.
+- Public content endpoints scoped by market and locale; draft content is not public.
+- Role/permission tables and policies for pages, content collections and leads.
 - Admin login with HttpOnly cookie, protected dashboard and same-origin API proxy.
-- Dashboard page library, bilingual editor, draft persistence and permission-controlled workflow buttons.
-- Public contact submission with validation, consent requirement, rate limit and honeypot.
-- Leads inbox API with market/status/search filters and permission-controlled status/assignment updates.
-- Leads manager role and permission catalogue seeded without creating a default account.
+- Dashboard page library, bilingual editor, draft persistence and workflow controls.
+- Content management screens for services, industries, projects and news, using the shared API.
+- Public contact intake with consent validation, rate limiting and honeypot.
+- Leads inbox with search/filters and permission-controlled status updates.
 - GitHub Actions CI for web and API.
 
 ## Verified
-- Web CI for commit `6751b33388d7ac6ee5913f3737d06016c1b6da19`: TypeScript check and Next.js production build passed.
-- API CI for commit `f4fcad53cf26b39e6e51f6f3c7ece51c6b790f6f`: 11 tests passed (35 assertions).
-- API and web lead/contact changes are newer than the last successful CI runs and require fresh runs before being treated as verified.
+- Web CI for commit `6751b33388d7ac6ee5913f3737d06016c1b6da19`: TypeScript and Next.js production build passed.
+- API CI for commit `b660d244bc92a4757df6f9f21b04b1bf8c674b1e`: 18 tests passed (55 assertions).
+- The shared content engine, public collection pages and new admin screens are newer than those successful runs; fresh CI runs are required.
 
 ## Not yet production-complete
 - No administrator account is seeded; a named admin must be provisioned securely and assigned a role.
 - No live PostgreSQL deployment, browser E2E test or production deployment has been run.
 - No user/role administration UI.
-- No draft-copy mechanism for editing published pages; current policy locks non-draft content.
-- No reusable sections, navigation editor, services, industries, projects, news, media upload, SEO manager or global settings APIs.
+- No draft-copy mechanism for editing published content; current policy locks non-draft content.
+- No reusable sections, navigation editor, media upload, SEO manager or global settings APIs.
 - No scheduled publishing worker, cache revalidation pipeline or cross-module audit-event stream.
 - Dashboard overview KPIs remain illustrative until connected to reporting endpoints.
 

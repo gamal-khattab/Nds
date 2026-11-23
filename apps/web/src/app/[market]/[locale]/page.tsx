@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { getPublicSite, type LocaleCode, type MarketCode } from "@/lib/content-api";
+import { getPublicContent, getPublicSite, type LocaleCode, type MarketCode, type PublicContentItem } from "@/lib/content-api";
 import styles from "./page.module.css";
 import ContactForm from "./contact-form";
 
@@ -74,6 +74,12 @@ export default async function LocalizedHomePage({ params }: PageProps) {
 
   const site = result.data;
   const hero = site.hero!;
+  const [services, industries, projects, articles] = await Promise.all([
+    getPublicContent("services", market, locale),
+    getPublicContent("industries", market, locale),
+    getPublicContent("projects", market, locale),
+    getPublicContent("articles", market, locale)
+  ]);
 
   return (
     <main className={styles.site} lang={locale} dir={direction}>
@@ -95,10 +101,34 @@ export default async function LocalizedHomePage({ params }: PageProps) {
           <a className={styles.cta} href={hero.primary_cta_url}>{hero.primary_cta_label}</a>
         )}
       </section>
+      <ContentSection title={locale === "ar" ? "خدماتنا وحلولنا" : "Services & Solutions"} items={services} />
+      <ContentSection title={locale === "ar" ? "القطاعات التي نخدمها" : "Industries"} items={industries} />
+      <ContentSection title={locale === "ar" ? "مشروعات مختارة" : "Selected Projects"} items={projects} />
+      <ContentSection title={locale === "ar" ? "الأخبار والرؤى" : "News & Insights"} items={articles} />
       <ContactForm market={market} locale={locale} />
       <footer className={styles.footer}>
         {site.footer_text ?? `© ${new Date().getFullYear()} NDS Technology`}
       </footer>
     </main>
+  );
+}
+
+
+function ContentSection({ title, items }: { title: string; items: PublicContentItem[] }) {
+  if (items.length === 0) return null;
+
+  return (
+    <section className={styles.contentSection}>
+      <div className={styles.contentSectionHead}><h2>{title}</h2><span>{String(items.length).padStart(2, "0")}</span></div>
+      <div className={styles.contentGrid}>
+        {items.map((item) => (
+          <article className={styles.contentCard} key={item.id}>
+            <span>{item.featured ? "FEATURED" : item.kind.toUpperCase()}</span>
+            <h3>{item.title}</h3>
+            {item.summary && <p>{item.summary}</p>}
+          </article>
+        ))}
+      </div>
+    </section>
   );
 }

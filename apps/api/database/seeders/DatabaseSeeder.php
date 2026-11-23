@@ -18,6 +18,12 @@ class DatabaseSeeder extends Seeder
             'pages.approve' => ['Approve page revisions', 'publishing'],
             'pages.publish' => ['Publish approved pages', 'publishing'],
             'pages.archive' => ['Archive pages', 'pages'],
+            'content.view' => ['View content entries', 'content'],
+            'content.create' => ['Create content entries', 'content'],
+            'content.update' => ['Update draft content', 'content'],
+            'content.submit_review' => ['Submit content for review', 'publishing'],
+            'content.approve' => ['Approve content entries', 'publishing'],
+            'content.publish' => ['Publish content entries', 'publishing'],
             'leads.view' => ['View contact leads', 'leads'],
             'leads.manage' => ['Manage contact leads', 'leads'],
         ];
@@ -33,9 +39,9 @@ class DatabaseSeeder extends Seeder
         $rolePermissions = [
             'super-admin' => array_keys($permissions),
             'website-administrator' => array_keys($permissions),
-            'content-manager' => ['pages.view', 'pages.create', 'pages.update', 'pages.submit_review'],
-            'reviewer' => ['pages.view', 'pages.approve'],
-            'publisher' => ['pages.view', 'pages.publish'],
+            'content-manager' => ['pages.view', 'pages.create', 'pages.update', 'pages.submit_review', 'content.view', 'content.create', 'content.update', 'content.submit_review'],
+            'reviewer' => ['pages.view', 'pages.approve', 'content.view', 'content.approve'],
+            'publisher' => ['pages.view', 'pages.publish', 'content.view', 'content.publish'],
             'leads-manager' => ['leads.view', 'leads.manage'],
         ];
 

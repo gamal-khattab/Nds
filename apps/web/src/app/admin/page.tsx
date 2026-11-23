@@ -13,7 +13,7 @@ export const metadata: Metadata = {
 export default async function AdminPage() {
   const user = await getAdminSession();
   if (!user) redirect("/admin/login");
-  if (!user.permissions.includes("pages.view") && !user.permissions.includes("leads.view")) notFound();
+  if (!user.permissions.includes("pages.view") && !user.permissions.includes("leads.view") && !user.permissions.includes("content.view")) notFound();
 
   return <AdminDashboard userName={user.name} permissions={user.permissions} />;
 }

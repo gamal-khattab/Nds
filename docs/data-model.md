@@ -12,6 +12,7 @@ Status: logical schema proposal for the Laravel/PostgreSQL implementation. No mi
 - `page_revisions`: immutable JSON snapshots of content and translation state.
 - `media_assets`: storage key, MIME type, size, dimensions, checksum, alt text by locale and uploader.
 - `contact_leads`: public inquiries, consent timestamp, market/locale, assignment and workflow status.
+- `content_entries`, `content_entry_translations`, `content_entry_revisions`: shared bilingual content engine for services, industries, projects and articles.
 - `audit_events`: actor, action, subject, before/after metadata, request correlation ID and timestamp.
 - `site_settings`: typed key/value settings scoped globally or to a market/locale.
 

@@ -52,3 +52,12 @@ The seeder creates roles and permissions only; it never creates a default user o
 - Status/assignment updates: `PATCH /api/v1/admin/leads/{id}` requires `leads.manage`.
 - The public endpoint requires explicit consent, validates market/locale, rate-limits requests and uses a honeypot field. Raw IP addresses are not stored.
 - Run `php artisan db:seed` to add the `leads-manager` role and its permissions. No user is created automatically.
+
+## Content collections
+
+- Admin list/create: `GET/POST /api/v1/admin/content` (include `kind=service|industry|project|article` for listing).
+- Admin read/update: `GET/PATCH /api/v1/admin/content/{id}`.
+- Workflow: `POST /api/v1/admin/content/{id}/submit-review|approve|publish`.
+- Public reads: `GET /api/v1/public/services|industries|projects|articles?market=sa&locale=ar`.
+- Content permissions are seeded under `content.view/create/update/submit_review/approve/publish`.
+- Content drafts are editable only before review; publishing requires both Arabic and English titles and summaries.
