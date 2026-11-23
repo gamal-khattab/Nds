@@ -1,45 +1,37 @@
 # NDS Technology API
 
-Target runtime: Laravel 13 + PostgreSQL. This folder is currently a specification/bootstrap boundary; no Laravel runtime, database connection, migrations or API endpoints have been installed or executed yet.
+Laravel 13 REST API for the NDS Technology corporate website and administration platform.
 
-## Bootstrap the Laravel application
+## Local setup
 
-Use PHP 8.3+ and Composer compatible with Laravel 13. Because this repository already contains this README, create the framework skeleton in a temporary directory, then copy its contents into this directory:
-
-```bash
-composer create-project laravel/laravel /tmp/nds-tech-api "^13.0" --no-interaction
-cp -a /tmp/nds-tech-api/. .
-```
-
-Review the generated `.gitignore` before committing. Never copy `.env`, generated keys, credentials, vendor dependencies or runtime storage into Git.
-
-## Configure local PostgreSQL
-
-Use the root `.env.example` as the source for local database values and configure Laravel's `.env`:
-
-```dotenv
-DB_CONNECTION=pgsql
-DB_HOST=127.0.0.1
-DB_PORT=5432
-DB_DATABASE=nds_tech
-DB_USERNAME=nds
-DB_PASSWORD=change-me-locally
-```
-
-Then generate an application key and run local migrations only after reviewing them:
+From the repository root:
 
 ```bash
+docker compose -f infra/docker-compose.yml up -d postgres
+cd apps/api
+composer install
+cp .env.example .env
 php artisan key:generate
 php artisan migrate
+php artisan test
+php artisan serve --host=0.0.0.0 --port=8000
 ```
 
-## Engineering rules
-- Prefix routes with `/api/v1`.
-- Keep market and locale explicit in content-facing requests.
-- Validate every request at the API boundary.
-- Enforce access with Laravel policies; frontend visibility is not authorization.
-- Use immutable revision snapshots and audit events for administrative mutations.
-- Keep public content resolution separate from admin editing endpoints.
-- Never connect this application to an NDS ERP database or reuse ERP credentials.
+Set `NEXT_PUBLIC_API_BASE_URL=http://localhost:8000/api` in the web app environment.
 
-Read [API contract](../../docs/api-contract.md) and [logical data model](../../docs/data-model.md) before implementing domain migrations.
+## Initial endpoints
+
+- `GET /api/v1/health` — service health.
+- `GET /api/v1/public/site?market=sa&locale=ar` — published home content for exactly one market and locale.
+- `POST /api/v1/auth/login` — issue a Sanctum personal access token.
+- `GET /api/v1/auth/me` — authenticated user profile.
+- `POST /api/v1/auth/logout` — revoke the current token.
+
+No administrator account is seeded automatically. Create a user through a controlled local provisioning process. Do not expose the token response to browser local storage; the Next.js server-side/BFF integration must protect it before enabling the admin UI in production.
+
+## Important boundaries
+
+- PostgreSQL is application-owned and separate from every NDS ERP database.
+- Public content reads require both `market` and `locale`; missing translations return 404 and are never silently substituted.
+- The initial authentication endpoint is a foundation only. Role/permission policies and admin content endpoints are not yet complete.
+- Review migrations before applying them to any shared or production database.
