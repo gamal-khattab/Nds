@@ -1,0 +1,210 @@
+"use client";
+
+import { useMemo, useState } from "react";
+import "./admin.css";
+
+type SectionKey = "overview" | "pages" | "navigation" | "services" | "industries" | "projects" | "news" | "media" | "leads" | "seo" | "markets" | "users" | "publishing" | "activity" | "settings";
+
+const navigation: { key: SectionKey; label: string; icon: string; group: string }[] = [
+  { key: "overview", label: "نظرة عامة", icon: "◫", group: "مساحة العمل" },
+  { key: "pages", label: "صفحات الموقع", icon: "▤", group: "إدارة المحتوى" },
+  { key: "navigation", label: "القوائم والتذييل", icon: "☷", group: "إدارة المحتوى" },
+  { key: "services", label: "الخدمات والحلول", icon: "◇", group: "إدارة المحتوى" },
+  { key: "industries", label: "القطاعات", icon: "▦", group: "إدارة المحتوى" },
+  { key: "projects", label: "المشروعات ودراسات الحالة", icon: "▧", group: "إدارة المحتوى" },
+  { key: "news", label: "الأخبار والمقالات", icon: "▥", group: "إدارة المحتوى" },
+  { key: "media", label: "مكتبة الوسائط", icon: "▧", group: "إدارة المحتوى" },
+  { key: "leads", label: "النماذج والعملاء المحتملون", icon: "◎", group: "التسويق والنمو" },
+  { key: "seo", label: "SEO والتحويلات", icon: "⌕", group: "التسويق والنمو" },
+  { key: "markets", label: "الأسواق واللغات", icon: "◎", group: "إعدادات النظام" },
+  { key: "users", label: "المستخدمون والصلاحيات", icon: "♙", group: "إعدادات النظام" },
+  { key: "publishing", label: "النشر والإصدارات", icon: "◷", group: "إعدادات النظام" },
+  { key: "activity", label: "سجل النشاط", icon: "≋", group: "إعدادات النظام" },
+  { key: "settings", label: "إعدادات النظام", icon: "⚙", group: "إعدادات النظام" }
+];
+
+const sectionDescriptions: Record<SectionKey, string> = {
+  overview: "تابع أداء الموقع والمحتوى والنشر من مساحة عمل واحدة.",
+  pages: "أنشئ صفحات الموقع وحرّر المحتوى العربي والإنجليزي في شاشة واحدة.",
+  navigation: "تحكم في روابط الهيدر والقوائم والتذييل وعبارات الدعوة للإجراء.",
+  services: "أدر الخدمات والحلول والمنتجات الرقمية المعروضة على الموقع.",
+  industries: "نظّم القطاعات والصناعات التي تخدمها NDS Technology.",
+  projects: "اعرض المشروعات ودراسات الحالة والنتائج المعتمدة.",
+  news: "أدر الأخبار والمقالات والإعلانات والتصنيفات.",
+  media: "نظّم الصور والملفات والبيانات البديلة وحقوق الاستخدام.",
+  leads: "راجع رسائل التواصل وطلبات الخدمات والعملاء المحتملين.",
+  seo: "تحكم في بيانات محركات البحث والروابط والتحويلات.",
+  markets: "أدر إعدادات السعودية ومصر واللغات المتاحة لكل سوق.",
+  users: "أدر حسابات الفريق والأدوار ونطاقات الوصول.",
+  publishing: "تابع دورة المراجعة والنشر والمواعيد والإصدارات السابقة.",
+  activity: "راجع سجل الإجراءات والتعديلات التي تمت على الموقع.",
+  settings: "إعدادات الهوية والتكاملات والإشعارات وسلوك المنصة."
+};
+
+export default function AdminDashboard() {
+  const [active, setActive] = useState<SectionKey>("overview");
+  const [search, setSearch] = useState("");
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [arabicTitle, setArabicTitle] = useState("حلول رقمية تصنع أثرًا");
+  const [englishTitle, setEnglishTitle] = useState("Digital solutions that make an impact");
+  const [arabicSummary, setArabicSummary] = useState("نساعد المؤسسات الطموحة على تطوير أعمالها من خلال التكنولوجيا والتحول الرقمي.");
+  const [englishSummary, setEnglishSummary] = useState("We help ambitious organizations move forward through technology and digital transformation.");
+  const [previewLocale, setPreviewLocale] = useState<"ar" | "en">("ar");
+  const [notice, setNotice] = useState("");
+  const [showPreview, setShowPreview] = useState(false);
+
+  const filteredNavigation = useMemo(
+    () => navigation.filter((item) => item.label.includes(search.trim())),
+    [search]
+  );
+
+  const activeLabel = navigation.find((item) => item.key === active)?.label ?? "نظرة عامة";
+
+  function selectSection(key: SectionKey) {
+    setActive(key);
+    setMenuOpen(false);
+    setNotice("");
+    setShowPreview(false);
+  }
+
+  function saveDraft() {
+    setNotice("تم تجهيز المسودة في الواجهة. الحفظ الدائم غير مفعّل حتى ربط واجهة Laravel API.");
+  }
+
+  const groups = ["مساحة العمل", "إدارة المحتوى", "التسويق والنمو", "إعدادات النظام"];
+
+  return (
+    <main className="admin-shell" dir="rtl">
+      <aside className={`admin-sidebar ${menuOpen ? "is-open" : ""}`}>
+        <div className="admin-brand">
+          <div className="brand-mark">N<span>.</span></div>
+          <div><strong>NDS TECHNOLOGY</strong><small>CONTROL CENTER</small></div>
+          <button className="sidebar-close" onClick={() => setMenuOpen(false)} aria-label="إغلاق القائمة">×</button>
+        </div>
+        <div className="workspace-switcher">
+          <div className="workspace-avatar">N</div>
+          <div><strong>الموقع الرئيسي</strong><small>Saudi Arabia · Egypt</small></div>
+          <span className="switch-chevron">⌄</span>
+        </div>
+        <div className="sidebar-search">
+          <span>⌕</span>
+          <input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="ابحث في لوحة التحكم" aria-label="ابحث في القائمة" />
+          <kbd>⌘ K</kbd>
+        </div>
+        <nav className="admin-nav" aria-label="القائمة الرئيسية">
+          {groups.map((group) => {
+            const items = filteredNavigation.filter((item) => item.group === group);
+            if (!items.length) return null;
+            return <div className="nav-group" key={group}>
+              <p className="nav-group-title">{group}</p>
+              {items.map((item) => <button key={item.key} className={`nav-item ${active === item.key ? "active" : ""}`} onClick={() => selectSection(item.key)}>
+                <span className="nav-icon">{item.icon}</span><span>{item.label}</span>
+                {item.key === "leads" && <i className="nav-count">8</i>}
+              </button>)}
+            </div>;
+          })}
+          {filteredNavigation.length === 0 && <p className="no-results">لا توجد نتائج مطابقة.</p>}
+        </nav>
+        <div className="sidebar-bottom">
+          <div className="help-card"><span className="help-icon">✦</span><strong>هل تحتاج إلى مساعدة؟</strong><p>دليل الاستخدام ومركز الدعم.</p><button onClick={() => setNotice("سيتم ربط مركز المساعدة في مرحلة التكامل.")}>فتح مركز المساعدة <span>←</span></button></div>
+          <div className="admin-profile"><div className="profile-avatar">MS</div><div><strong>مدير النظام</strong><small>Super Admin · Demo</small></div><button aria-label="خيارات الحساب">•••</button></div>
+        </div>
+      </aside>
+
+      <section className="admin-main">
+        <header className="admin-topbar">
+          <div className="topbar-start">
+            <button className="mobile-menu" onClick={() => setMenuOpen(true)} aria-label="فتح القائمة">☰</button>
+            <div className="breadcrumb">NDS <span>/</span> لوحة التحكم <span>/</span> <strong>{activeLabel}</strong></div>
+          </div>
+          <div className="topbar-actions">
+            <div className="environment-pill"><i /> بيئة التطوير</div>
+            <button className="icon-button" aria-label="الإشعارات" onClick={() => setNotice("لا توجد إشعارات جديدة في العرض التجريبي.")}>♧<i className="notification-dot" /></button>
+            <button className="icon-button" aria-label="فتح الموقع" onClick={() => window.open("/", "_blank", "noopener,noreferrer")}>↗</button>
+            <div className="topbar-divider" />
+            <div className="topbar-user"><div className="profile-avatar small">MS</div><span>محمد صلاح</span><span className="chevron">⌄</span></div>
+          </div>
+        </header>
+
+        <div className="admin-content">
+          <div className="page-heading">
+            <div><div className="eyebrow-admin">NDS WEBSITE MANAGEMENT <span>•</span> CONTROL CENTER</div><h1>{activeLabel}</h1><p>{sectionDescriptions[active]}</p></div>
+            <div className="heading-actions"><button className="outline-button" onClick={() => window.open("/", "_blank", "noopener,noreferrer")}>↗ <span>معاينة الموقع</span></button><button className="gold-button" onClick={() => selectSection("pages")}>＋ <span>إنشاء محتوى جديد</span></button></div>
+          </div>
+
+          {notice && <div className="notice-banner" role="status"><span>ⓘ</span>{notice}<button onClick={() => setNotice("")} aria-label="إغلاق">×</button></div>}
+
+          {active === "overview" ? <Overview onNavigate={selectSection} /> : active === "pages" ? (
+            <div className="editor-layout">
+              <div className="editor-main-card">
+                <div className="card-heading"><div><span className="step-tag">CONTENT EDITOR</span><h2>محرر المحتوى ثنائي اللغة</h2><p>أدخل الترجمتين العربية والإنجليزية بالتوازي دون التنقل بين تبويبات.</p></div><span className="draft-status"><i /> مسودة غير منشورة</span></div>
+                <div className="editor-toolbar"><div className="field-label">محتوى الصفحة <span className="required">*</span></div><div className="toolbar-meta">آخر حفظ: لم يتم الحفظ بعد</div></div>
+                <div className="translation-grid">
+                  <TranslationPanel locale="ar" title="العربية" subtitle="Arabic content" direction="rtl" valueTitle={arabicTitle} valueSummary={arabicSummary} onTitle={setArabicTitle} onSummary={setArabicSummary} />
+                  <TranslationPanel locale="en" title="English" subtitle="English content" direction="ltr" valueTitle={englishTitle} valueSummary={englishSummary} onTitle={setEnglishTitle} onSummary={setEnglishSummary} />
+                </div>
+                <div className="editor-section">
+                  <div className="section-title-row"><div><h3>إعدادات الصفحة</h3><p>بيانات مستقلة لكل لغة لتحسين تجربة المستخدم ونتائج البحث.</p></div><span className="optional-label">SEO & METADATA</span></div>
+                  <div className="translation-grid compact">
+                    <div className="seo-field" dir="rtl"><label>عنوان SEO — العربية</label><input defaultValue="حلول NDS Technology الرقمية" /><small>يظهر في نتائج البحث والمتصفح.</small></div>
+                    <div className="seo-field" dir="ltr"><label>SEO title — English</label><input defaultValue="NDS Technology Digital Solutions" /><small>Displayed in search results and browser tabs.</small></div>
+                    <div className="seo-field" dir="rtl"><label>وصف SEO — العربية</label><textarea defaultValue="اكتشف حلول التكنولوجيا والتحول الرقمي من NDS Technology في السعودية ومصر." rows={2} /></div>
+                    <div className="seo-field" dir="ltr"><label>SEO description — English</label><textarea defaultValue="Discover NDS Technology solutions for digital transformation across Saudi Arabia and Egypt." rows={2} /></div>
+                  </div>
+                </div>
+                <div className="editor-footer"><div className="save-hint"><span>ⓘ</span> هذه معاينة واجهة؛ لم يتم إرسال بيانات إلى الخادم.</div><div className="footer-actions"><button className="text-button" onClick={() => { setShowPreview(true); setPreviewLocale("ar"); }}>معاينة المحتوى</button><button className="gold-button" onClick={saveDraft}>حفظ كمسودة <span>→</span></button></div></div>
+              </div>
+              <aside className="editor-aside">
+                <div className="side-card"><div className="side-card-title"><h3>حالة الترجمة</h3><span className="live-dot">● LIVE</span></div><TranslationStatus locale="ar" title={arabicTitle} summary={arabicSummary} /><TranslationStatus locale="en" title={englishTitle} summary={englishSummary} /><div className="translation-note">يتم تقييم اكتمال كل لغة بشكل مستقل. لن يتم نشر ترجمة ناقصة عند تفعيل قواعد النشر.</div></div>
+                <div className="side-card"><h3>نطاق النشر</h3><label className="check-row"><input type="checkbox" defaultChecked /> <span><strong>السعودية</strong><small>Saudi Arabia</small></span></label><label className="check-row"><input type="checkbox" defaultChecked /> <span><strong>مصر</strong><small>Egypt</small></span></label><div className="side-divider" /><div className="field-label">نوع الصفحة</div><select defaultValue="landing"><option value="landing">صفحة هبوط</option><option value="standard">صفحة قياسية</option><option value="about">من نحن</option></select></div>
+                <div className="side-card"><h3>سير العمل</h3><div className="workflow-step current"><i>1</i><span><strong>مسودة</strong><small>التحرير متاح</small></span><b>الحالة الحالية</b></div><div className="workflow-step"><i>2</i><span><strong>قيد المراجعة</strong><small>بانتظار الإرسال</small></span></div><div className="workflow-step"><i>3</i><span><strong>معتمد</strong><small>موافقة المراجع</small></span></div><div className="workflow-step"><i>4</i><span><strong>منشور</strong><small>متاح للزوار</small></span></div></div>
+              </aside>
+            </div>
+          ) : <ModulePlaceholder section={active} onNavigate={selectSection} />}
+
+          {showPreview && <div className="preview-overlay" role="dialog" aria-modal="true" aria-label="معاينة المحتوى"><div className="preview-modal"><div className="preview-modal-head"><div><span className="step-tag">LIVE PREVIEW</span><h2>معاينة المحتوى</h2></div><button onClick={() => setShowPreview(false)} aria-label="إغلاق المعاينة">×</button></div><div className="preview-switch"><button className={previewLocale === "ar" ? "selected" : ""} onClick={() => setPreviewLocale("ar")}>العربية</button><button className={previewLocale === "en" ? "selected" : ""} onClick={() => setPreviewLocale("en")}>English</button></div><div className="preview-page" dir={previewLocale === "ar" ? "rtl" : "ltr"}><div className="preview-brand">NDS<span>.</span></div><span className="preview-eyebrow">NDS TECHNOLOGY</span><h1>{previewLocale === "ar" ? arabicTitle : englishTitle}</h1><p>{previewLocale === "ar" ? arabicSummary : englishSummary}</p></div><p className="preview-disclaimer">معاينة محلية للمدخلات الحالية — لا تمثل صفحة منشورة.</p></div></div>}
+          <footer className="admin-footer"><span>© 2026 NDS Technology. All rights reserved.</span><span>ADMIN WORKSPACE <b>•</b> UI FOUNDATION v0.1</span></footer>
+        </div>
+      </section>
+    </main>
+  );
+}
+
+function Overview({ onNavigate }: { onNavigate: (key: SectionKey) => void }) {
+  return <>
+    <div className="overview-banner"><div className="banner-copy"><span>MONDAY, NOVEMBER 23, 2026</span><h2>مرحبًا بك في مركز تحكم NDS <em>✦</em></h2><p>كل ما تحتاجه لإدارة حضور NDS Technology الرقمي — في مكان واحد.</p></div><div className="banner-art"><div className="orbit orbit-one" /><div className="orbit orbit-two" /><div className="banner-core">N<span>.</span></div><i className="spark spark-one">✦</i><i className="spark spark-two">✧</i></div></div>
+    <div className="section-heading"><div><h2>نظرة عامة على الموقع</h2><p>ملخص حالة المحتوى والنشر عبر الأسواق.</p></div><span className="updated-label"><i /> بيانات توضيحية للواجهة</span></div>
+    <div className="stats-grid">
+      <StatCard icon="▤" label="إجمالي الصفحات" value="24" change="+3 هذا الشهر" tone="blue" />
+      <StatCard icon="◷" label="بانتظار المراجعة" value="06" change="تحتاج إلى إجراء" tone="gold" />
+      <StatCard icon="◎" label="طلبات التواصل" value="128" change="+18.6% هذا الشهر" tone="green" />
+      <StatCard icon="文" label="اكتمال الترجمة" value="92%" change="العربية والإنجليزية" tone="purple" />
+    </div>
+    <div className="overview-grid">
+      <div className="dashboard-card content-health"><div className="card-heading-simple"><div><h3>صحة المحتوى والترجمة</h3><p>مؤشر اكتمال المحتوى عبر اللغات والأسواق.</p></div><button onClick={() => onNavigate("pages")}>إدارة المحتوى ←</button></div><div className="health-content"><div className="donut-wrap"><div className="donut"><div><strong>92%</strong><small>مكتمل</small></div></div></div><div className="health-legend"><div><i className="legend-ar" /><span>المحتوى العربي</span><strong>96%</strong></div><div><i className="legend-en" /><span>المحتوى الإنجليزي</span><strong>88%</strong></div><div><i className="legend-pending" /><span>يحتاج إلى مراجعة</span><strong>08</strong></div></div></div></div>
+      <div className="dashboard-card publish-card"><div className="card-heading-simple"><div><h3>قائمة النشر القادمة</h3><p>المحتوى المجدول للمراجعة أو النشر.</p></div><button onClick={() => onNavigate("publishing")}>عرض الكل ←</button></div><div className="publish-item"><div className="publish-date"><strong>25</strong><small>NOV</small></div><div className="publish-info"><strong>حلول التحول الرقمي</strong><small>صفحة خدمة · العربية والإنجليزية</small></div><span className="status-review">مراجعة</span></div><div className="publish-item"><div className="publish-date"><strong>27</strong><small>NOV</small></div><div className="publish-info"><strong>مشروع تطوير الأعمال</strong><small>دراسة حالة · السعودية</small></div><span className="status-scheduled">مجدول</span></div><div className="publish-item"><div className="publish-date"><strong>30</strong><small>NOV</small></div><div className="publish-info"><strong>رؤيتنا لعام 2027</strong><small>مقال · العربية والإنجليزية</small></div><span className="status-draft">مسودة</span></div></div>
+    </div>
+    <div className="overview-grid lower-grid">
+      <div className="dashboard-card activity-card"><div className="card-heading-simple"><div><h3>آخر الأنشطة</h3><p>سجل مختصر لآخر التحديثات.</p></div><button onClick={() => onNavigate("activity")}>سجل النشاط ←</button></div><div className="activity-row"><div className="activity-avatar avatar-blue">MS</div><div><strong>تم تحديث الصفحة الرئيسية</strong><small>محمد صلاح · منذ 12 دقيقة</small></div><span>تحرير</span></div><div className="activity-row"><div className="activity-avatar avatar-gold">AR</div><div><strong>تمت إضافة ترجمة عربية</strong><small>فريق المحتوى · منذ ساعة</small></div><span>ترجمة</span></div><div className="activity-row"><div className="activity-avatar avatar-green">SY</div><div><strong>تمت مراجعة بيانات SEO</strong><small>النظام · منذ 3 ساعات</small></div><span>SEO</span></div></div>
+      <div className="dashboard-card quick-card"><div className="card-heading-simple"><div><h3>إجراءات سريعة</h3><p>ابدأ المهمة التالية مباشرة.</p></div></div><button onClick={() => onNavigate("pages")}><span className="quick-icon">＋</span><span><strong>إنشاء صفحة جديدة</strong><small>صفحة بمحتوى عربي وإنجليزي</small></span><b>←</b></button><button onClick={() => onNavigate("media")}><span className="quick-icon">▧</span><span><strong>رفع وسائط</strong><small>إضافة صور وملفات للمكتبة</small></span><b>←</b></button><button onClick={() => onNavigate("leads")}><span className="quick-icon">◎</span><span><strong>مراجعة طلبات التواصل</strong><small>متابعة العملاء المحتملين</small></span><b>←</b></button></div>
+    </div>
+  </>;
+}
+
+function StatCard({ icon, label, value, change, tone }: { icon: string; label: string; value: string; change: string; tone: string }) {
+  return <div className="stat-card"><div className={`stat-icon ${tone}`}>{icon}</div><span className="stat-label">{label}</span><strong className="stat-value">{value}</strong><small className="stat-change">{change}</small><span className="stat-decoration">↗</span></div>;
+}
+
+function TranslationPanel({ locale, title, subtitle, direction, valueTitle, valueSummary, onTitle, onSummary }: { locale: string; title: string; subtitle: string; direction: "rtl" | "ltr"; valueTitle: string; valueSummary: string; onTitle: (value: string) => void; onSummary: (value: string) => void }) {
+  return <section className="translation-panel" dir={direction}><div className="translation-panel-head"><div className="locale-badge">{locale === "ar" ? "ع" : "EN"}</div><div><h3>{title}</h3><small>{subtitle}</small></div><span className="complete-chip"><i /> مكتمل مبدئيًا</span></div><label>عنوان الصفحة <span>*</span><input value={valueTitle} onChange={(event) => onTitle(event.target.value)} placeholder={locale === "ar" ? "أدخل عنوان الصفحة" : "Enter page title"} /></label><label>الوصف المختصر <span>*</span><textarea value={valueSummary} onChange={(event) => onSummary(event.target.value)} rows={4} placeholder={locale === "ar" ? "اكتب وصفًا واضحًا..." : "Write a clear summary..."} /></label><div className="character-count">{valueTitle.length} / 70 {locale === "ar" ? "حرفًا" : "characters"}</div></section>;
+}
+
+function TranslationStatus({ locale, title, summary }: { locale: string; title: string; summary: string }) {
+  const complete = Boolean(title.trim() && summary.trim());
+  return <div className="translation-status"><div className="status-top"><span>{locale === "ar" ? "العربية" : "English"}</span><strong>{complete ? "مكتمل مبدئيًا" : "ناقص"}</strong></div><div className="progress-track"><i style={{ width: complete ? "100%" : "25%" }} /></div><small>{complete ? "العنوان والوصف متوفران" : "أضف العنوان والوصف لاستكمال الترجمة"}</small></div>;
+}
+
+function ModulePlaceholder({ section, onNavigate }: { section: SectionKey; onNavigate: (key: SectionKey) => void }) {
+  const label = navigation.find((item) => item.key === section)?.label ?? "الموديول";
+  return <div className="module-placeholder"><div className="placeholder-icon">✦</div><span className="step-tag">MODULE FOUNDATION</span><h2>{label}</h2><p>{sectionDescriptions[section]}</p><div className="placeholder-callout"><strong>تم تجهيز نقطة الدخول لهذا الموديول.</strong><span>سيتم بناء وظائف الإدارة وربطها بواجهات Laravel API وقاعدة البيانات ضمن المراحل التالية. لا توجد بيانات تشغيلية أو عمليات حفظ مفعّلة في هذه المرحلة.</span></div><button className="gold-button" onClick={() => onNavigate("pages")}>الانتقال إلى محرر المحتوى <span>←</span></button></div>;
+}
