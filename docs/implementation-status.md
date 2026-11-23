@@ -9,31 +9,29 @@ Last updated: 2026-11-23
 - This project is independent from all NDS ERP environments and databases.
 
 ## Delivered
-- Public Next.js market/locale routes with correct document language/direction and no silent translation fallback.
-- Public homepage consumes CMS content for services, industries, projects and articles, plus a bilingual contact form.
-- Laravel API with PostgreSQL configuration, Sanctum authentication and health endpoint.
-- CMS page schema, bilingual translations, immutable revisions and protected page workflow.
-- Shared content engine for services, industries, projects and articles with translations and revision snapshots.
-- Public content endpoints scoped by market and locale; draft content is not public.
-- Role/permission tables and policies for pages, content collections and leads.
-- Admin login with HttpOnly cookie, protected dashboard and same-origin API proxy.
-- Dashboard page library, bilingual editor, draft persistence and workflow controls.
-- Content management screens for services, industries, projects and news, using the shared API.
-- Public contact intake with consent validation, rate limiting and honeypot.
-- Leads inbox with search/filters and permission-controlled status updates.
+- Public market/locale pages with server-rendered CMS content and no silent translation fallback.
+- Public sections for services, industries, projects and articles, plus bilingual contact form.
+- Laravel API, PostgreSQL configuration, Sanctum authentication and protected same-origin Next.js BFF.
+- Bilingual page CMS with drafts, revisions, review, approval and publishing.
+- Shared content engine for services, industries, projects and articles, with localized public APIs.
+- Role/permission policies for pages, content, media and leads.
+- Admin page library and paired Arabic/English editor.
+- Content management screens for services, industries, projects and news.
+- Public contact intake and leads inbox with consent, rate limits, honeypot and status management.
+- Media library with permission-protected upload/list/delete, localized alt text, MIME/size validation, generated storage names, SHA-256 checksums and image dimensions.
 - GitHub Actions CI for web and API.
 
 ## Verified
-- Web CI for commit `6751b33388d7ac6ee5913f3737d06016c1b6da19`: TypeScript and Next.js production build passed.
-- API CI for commit `b660d244bc92a4757df6f9f21b04b1bf8c674b1e`: 18 tests passed (55 assertions).
-- The shared content engine, public collection pages and new admin screens are newer than those successful runs; fresh CI runs are required.
+- Web CI for commit `b382fbbfbdedf67293464a90b1d45881292723a4`: TypeScript check and Next.js production build passed.
+- API CI for commit `b382fbbfbdedf67293464a90b1d45881292723a4`: 22 tests passed (71 assertions).
+- Media library changes are newer than the successful CI runs and require fresh CI verification.
 
 ## Not yet production-complete
 - No administrator account is seeded; a named admin must be provisioned securely and assigned a role.
 - No live PostgreSQL deployment, browser E2E test or production deployment has been run.
 - No user/role administration UI.
 - No draft-copy mechanism for editing published content; current policy locks non-draft content.
-- No reusable sections, navigation editor, media upload, SEO manager or global settings APIs.
+- No navigation editor, SEO manager, redirects or global settings APIs.
 - No scheduled publishing worker, cache revalidation pipeline or cross-module audit-event stream.
 - Dashboard overview KPIs remain illustrative until connected to reporting endpoints.
 

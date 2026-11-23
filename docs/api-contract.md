@@ -54,6 +54,9 @@ All require authentication. Page operations are authorized by `PagePolicy` using
 | POST | `/admin/content/{id}/submit-review` | `content.submit_review`; submit draft |
 | POST | `/admin/content/{id}/approve` | `content.approve`; approve draft |
 | POST | `/admin/content/{id}/publish` | `content.publish`; publish approved entry |
+| GET | `/admin/media` | `media.view`; list stored media and localized alt text |
+| POST | `/admin/media` | `media.upload`; upload a validated image or PDF |
+| DELETE | `/admin/media/{id}` | `media.delete`; remove asset and stored file |
 | GET | `/admin/leads` | `leads.view`; filter/search contact inquiries |
 | PATCH | `/admin/leads/{id}` | `leads.manage`; update status and assignment |
 

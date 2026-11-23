@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Api\AdminContentController;
 use App\Http\Controllers\Api\AdminLeadController;
+use App\Http\Controllers\Api\AdminMediaController;
 use App\Http\Controllers\Api\AdminPageController;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\PublicContactController;
@@ -44,6 +45,10 @@ Route::prefix('v1')->group(function (): void {
             Route::post('/content/{entry}/submit-review', [AdminContentController::class, 'submitForReview']);
             Route::post('/content/{entry}/approve', [AdminContentController::class, 'approve']);
             Route::post('/content/{entry}/publish', [AdminContentController::class, 'publish']);
+
+            Route::get('/media', [AdminMediaController::class, 'index']);
+            Route::post('/media', [AdminMediaController::class, 'store']);
+            Route::delete('/media/{asset}', [AdminMediaController::class, 'destroy']);
 
             Route::get('/leads', [AdminLeadController::class, 'index']);
             Route::patch('/leads/{lead}', [AdminLeadController::class, 'update']);

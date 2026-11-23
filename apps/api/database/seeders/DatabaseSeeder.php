@@ -24,6 +24,9 @@ class DatabaseSeeder extends Seeder
             'content.submit_review' => ['Submit content for review', 'publishing'],
             'content.approve' => ['Approve content entries', 'publishing'],
             'content.publish' => ['Publish content entries', 'publishing'],
+            'media.view' => ['View media library', 'media'],
+            'media.upload' => ['Upload media assets', 'media'],
+            'media.delete' => ['Delete media assets', 'media'],
             'leads.view' => ['View contact leads', 'leads'],
             'leads.manage' => ['Manage contact leads', 'leads'],
         ];
@@ -39,10 +42,11 @@ class DatabaseSeeder extends Seeder
         $rolePermissions = [
             'super-admin' => array_keys($permissions),
             'website-administrator' => array_keys($permissions),
-            'content-manager' => ['pages.view', 'pages.create', 'pages.update', 'pages.submit_review', 'content.view', 'content.create', 'content.update', 'content.submit_review'],
-            'reviewer' => ['pages.view', 'pages.approve', 'content.view', 'content.approve'],
-            'publisher' => ['pages.view', 'pages.publish', 'content.view', 'content.publish'],
+            'content-manager' => ['pages.view', 'pages.create', 'pages.update', 'pages.submit_review', 'content.view', 'content.create', 'content.update', 'content.submit_review', 'media.view', 'media.upload'],
+            'reviewer' => ['pages.view', 'pages.approve', 'content.view', 'content.approve', 'media.view'],
+            'publisher' => ['pages.view', 'pages.publish', 'content.view', 'content.publish', 'media.view'],
             'leads-manager' => ['leads.view', 'leads.manage'],
+            'media-manager' => ['media.view', 'media.upload', 'media.delete'],
         ];
 
         foreach ($rolePermissions as $slug => $permissionSlugs) {

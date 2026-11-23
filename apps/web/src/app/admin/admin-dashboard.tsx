@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import LeadsModule from "./leads-module";
 import ContentModule from "./content-module";
+import MediaModule from "./media-module";
 
 type PageListItem = { id: number; slug: string; type: string; status: string; market_scope: string[]; translations: Array<{ locale: string; title: string; summary?: string }> };
 
@@ -67,7 +68,7 @@ export default function AdminDashboard({ userName, permissions }: { userName: st
 
   const filteredNavigation = useMemo(
     () => navigation.filter((item) => {
-      const requiredPermission = item.key === "overview" ? null : item.key === "leads" ? "leads.view" : ["services", "industries", "projects", "news"].includes(item.key) ? "content.view" : "pages.view";
+      const requiredPermission = item.key === "overview" ? null : item.key === "leads" ? "leads.view" : item.key === "media" ? "media.view" : ["services", "industries", "projects", "news"].includes(item.key) ? "content.view" : "pages.view";
       return (!requiredPermission || permissions.includes(requiredPermission)) && item.label.includes(search.trim());
     }),
     [search, permissions]
@@ -137,7 +138,7 @@ export default function AdminDashboard({ userName, permissions }: { userName: st
   }
 
   function selectSection(key: SectionKey) {
-    const requiredPermission = key === "overview" ? null : key === "leads" ? "leads.view" : ["services", "industries", "projects", "news"].includes(key) ? "content.view" : "pages.view";
+    const requiredPermission = key === "overview" ? null : key === "leads" ? "leads.view" : key === "media" ? "media.view" : ["services", "industries", "projects", "news"].includes(key) ? "content.view" : "pages.view";
     if (requiredPermission && !permissions.includes(requiredPermission)) return;
     setActive(key);
     setMenuOpen(false);
@@ -333,7 +334,7 @@ export default function AdminDashboard({ userName, permissions }: { userName: st
               </aside>
             </div>
             </>
-          ) : active === "leads" ? <LeadsModule canManage={permissions.includes("leads.manage")} /> : active === "services" ? <ContentModule kind="service" label={activeLabel} permissions={permissions} /> : active === "industries" ? <ContentModule kind="industry" label={activeLabel} permissions={permissions} /> : active === "projects" ? <ContentModule kind="project" label={activeLabel} permissions={permissions} /> : active === "news" ? <ContentModule kind="article" label={activeLabel} permissions={permissions} /> : <ModulePlaceholder section={active} onNavigate={selectSection} />}
+          ) : active === "leads" ? <LeadsModule canManage={permissions.includes("leads.manage")} /> : active === "services" ? <ContentModule kind="service" label={activeLabel} permissions={permissions} /> : active === "industries" ? <ContentModule kind="industry" label={activeLabel} permissions={permissions} /> : active === "projects" ? <ContentModule kind="project" label={activeLabel} permissions={permissions} /> : active === "news" ? <ContentModule kind="article" label={activeLabel} permissions={permissions} /> : active === "media" ? <MediaModule permissions={permissions} /> : <ModulePlaceholder section={active} onNavigate={selectSection} />}
 
           {showPreview && <div className="preview-overlay" role="dialog" aria-modal="true" aria-label="معاينة المحتوى"><div className="preview-modal"><div className="preview-modal-head"><div><span className="step-tag">LIVE PREVIEW</span><h2>معاينة المحتوى</h2></div><button onClick={() => setShowPreview(false)} aria-label="إغلاق المعاينة">×</button></div><div className="preview-switch"><button className={previewLocale === "ar" ? "selected" : ""} onClick={() => setPreviewLocale("ar")}>العربية</button><button className={previewLocale === "en" ? "selected" : ""} onClick={() => setPreviewLocale("en")}>English</button></div><div className="preview-page" dir={previewLocale === "ar" ? "rtl" : "ltr"}><div className="preview-brand">NDS<span>.</span></div><span className="preview-eyebrow">NDS TECHNOLOGY</span><h1>{previewLocale === "ar" ? arabicTitle : englishTitle}</h1><p>{previewLocale === "ar" ? arabicSummary : englishSummary}</p></div><p className="preview-disclaimer">معاينة محلية للمدخلات الحالية — لا تمثل صفحة منشورة.</p></div></div>}
           <footer className="admin-footer"><span>© 2026 NDS Technology. All rights reserved.</span><span>ADMIN WORKSPACE <b>•</b> UI FOUNDATION v0.1</span></footer>

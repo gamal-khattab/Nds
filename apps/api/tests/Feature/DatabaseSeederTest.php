@@ -17,6 +17,8 @@ class DatabaseSeederTest extends TestCase
         $this->assertDatabaseHas('roles', ['slug' => 'leads-manager']);
         $this->assertDatabaseHas('permissions', ['slug' => 'leads.view']);
         $this->assertDatabaseHas('permissions', ['slug' => 'leads.manage']);
+        $this->assertDatabaseHas('roles', ['slug' => 'media-manager']);
+        $this->assertDatabaseHas('permissions', ['slug' => 'media.upload']);
         $this->assertDatabaseCount('users', 0);
     }
 }

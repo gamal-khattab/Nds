@@ -61,3 +61,11 @@ The seeder creates roles and permissions only; it never creates a default user o
 - Public reads: `GET /api/v1/public/services|industries|projects|articles?market=sa&locale=ar`.
 - Content permissions are seeded under `content.view/create/update/submit_review/approve/publish`.
 - Content drafts are editable only before review; publishing requires both Arabic and English titles and summaries.
+
+## Media library
+
+- Run `php artisan storage:link` after local setup to expose the public media disk.
+- `GET /api/v1/admin/media` requires `media.view`.
+- `POST /api/v1/admin/media` requires `media.upload`; accepted types are JPEG, PNG, WebP and PDF, maximum 10MB.
+- `DELETE /api/v1/admin/media/{id}` requires `media.delete`.
+- Original file names are metadata only; storage uses generated names. A SHA-256 checksum and image dimensions are stored. SVG and executable file types are not accepted.

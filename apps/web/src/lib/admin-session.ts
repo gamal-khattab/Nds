@@ -44,7 +44,7 @@ export async function getAdminSession(): Promise<AdminSessionUser | null> {
 
 export async function forwardAdminApi(
   path: string,
-  method: "GET" | "POST" | "PATCH" = "GET",
+  method: "GET" | "POST" | "PATCH" | "DELETE" = "GET",
   body?: unknown
 ): Promise<Response> {
   const token = (await cookies()).get(ADMIN_SESSION_COOKIE)?.value;
@@ -66,6 +66,30 @@ export async function forwardAdminApi(
         ...(body === undefined ? {} : { "Content-Type": "application/json" })
       },
       ...(body === undefined ? {} : { body: JSON.stringify(body) }),
+      cache: "no-store"
+    });
+    const responseBody = await response.text();
+    return new Response(responseBody, {
+      status: response.status,
+      headers: { "Content-Type": response.headers.get("content-type") ?? "application/json" }
+    });
+  } catch {
+    return Response.json({ message: "The API service could not be reached." }, { status: 502 });
+  }
+}
+
+export async function forwardAdminUpload(path: string, formData: FormData): Promise<Response> {
+  const token = (await cookies()).get(ADMIN_SESSION_COOKIE)?.value;
+  const endpoint = getApiV1Url(path);
+
+  if (!token) return Response.json({ message: "Authentication required." }, { status: 401 });
+  if (!endpoint) return Response.json({ message: "API service is not configured." }, { status: 503 });
+
+  try {
+    const response = await fetch(endpoint, {
+      method: "POST",
+      headers: { Accept: "application/json", Authorization: `Bearer ${token}` },
+      body: formData,
       cache: "no-store"
     });
     const responseBody = await response.text();
