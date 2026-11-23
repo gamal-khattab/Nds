@@ -18,6 +18,8 @@ class DatabaseSeeder extends Seeder
             'pages.approve' => ['Approve page revisions', 'publishing'],
             'pages.publish' => ['Publish approved pages', 'publishing'],
             'pages.archive' => ['Archive pages', 'pages'],
+            'leads.view' => ['View contact leads', 'leads'],
+            'leads.manage' => ['Manage contact leads', 'leads'],
         ];
 
         $permissionModels = [];
@@ -34,6 +36,7 @@ class DatabaseSeeder extends Seeder
             'content-manager' => ['pages.view', 'pages.create', 'pages.update', 'pages.submit_review'],
             'reviewer' => ['pages.view', 'pages.approve'],
             'publisher' => ['pages.view', 'pages.publish'],
+            'leads-manager' => ['leads.view', 'leads.manage'],
         ];
 
         foreach ($rolePermissions as $slug => $permissionSlugs) {

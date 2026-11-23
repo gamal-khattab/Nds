@@ -1,7 +1,9 @@
 <?php
 
+use App\Http\Controllers\Api\AdminLeadController;
 use App\Http\Controllers\Api\AdminPageController;
 use App\Http\Controllers\Api\AuthController;
+use App\Http\Controllers\Api\PublicContactController;
 use App\Http\Controllers\Api\PublicSiteController;
 use Illuminate\Support\Facades\Route;
 
@@ -13,6 +15,7 @@ Route::prefix('v1')->group(function (): void {
     ]));
 
     Route::get('/public/site', [PublicSiteController::class, 'show']);
+    Route::middleware('throttle:5,1')->post('/public/contact', [PublicContactController::class, 'store']);
 
     Route::middleware('throttle:5,1')->post('/auth/login', [AuthController::class, 'login']);
     Route::middleware('auth:sanctum')->group(function (): void {
@@ -29,6 +32,9 @@ Route::prefix('v1')->group(function (): void {
             Route::post('/pages/{page}/publish', [AdminPageController::class, 'publish']);
             Route::post('/pages/{page}/archive', [AdminPageController::class, 'archive']);
             Route::get('/pages/{page}/revisions', [AdminPageController::class, 'revisions']);
+
+            Route::get('/leads', [AdminLeadController::class, 'index']);
+            Route::patch('/leads/{lead}', [AdminLeadController::class, 'update']);
         });
     });
 });

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getPublicSite, type LocaleCode, type MarketCode } from "@/lib/content-api";
 import styles from "./page.module.css";
+import ContactForm from "./contact-form";
 
 type RouteParams = {
   market: string;
@@ -94,6 +95,7 @@ export default async function LocalizedHomePage({ params }: PageProps) {
           <a className={styles.cta} href={hero.primary_cta_url}>{hero.primary_cta_label}</a>
         )}
       </section>
+      <ContactForm market={market} locale={locale} />
       <footer className={styles.footer}>
         {site.footer_text ?? `© ${new Date().getFullYear()} NDS Technology`}
       </footer>

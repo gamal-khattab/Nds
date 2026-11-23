@@ -17,6 +17,7 @@ Status: Laravel 13 API foundation and page-management workflow are implemented; 
 |---|---|---|
 | GET | `/health` | API service health |
 | GET | `/public/site?market=sa&locale=ar` | Published home page for one market and locale |
+| POST | `/public/contact` | Validated public inquiry; rate-limited and consent-required |
 
 ## Implemented authentication endpoints
 
@@ -43,6 +44,8 @@ All require authentication. Page operations are authorized by `PagePolicy` using
 | POST | `/admin/pages/{id}/publish` | `pages.publish`; approved → published |
 | POST | `/admin/pages/{id}/archive` | `pages.archive`; archive a page |
 | GET | `/admin/pages/{id}/revisions` | `pages.view`; immutable revision snapshots |
+| GET | `/admin/leads` | `leads.view`; filter/search contact inquiries |
+| PATCH | `/admin/leads/{id}` | `leads.manage`; update status and assignment |
 
 ## Bilingual content payload
 

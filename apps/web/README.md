@@ -16,15 +16,15 @@ Open http://localhost:3000.
 - `/eg/ar`
 - `/eg/en`
 
-Each route requests only its selected market/locale from the Laravel API. Until a published page translation exists, the route displays an explicit unavailable state rather than substituting another language.
+Each route requests only its selected market/locale from Laravel. The localized home page includes a contact form that submits through the same-origin Next.js BFF.
 
 ## Admin
 - Sign in at `/admin/login`.
-- The admin dashboard requires an authenticated Laravel user with `pages.view`.
-- The Arabic/English editor saves drafts through the same-origin Next.js BFF.
-- Workflow actions are permission-gated in the UI and re-authorized by Laravel policies.
-- Sanctum bearer tokens are held in an HttpOnly, SameSite=Lax cookie. Never place them in local storage or expose them to browser JavaScript.
+- The admin dashboard requires an authenticated Laravel user with `pages.view` or `leads.view`.
+- Page library and bilingual editor use the page API and permission-controlled workflow actions.
+- Leads inbox is available to users with `leads.view`; status updates require `leads.manage`.
+- Sanctum bearer tokens are held in an HttpOnly, SameSite=Lax cookie and are never placed in local storage.
 
-Configure `API_BASE_URL` to the Laravel API origin reachable from the Next.js server. Keep this server-side in production. The public route also uses `NEXT_PUBLIC_API_BASE_URL` for its server-rendered content fetch.
+Configure `API_BASE_URL` to the Laravel API origin reachable from the Next.js server. Keep it server-side in production. The public route uses `NEXT_PUBLIC_API_BASE_URL` for server-rendered content.
 
-The root route remains a starter landing page. Other admin navigation areas are placeholders until their domain APIs and screens are implemented.
+The root route remains a starter landing page. Navigation, services, projects, news, media, SEO and settings modules remain planned.

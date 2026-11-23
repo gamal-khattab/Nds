@@ -1,0 +1,116 @@
+"use client";
+
+import { useEffect, useState } from "react";
+
+type Lead = {
+  id: number;
+  name: string;
+  email: string;
+  phone?: string | null;
+  company?: string | null;
+  market: "sa" | "eg";
+  locale: "ar" | "en";
+  service_interest?: string | null;
+  message: string;
+  status: "new" | "contacted" | "qualified" | "converted" | "closed";
+  created_at: string;
+  assignee?: { id: number; name: string; email: string } | null;
+};
+
+const statusLabels: Record<Lead["status"], string> = {
+  new: "جديد",
+  contacted: "تم التواصل",
+  qualified: "مؤهل",
+  converted: "تحويل ناجح",
+  closed: "مغلق"
+};
+
+export default function LeadsModule({ canManage }: { canManage: boolean }) {
+  const [leads, setLeads] = useState<Lead[]>([]);
+  const [market, setMarket] = useState("");
+  const [status, setStatus] = useState("");
+  const [search, setSearch] = useState("");
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  const [savingId, setSavingId] = useState<number | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    async function load() {
+      setLoading(true);
+      setError("");
+      const query = new URLSearchParams({ per_page: "50" });
+      if (market) query.set("market", market);
+      if (status) query.set("status", status);
+      if (search.trim()) query.set("q", search.trim());
+
+      try {
+        const response = await fetch(`/api/admin/leads?${query.toString()}`);
+        const payload = await response.json();
+        if (!response.ok) throw new Error(payload.message ?? "تعذر تحميل طلبات التواصل.");
+        if (active) setLeads(Array.isArray(payload.data) ? payload.data : []);
+      } catch (caught) {
+        if (active) setError(caught instanceof Error ? caught.message : "تعذر تحميل طلبات التواصل.");
+      } finally {
+        if (active) setLoading(false);
+      }
+    }
+    void load();
+    return () => { active = false; };
+  }, [market, status, search]);
+
+  async function updateStatus(leadId: number, nextStatus: Lead["status"]) {
+    setSavingId(leadId);
+    setError("");
+    try {
+      const response = await fetch(`/api/admin/leads/${leadId}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json", Accept: "application/json" },
+        body: JSON.stringify({ status: nextStatus })
+      });
+      const payload = await response.json();
+      if (!response.ok) throw new Error(payload.message ?? "تعذر تحديث حالة الطلب.");
+      setLeads((current) => current.map((lead) => lead.id === leadId ? payload.data : lead));
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : "تعذر تحديث حالة الطلب.");
+    } finally {
+      setSavingId(null);
+    }
+  }
+
+  return (
+    <section className="leads-module">
+      <div className="leads-toolbar">
+        <input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="ابحث بالاسم أو البريد أو الشركة" aria-label="البحث في العملاء المحتملين" />
+        <select value={market} onChange={(event) => setMarket(event.target.value)} aria-label="فلترة السوق">
+          <option value="">كل الأسواق</option><option value="sa">السعودية</option><option value="eg">مصر</option>
+        </select>
+        <select value={status} onChange={(event) => setStatus(event.target.value)} aria-label="فلترة الحالة">
+          <option value="">كل الحالات</option>
+          {Object.entries(statusLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+        </select>
+      </div>
+      {error && <p className="leads-error" role="alert">{error}</p>}
+      {loading ? <p className="leads-empty">جارٍ تحميل الطلبات...</p> : leads.length === 0 ? <p className="leads-empty">لا توجد طلبات مطابقة للفلاتر الحالية.</p> : (
+        <div className="leads-table-wrap">
+          <table className="leads-table">
+            <thead><tr><th>جهة التواصل</th><th>السوق</th><th>الخدمة</th><th>الرسالة</th><th>تاريخ الاستلام</th><th>الحالة</th></tr></thead>
+            <tbody>
+              {leads.map((lead) => (
+                <tr key={lead.id}>
+                  <td><strong>{lead.name}</strong><small>{lead.email}</small>{lead.company && <small>{lead.company}</small>}{lead.phone && <small dir="ltr">{lead.phone}</small>}</td>
+                  <td>{lead.market.toUpperCase()} · {lead.locale.toUpperCase()}</td>
+                  <td>{lead.service_interest || "—"}</td>
+                  <td className="lead-message">{lead.message}</td>
+                  <td>{new Date(lead.created_at).toLocaleDateString(lead.locale === "ar" ? "ar-EG" : "en-GB")}</td>
+                  <td><select value={lead.status} disabled={!canManage || savingId === lead.id} onChange={(event) => updateStatus(lead.id, event.target.value as Lead["status"])} aria-label={`حالة الطلب ${lead.id}`}>{Object.entries(statusLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+      <p className="leads-footnote">{canManage ? "تغييرات الحالة تُحفظ مباشرة في قاعدة البيانات." : "صلاحية القراءة فقط — لا يمكنك تعديل حالة الطلبات."}</p>
+    </section>
+  );
+}

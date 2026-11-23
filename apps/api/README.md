@@ -44,3 +44,11 @@ The database seeder creates the initial role and permission catalogue but no adm
 ## Provisioning the first administrator
 
 The seeder creates roles and permissions only; it never creates a default user or password. After running `php artisan db:seed`, create a named user through a controlled operator-only process and assign the `super-admin` role. Never commit or reuse a bootstrap password. The dashboard checks `pages.view` on the server before rendering.
+
+## Contact inquiries
+
+- Public submissions: `POST /api/v1/public/contact`.
+- Admin inbox: `GET /api/v1/admin/leads` requires `leads.view`.
+- Status/assignment updates: `PATCH /api/v1/admin/leads/{id}` requires `leads.manage`.
+- The public endpoint requires explicit consent, validates market/locale, rate-limits requests and uses a honeypot field. Raw IP addresses are not stored.
+- Run `php artisan db:seed` to add the `leads-manager` role and its permissions. No user is created automatically.

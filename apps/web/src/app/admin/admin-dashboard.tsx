@@ -132,6 +132,8 @@ export default function AdminDashboard({ userName, permissions }: { userName: st
   }
 
   function selectSection(key: SectionKey) {
+    const requiredPermission = key === "overview" ? null : key === "leads" ? "leads.view" : "pages.view";
+    if (requiredPermission && !permissions.includes(requiredPermission)) return;
     setActive(key);
     setMenuOpen(false);
     setNotice("");
