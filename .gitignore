@@ -1,0 +1,27 @@
+# Dependencies
+node_modules/
+vendor/
+
+# Build output
+.next/
+out/
+dist/
+build/
+coverage/
+
+# Environment and secrets
+.env
+.env.*
+!.env.example
+!.env.*.example
+
+# Logs and runtime
+*.log
+storage/*.key
+.phpunit.result.cache
+
+# Editors and operating systems
+.DS_Store
+.idea/
+.vscode/
+*.swp
