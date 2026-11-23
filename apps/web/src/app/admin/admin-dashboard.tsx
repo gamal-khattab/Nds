@@ -40,7 +40,7 @@ const sectionDescriptions: Record<SectionKey, string> = {
   settings: "إعدادات الهوية والتكاملات والإشعارات وسلوك المنصة."
 };
 
-export default function AdminDashboard({ userName }: { userName: string }) {
+export default function AdminDashboard({ userName, permissions }: { userName: string; permissions: string[] }) {
   const [active, setActive] = useState<SectionKey>("overview");
   const [search, setSearch] = useState("");
   const [menuOpen, setMenuOpen] = useState(false);
@@ -48,6 +48,7 @@ export default function AdminDashboard({ userName }: { userName: string }) {
   const [marketScope, setMarketScope] = useState<Array<"sa" | "eg">>(["sa", "eg"]);
   const [pageType, setPageType] = useState("landing");
   const [savedPageId, setSavedPageId] = useState<number | null>(null);
+  const [pageStatus, setPageStatus] = useState("draft");
   const [saving, setSaving] = useState(false);
   const [arabicTitle, setArabicTitle] = useState("حلول رقمية تصنع أثرًا");
   const [englishTitle, setEnglishTitle] = useState("Digital solutions that make an impact");
@@ -104,9 +105,38 @@ export default function AdminDashboard({ userName }: { userName: string }) {
         return;
       }
       setSavedPageId(result.data.id);
-      setNotice(`تم حفظ المسودة بنجاح. رقم الصفحة: ${result.data.id} · الإصدار: ${result.data.revisions?.length ?? "تم تسجيله"}`);
+      setPageStatus(result.data.status);
+      setNotice(`تم حفظ المسودة بنجاح. رقم الصفحة: ${result.data.id} · تم تسجيل إصدار جديد.`);
     } catch {
       setNotice("تعذر الاتصال بخدمة الحفظ. حاول مرة أخرى.");
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  async function runWorkflowAction(action: "submit-review" | "approve" | "publish") {
+    if (!savedPageId) return;
+    setSaving(true);
+    setNotice("");
+    try {
+      const response = await fetch(`/api/admin/pages/${savedPageId}/${action}`, { method: "POST" });
+      const result = await response.json();
+      if (!response.ok) {
+        const validationMessage = result.errors
+          ? Object.values(result.errors as Record<string, string[]>).flat().join(" · ")
+          : result.message;
+        setNotice(validationMessage || "تعذر تنفيذ خطوة سير العمل.");
+        return;
+      }
+      setPageStatus(result.data.status);
+      const labels = {
+        "submit-review": "تم إرسال المسودة للمراجعة.",
+        approve: "تم اعتماد الصفحة.",
+        publish: "تم نشر الصفحة بنجاح."
+      };
+      setNotice(labels[action]);
+    } catch {
+      setNotice("تعذر الاتصال بخدمة النشر.");
     } finally {
       setSaving(false);
     }
@@ -186,7 +216,7 @@ export default function AdminDashboard({ userName }: { userName: string }) {
           {active === "overview" ? <Overview onNavigate={selectSection} /> : active === "pages" ? (
             <div className="editor-layout">
               <div className="editor-main-card">
-                <div className="card-heading"><div><span className="step-tag">CONTENT EDITOR</span><h2>محرر المحتوى ثنائي اللغة</h2><p>أدخل الترجمتين العربية والإنجليزية بالتوازي دون التنقل بين تبويبات.</p></div><span className="draft-status"><i /> مسودة غير منشورة</span></div>
+                <div className="card-heading"><div><span className="step-tag">CONTENT EDITOR</span><h2>محرر المحتوى ثنائي اللغة</h2><p>أدخل الترجمتين العربية والإنجليزية بالتوازي دون التنقل بين تبويبات.</p></div><span className="draft-status"><i /> {({ draft: "مسودة", in_review: "قيد المراجعة", approved: "معتمد", published: "منشور", archived: "مؤرشف" } as Record<string, string>)[pageStatus] ?? pageStatus}</span></div>
                 <div className="editor-toolbar"><div className="field-label">محتوى الصفحة <span className="required">*</span></div><label className="slug-field">رابط الصفحة<input value={slug} onChange={(event) => setSlug(event.target.value)} dir="ltr" placeholder="page-slug" /></label><div className="toolbar-meta">{savedPageId ? `مسودة محفوظة #${savedPageId}` : "لم يتم الحفظ بعد"}</div></div>
                 <div className="translation-grid">
                   <TranslationPanel locale="ar" title="العربية" subtitle="Arabic content" direction="rtl" valueTitle={arabicTitle} valueSummary={arabicSummary} onTitle={setArabicTitle} onSummary={setArabicSummary} />
@@ -201,7 +231,7 @@ export default function AdminDashboard({ userName }: { userName: string }) {
                     <div className="seo-field" dir="ltr"><label>SEO description — English</label><textarea defaultValue="Discover NDS Technology solutions for digital transformation across Saudi Arabia and Egypt." rows={2} /></div>
                   </div>
                 </div>
-                <div className="editor-footer"><div className="save-hint"><span>ⓘ</span> يتم حفظ المسودة عبر API وتسجيل إصدار في قاعدة البيانات.</div><div className="footer-actions"><button className="text-button" onClick={() => { setShowPreview(true); setPreviewLocale("ar"); }}>معاينة المحتوى</button><button className="gold-button" onClick={saveDraft} disabled={saving || marketScope.length === 0}>{saving ? "جارٍ الحفظ..." : "حفظ كمسودة"} <span>→</span></button></div></div>
+                <div className="editor-footer"><div className="save-hint"><span>ⓘ</span> يتم حفظ المسودة عبر API وتسجيل إصدار في قاعدة البيانات.</div><div className="footer-actions"><button className="text-button" onClick={() => { setShowPreview(true); setPreviewLocale("ar"); }}>معاينة المحتوى</button><button className="gold-button" onClick={saveDraft} disabled={saving || marketScope.length === 0 || pageStatus !== "draft"}>{saving ? "جارٍ الحفظ..." : "حفظ كمسودة"} <span>→</span></button>{savedPageId && pageStatus === "draft" && permissions.includes("pages.submit_review") && <button className="outline-button" onClick={() => runWorkflowAction("submit-review")} disabled={saving}>إرسال للمراجعة</button>}{savedPageId && pageStatus === "in_review" && permissions.includes("pages.approve") && <button className="outline-button" onClick={() => runWorkflowAction("approve")} disabled={saving}>اعتماد الصفحة</button>}{savedPageId && pageStatus === "approved" && permissions.includes("pages.publish") && <button className="outline-button" onClick={() => runWorkflowAction("publish")} disabled={saving}>نشر الصفحة</button>}</div></div>
               </div>
               <aside className="editor-aside">
                 <div className="side-card"><div className="side-card-title"><h3>حالة الترجمة</h3><span className="live-dot">● LIVE</span></div><TranslationStatus locale="ar" title={arabicTitle} summary={arabicSummary} /><TranslationStatus locale="en" title={englishTitle} summary={englishSummary} /><div className="translation-note">يتم تقييم اكتمال كل لغة بشكل مستقل. لن يتم نشر ترجمة ناقصة عند تفعيل قواعد النشر.</div></div>

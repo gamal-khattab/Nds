@@ -1,96 +1,96 @@
 # NDS Technology API Contract
 
-Status: implementation contract; Laravel runtime is not bootstrapped yet.
+Status: Laravel 13 API foundation and page-management workflow are implemented; other modules remain planned.
 
 ## API boundary
 - Base path: `/api/v1`.
 - JSON request/response bodies use UTF-8.
-- Market is one of `sa` or `eg`; locale is one of `ar` or `en`.
-- Content reads must resolve both market and locale explicitly.
-- Public endpoints return only the requested locale. Never return both translations in a public page response.
-- Admin endpoints require an authenticated user and server-side authorization policy.
-- Validation errors use HTTP 422; unauthenticated requests use 401; forbidden actions use 403; missing resources use 404; conflicts use 409.
+- Market is `sa` or `eg`; locale is `ar` or `en`.
+- Public content reads require both market and locale.
+- Public endpoints return only the requested locale. Missing translations return 404; no automatic language fallback is allowed.
+- Admin endpoints require a valid Sanctum bearer token and Laravel policy authorization.
+- Validation errors use HTTP 422; unauthenticated requests use 401; forbidden actions use 403; missing resources use 404; invalid workflow transitions use 409.
 
-## Public endpoints
+## Implemented public endpoints
+
 | Method | Endpoint | Purpose |
 |---|---|---|
 | GET | `/health` | API service health |
-| GET | `/public/site?market=sa&locale=ar` | Public site settings for one market and locale |
-| GET | `/public/pages/{slug}?market=sa&locale=ar` | Published page resolved to one locale |
-| GET | `/public/services?market=sa&locale=en` | Published services |
-| GET | `/public/industries?market=eg&locale=ar` | Published industries |
-| GET | `/public/projects?market=sa&locale=en` | Published case studies |
-| GET | `/public/articles?market=eg&locale=ar` | Published news and articles |
-| POST | `/public/contact` | Validated public inquiry submission |
+| GET | `/public/site?market=sa&locale=ar` | Published home page for one market and locale |
 
-## Admin endpoints
-All endpoints below require a valid Sanctum bearer token. Page operations are authorized through Laravel PagePolicy and role-permission assignments. Current implementation creates immutable page revision snapshots; a general audit-event stream is still pending. Editing is restricted to draft pages so approved/published content cannot be silently modified.
+## Implemented authentication endpoints
 
 | Method | Endpoint | Purpose |
 |---|---|---|
-| POST | `/auth/login` | Issue a Sanctum access token (rate limited) |
+| POST | `/auth/login` | Rate-limited login and Sanctum token issuance |
 | GET | `/auth/me` | Current user, roles and permission slugs |
 | POST | `/auth/logout` | Revoke the current access token |
-| GET | `/auth/me` | Current authenticated user |
-| POST | `/auth/logout` | Revoke the current access token |
-| GET/POST | `/admin/pages` | List/create pages |
-| GET/PATCH | `/admin/pages/{id}` | Read/update draft page |
-| POST | `/admin/pages/{id}/submit-review` | Submit a draft for review |
-| POST | `/admin/pages/{id}/approve` | Approve a revision |
-| POST | `/admin/pages/{id}/publish` | Publish an approved page |
-| POST | `/admin/pages/{id}/archive` | Archive a page |
-| GET | `/admin/pages/{id}/revisions` | Read immutable revision snapshots |
-| GET/PATCH/DELETE | `/admin/pages/{id}` | Read/update/archive a page |
-| POST | `/admin/pages/{id}/submit-review` | Submit a draft for review |
-| POST | `/admin/pages/{id}/approve` | Approve a revision |
-| POST | `/admin/pages/{id}/publish` | Publish an approved revision |
-| POST | `/admin/pages/{id}/schedule` | Schedule approved publication |
-| GET | `/admin/pages/{id}/revisions` | Revision history |
-| GET/POST | `/admin/media` | List/upload media |
-| GET | `/admin/leads` | Search and filter inquiries |
-| PATCH | `/admin/leads/{id}` | Update lead status/assignment |
-| GET/POST | `/admin/users` | Manage dashboard users |
-| GET | `/admin/roles` | Read role and permission catalogue |
-| GET | `/admin/activity` | Read administrative audit events |
-| GET/PATCH | `/admin/settings/{scope}` | Manage authorized global/market settings |
+
+The Next.js BFF stores the token in an HttpOnly cookie and proxies requests server-side. Do not expose bearer tokens to browser JavaScript or local storage.
+
+## Implemented page-management endpoints
+
+All require authentication. Page operations are authorized by `PagePolicy` using role-permission assignments.
+
+| Method | Endpoint | Required permission / behavior |
+|---|---|---|
+| GET | `/admin/pages` | `pages.view`; filters by market/status/search |
+| POST | `/admin/pages` | `pages.create`; creates a draft and first revision |
+| GET | `/admin/pages/{id}` | `pages.view`; page and translations |
+| PATCH | `/admin/pages/{id}` | `pages.update`; draft pages only |
+| POST | `/admin/pages/{id}/submit-review` | `pages.submit_review`; draft → in_review |
+| POST | `/admin/pages/{id}/approve` | `pages.approve`; in_review → approved |
+| POST | `/admin/pages/{id}/publish` | `pages.publish`; approved → published |
+| POST | `/admin/pages/{id}/archive` | `pages.archive`; archive a page |
+| GET | `/admin/pages/{id}/revisions` | `pages.view`; immutable revision snapshots |
 
 ## Bilingual content payload
-Admin page writes carry both locale objects in one request. Either locale may be incomplete while the record remains a draft.
+
+Admin page writes carry Arabic and English translations together. Drafts may be incomplete, but publication requires both a non-empty title and summary in both locales.
 
 ```json
 {
   "slug": "digital-transformation",
+  "type": "page",
   "market_scope": ["sa", "eg"],
-  "status": "draft",
   "translations": {
     "ar": {
       "title": "حلول التحول الرقمي",
       "summary": "حلول تقنية تدعم نمو المؤسسات.",
-      "body": []
+      "body": {}
     },
     "en": {
       "title": "Digital transformation solutions",
       "summary": "Technology solutions that support business growth.",
-      "body": []
+      "body": {}
     }
   }
 }
 ```
 
-The server validates locale keys, market scope, slug uniqueness, content length and publishing requirements. The public resolver selects exactly one translation using the requested locale.
+The public resolver selects exactly one translation using the requested locale. The current home endpoint reads the page with slug `home`.
 
 ## Publishing invariants
-1. Only users with the matching server-side permission can create, view, update, review, approve, publish or archive pages.
-2. A page cannot be published until every required locale for its selected market scope passes validation.
-3. Draft and review content never appears on public endpoints.
-4. Page mutations and workflow transitions create immutable revision snapshots. A cross-module audit-event stream remains a future requirement.
-5. Scheduled publishing stores timestamps in UTC and evaluates them consistently.
-6. Publishing invalidates the relevant market/locale cache keys only after the database transaction commits.
+1. Each operation requires its matching server-side permission.
+2. Only draft pages can be edited in place; approved/published content is locked.
+3. A page cannot be published until both Arabic and English title/summary values are complete.
+4. Draft and review content never appears on public endpoints.
+5. Page changes and workflow transitions create immutable revision snapshots.
+6. Scheduled publishing, cache revalidation and cross-module audit events are not implemented yet.
+
+## Planned API modules
+- Reusable sections and navigation.
+- Services, industries, projects/case studies, news and articles.
+- Media uploads and localized alt text.
+- Contact forms and leads.
+- SEO metadata, redirects and sitemap.
+- User/role/permission administration.
+- Global and market-specific settings.
+- Scheduled publishing and cross-module audit log.
 
 ## Security requirements
-- Use Laravel authentication middleware (Sanctum or equivalent first-party session/token approach) with CSRF protection appropriate to the client.
-- Enforce permissions through Laravel policies/gates on every admin request.
-- Rate-limit public contact submissions and authentication attempts.
-- Validate and normalize uploaded files; store them outside the executable application path.
-- Never expose private lead data, user records, draft content or audit details through public endpoints.
-- Do not store credentials in Git. Use environment variables and deployment secret management.
+- Enforce authorization through Laravel policies/gates on every admin request.
+- Rate-limit authentication and public contact submissions.
+- Validate uploads and store them outside the executable application path.
+- Never expose private leads, users, drafts or audit details publicly.
+- Keep credentials in environment variables and deployment secret management.

@@ -15,5 +15,5 @@ export default async function AdminPage() {
   if (!user) redirect("/admin/login");
   if (!user.permissions.includes("pages.view")) notFound();
 
-  return <AdminDashboard userName={user.name} />;
+  return <AdminDashboard userName={user.name} permissions={user.permissions} />;
 }
