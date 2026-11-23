@@ -1,6 +1,8 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+
+type PageListItem = { id: number; slug: string; type: string; status: string; market_scope: string[]; translations: Array<{ locale: string; title: string; summary?: string }> };
 
 type SectionKey = "overview" | "pages" | "navigation" | "services" | "industries" | "projects" | "news" | "media" | "leads" | "seo" | "markets" | "users" | "publishing" | "activity" | "settings";
 
@@ -50,6 +52,9 @@ export default function AdminDashboard({ userName, permissions }: { userName: st
   const [savedPageId, setSavedPageId] = useState<number | null>(null);
   const [pageStatus, setPageStatus] = useState("draft");
   const [saving, setSaving] = useState(false);
+  const [pagesList, setPagesList] = useState<PageListItem[]>([]);
+  const [pagesLoading, setPagesLoading] = useState(false);
+  const [pagesError, setPagesError] = useState("");
   const [arabicTitle, setArabicTitle] = useState("حلول رقمية تصنع أثرًا");
   const [englishTitle, setEnglishTitle] = useState("Digital solutions that make an impact");
   const [arabicSummary, setArabicSummary] = useState("نساعد المؤسسات الطموحة على تطوير أعمالها من خلال التكنولوجيا والتحول الرقمي.");
@@ -64,6 +69,67 @@ export default function AdminDashboard({ userName, permissions }: { userName: st
   );
 
   const activeLabel = navigation.find((item) => item.key === active)?.label ?? "نظرة عامة";
+
+  useEffect(() => {
+    if (active === "pages") void refreshPages();
+  }, [active]);
+
+  async function refreshPages() {
+    setPagesLoading(true);
+    setPagesError("");
+    try {
+      const response = await fetch("/api/admin/pages?per_page=50");
+      const payload = await response.json();
+      if (!response.ok) {
+        setPagesError(payload.message ?? "تعذر تحميل قائمة الصفحات.");
+        return;
+      }
+      setPagesList(Array.isArray(payload.data) ? payload.data : []);
+    } catch {
+      setPagesError("تعذر الاتصال بخدمة الصفحات.");
+    } finally {
+      setPagesLoading(false);
+    }
+  }
+
+  async function loadPage(id: number) {
+    setNotice("");
+    try {
+      const response = await fetch(`/api/admin/pages/${id}`);
+      const payload = await response.json();
+      if (!response.ok) {
+        setNotice(payload.message ?? "تعذر تحميل الصفحة.");
+        return;
+      }
+      const record = payload.data as PageListItem;
+      const arabic = record.translations.find((item) => item.locale === "ar");
+      const english = record.translations.find((item) => item.locale === "en");
+      setSavedPageId(record.id);
+      setSlug(record.slug);
+      setPageType(record.type);
+      setMarketScope(record.market_scope as Array<"sa" | "eg">);
+      setPageStatus(record.status);
+      setArabicTitle(arabic?.title ?? "");
+      setArabicSummary(arabic?.summary ?? "");
+      setEnglishTitle(english?.title ?? "");
+      setEnglishSummary(english?.summary ?? "");
+    } catch {
+      setNotice("تعذر الاتصال بخدمة تحميل الصفحة.");
+    }
+  }
+
+  function startNewPage() {
+    setSavedPageId(null);
+    setPageStatus("draft");
+    setSlug("new-page");
+    setPageType("landing");
+    setMarketScope(["sa", "eg"]);
+    setArabicTitle("");
+    setEnglishTitle("");
+    setArabicSummary("");
+    setEnglishSummary("");
+    setNotice("");
+  }
 
   function selectSection(key: SectionKey) {
     setActive(key);
@@ -107,6 +173,7 @@ export default function AdminDashboard({ userName, permissions }: { userName: st
       setSavedPageId(result.data.id);
       setPageStatus(result.data.status);
       setNotice(`تم حفظ المسودة بنجاح. رقم الصفحة: ${result.data.id} · تم تسجيل إصدار جديد.`);
+      await refreshPages();
     } catch {
       setNotice("تعذر الاتصال بخدمة الحفظ. حاول مرة أخرى.");
     } finally {
@@ -135,6 +202,7 @@ export default function AdminDashboard({ userName, permissions }: { userName: st
         publish: "تم نشر الصفحة بنجاح."
       };
       setNotice(labels[action]);
+      await refreshPages();
     } catch {
       setNotice("تعذر الاتصال بخدمة النشر.");
     } finally {
@@ -214,6 +282,24 @@ export default function AdminDashboard({ userName, permissions }: { userName: st
           {notice && <div className="notice-banner" role="status"><span>ⓘ</span>{notice}<button onClick={() => setNotice("")} aria-label="إغلاق">×</button></div>}
 
           {active === "overview" ? <Overview onNavigate={selectSection} /> : active === "pages" ? (
+            <>
+            <div className="pages-library-card">
+              <div className="pages-library-header">
+                <div><h2>مكتبة صفحات الموقع</h2><p>اختر صفحة موجودة لتحريرها أو أنشئ صفحة جديدة.</p></div>
+                <button className="gold-button" onClick={startNewPage}>＋ إنشاء صفحة</button>
+              </div>
+              {pagesLoading ? <p className="pages-empty">جارٍ تحميل الصفحات...</p> : pagesError ? <p className="pages-empty error">{pagesError}</p> : pagesList.length === 0 ? <p className="pages-empty">لا توجد صفحات بعد. ابدأ بإنشاء أول صفحة.</p> : (
+                <div className="pages-list">
+                  {pagesList.map((page) => (
+                    <button key={page.id} className={`page-list-row ${savedPageId === page.id ? "selected" : ""}`} onClick={() => loadPage(page.id)}>
+                      <span className="page-list-main"><strong>{page.translations.find((item) => item.locale === "ar")?.title ?? page.slug}</strong><small dir="ltr">{page.slug} · {page.market_scope.join(" / ")}</small></span>
+                      <span className={`page-list-status status-${page.status}`}>{({ draft: "مسودة", in_review: "قيد المراجعة", approved: "معتمد", published: "منشور", archived: "مؤرشف" } as Record<string, string>)[page.status] ?? page.status}</span>
+                      <span className="page-list-open">فتح ←</span>
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
             <div className="editor-layout">
               <div className="editor-main-card">
                 <div className="card-heading"><div><span className="step-tag">CONTENT EDITOR</span><h2>محرر المحتوى ثنائي اللغة</h2><p>أدخل الترجمتين العربية والإنجليزية بالتوازي دون التنقل بين تبويبات.</p></div><span className="draft-status"><i /> {({ draft: "مسودة", in_review: "قيد المراجعة", approved: "معتمد", published: "منشور", archived: "مؤرشف" } as Record<string, string>)[pageStatus] ?? pageStatus}</span></div>
@@ -239,6 +325,7 @@ export default function AdminDashboard({ userName, permissions }: { userName: st
                 <div className="side-card"><h3>سير العمل</h3><div className="workflow-step current"><i>1</i><span><strong>مسودة</strong><small>التحرير متاح</small></span><b>الحالة الحالية</b></div><div className="workflow-step"><i>2</i><span><strong>قيد المراجعة</strong><small>بانتظار الإرسال</small></span></div><div className="workflow-step"><i>3</i><span><strong>معتمد</strong><small>موافقة المراجع</small></span></div><div className="workflow-step"><i>4</i><span><strong>منشور</strong><small>متاح للزوار</small></span></div></div>
               </aside>
             </div>
+            </>
           ) : <ModulePlaceholder section={active} onNavigate={selectSection} />}
 
           {showPreview && <div className="preview-overlay" role="dialog" aria-modal="true" aria-label="معاينة المحتوى"><div className="preview-modal"><div className="preview-modal-head"><div><span className="step-tag">LIVE PREVIEW</span><h2>معاينة المحتوى</h2></div><button onClick={() => setShowPreview(false)} aria-label="إغلاق المعاينة">×</button></div><div className="preview-switch"><button className={previewLocale === "ar" ? "selected" : ""} onClick={() => setPreviewLocale("ar")}>العربية</button><button className={previewLocale === "en" ? "selected" : ""} onClick={() => setPreviewLocale("en")}>English</button></div><div className="preview-page" dir={previewLocale === "ar" ? "rtl" : "ltr"}><div className="preview-brand">NDS<span>.</span></div><span className="preview-eyebrow">NDS TECHNOLOGY</span><h1>{previewLocale === "ar" ? arabicTitle : englishTitle}</h1><p>{previewLocale === "ar" ? arabicSummary : englishSummary}</p></div><p className="preview-disclaimer">معاينة محلية للمدخلات الحالية — لا تمثل صفحة منشورة.</p></div></div>}
