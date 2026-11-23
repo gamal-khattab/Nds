@@ -13,15 +13,16 @@ Last updated: 2026-11-23
 - Non-production admin UI prototype at `/admin`, with responsive RTL navigation, overview, and paired Arabic/English page editor with locale preview.
 - Server-side production guard that hides the unauthenticated admin prototype from production.
 - Market/locale route handler at `/[market]/[locale]` for `sa|eg` and `ar|en`.
-- Public content API client that resolves one requested market+locale, validates the response shape and never silently substitutes the other locale.
-- Clear unavailable state when the API is not configured, unavailable, or has no valid content response.
+- Middleware sets validated market/locale request context; the root document receives the matching `lang` and `dir` attributes.
+- Public content API client resolves one requested market+locale, validates the response shape and never silently substitutes the other locale.
+- Explicit unavailable state when the API is not configured, unavailable, or has no valid content response.
 - API contract and logical data model documentation.
 - GitHub Actions workflow for TypeScript checking and Next.js production builds.
 
 ## Verification
 - GitHub Actions run for commit `207328b1483509f00e7b1b382cb84ef6de5a86fd` completed successfully: dependency installation, `npx tsc --noEmit`, and `npm run build`.
-- The localized route and API client were added after that run; a new CI run is required to verify this increment.
-- GitHub branch/tree verification is performed after every repository update.
+- The localized route/API client and subsequent document-language middleware are newer than that successful run; the latest CI run must pass before treating them as verified.
+- GitHub branch/tree verification is performed after repository updates.
 
 ## Not yet implemented
 - Laravel application runtime and API routes.
