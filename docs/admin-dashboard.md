@@ -110,4 +110,4 @@ Permissions must be enforced server-side by Laravel policies/authorization. Fron
 - The dashboard works across supported screen sizes and provides clear loading, validation, success and error feedback.
 
 ## 10. Implementation status
-Requirements baseline only. The dashboard UI, Laravel authentication/authorization, content models, APIs and publishing workflows have not yet been implemented or runtime-tested.
+An initial non-production Next.js dashboard UI prototype exists at `/admin`, including the overview shell and paired Arabic/English page editor. It is not connected to persistence and is hidden in production until authentication and server-side authorization are delivered. Laravel authentication/authorization, content models, admin APIs and publishing workflows remain unimplemented.

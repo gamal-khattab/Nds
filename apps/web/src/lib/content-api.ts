@@ -1,0 +1,78 @@
+export type MarketCode = "sa" | "eg";
+export type LocaleCode = "ar" | "en";
+
+export interface PublicNavigationItem {
+  label: string;
+  href: string;
+}
+
+export interface PublicSiteContent {
+  brand_name?: string;
+  tagline?: string;
+  navigation?: PublicNavigationItem[];
+  hero?: {
+    eyebrow?: string;
+    title: string;
+    summary: string;
+    primary_cta_label?: string;
+    primary_cta_url?: string;
+  };
+  footer_text?: string;
+}
+
+export type PublicSiteResult =
+  | { kind: "ready"; data: PublicSiteContent }
+  | { kind: "unconfigured" }
+  | { kind: "unavailable"; status?: number };
+
+function getApiEndpoint(): string | null {
+  const configuredBase = process.env.NEXT_PUBLIC_API_BASE_URL;
+  if (!configuredBase) return null;
+
+  const base = configuredBase.replace(/\/+$/, "");
+  if (base.endsWith("/api/v1")) return `${base}/public/site`;
+  if (base.endsWith("/api")) return `${base}/v1/public/site`;
+  return `${base}/api/v1/public/site`;
+}
+
+export async function getPublicSite(
+  market: MarketCode,
+  locale: LocaleCode
+): Promise<PublicSiteResult> {
+  const endpoint = getApiEndpoint();
+  if (!endpoint) return { kind: "unconfigured" };
+
+  const url = new URL(endpoint);
+  url.searchParams.set("market", market);
+  url.searchParams.set("locale", locale);
+
+  try {
+    const response = await fetch(url, {
+      headers: { Accept: "application/json" },
+      cache: "no-store"
+    });
+
+    if (!response.ok) return { kind: "unavailable", status: response.status };
+
+    const payload: unknown = await response.json();
+    if (!payload || typeof payload !== "object") {
+      return { kind: "unavailable", status: response.status };
+    }
+
+    const record = payload as Record<string, unknown>;
+    const candidate = (record.data ?? payload) as Partial<PublicSiteContent>;
+    if (
+      typeof candidate !== "object" ||
+      !candidate ||
+      !candidate.hero ||
+      typeof candidate.hero.title !== "string" ||
+      typeof candidate.hero.summary !== "string"
+    ) {
+      return { kind: "unavailable", status: response.status };
+    }
+
+    return { kind: "ready", data: candidate as PublicSiteContent };
+  } catch {
+    return { kind: "unavailable" };
+  }
+}
