@@ -40,5 +40,11 @@ docs/        Architecture and engineering decisions
 
 The API and database are intentionally separate from every NDS ERP environment. Never place ERP credentials, production data, or secrets in this repository.
 
-## Project status
-Initial repository scaffold with a public landing-page starter and documented platform architecture. The administration dashboard is a mandatory product workstream defined in the requirements; it is not yet implemented. The Laravel application must be bootstrapped locally before API development.
+## Current implementation status
+- The Next.js public landing-page starter is present.
+- An initial admin UI prototype is available at `/admin` in non-production development only. It includes the paired Arabic/English editor and overview shell; its sample metrics are illustrative and it does not persist data.
+- The admin prototype is intentionally hidden in production until authentication and server-side authorization exist.
+- Laravel is not bootstrapped yet. No API endpoints, database migrations, persistent content storage or production-ready authentication have been delivered.
+- A GitHub Actions web verification workflow checks TypeScript and the Next.js production build on relevant pushes and pull requests.
+
+See [implementation status](docs/implementation-status.md), [API contract](docs/api-contract.md) and [logical data model](docs/data-model.md).
