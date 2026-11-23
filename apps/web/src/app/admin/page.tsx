@@ -1,14 +1,19 @@
-import { notFound } from "next/navigation";
+import type { Metadata } from "next";
+import { notFound, redirect } from "next/navigation";
+import { getAdminSession } from "@/lib/admin-session";
 import AdminDashboard from "./admin-dashboard";
 import "./admin.css";
 
-export const metadata = {
+export const metadata: Metadata = {
   title: "Admin Dashboard | NDS Technology",
-  description: "NDS Technology website administration workspace."
+  description: "NDS Technology website administration workspace.",
+  robots: { index: false, follow: false }
 };
 
-export default function AdminPage() {
-  // Keep the unauthenticated UI prototype out of production until server-side auth is implemented.
-  if (process.env.NODE_ENV === "production") notFound();
-  return <AdminDashboard />;
+export default async function AdminPage() {
+  const user = await getAdminSession();
+  if (!user) redirect("/admin/login");
+  if (!user.permissions.includes("pages.view")) notFound();
+
+  return <AdminDashboard userName={user.name} />;
 }

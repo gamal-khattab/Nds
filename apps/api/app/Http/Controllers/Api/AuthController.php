@@ -44,11 +44,19 @@ class AuthController extends Controller
     {
         $user = $request->user();
 
+        $user->load('roles.permissions');
+        $permissions = $user->roles
+            ->flatMap(fn ($role) => $role->permissions->pluck('slug'))
+            ->unique()
+            ->values();
+
         return response()->json([
             'data' => [
                 'id' => $user->id,
                 'name' => $user->name,
                 'email' => $user->email,
+                'roles' => $user->roles->pluck('slug')->values(),
+                'permissions' => $permissions,
             ],
         ]);
     }

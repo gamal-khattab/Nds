@@ -40,3 +40,7 @@ The database seeder creates the initial role and permission catalogue but no adm
 - Public content reads require both `market` and `locale`; missing translations return 404 and are never silently substituted.
 - The initial authentication endpoint is a foundation only. Role/permission policies and admin content endpoints are not yet complete.
 - Review migrations before applying them to any shared or production database.
+
+## Provisioning the first administrator
+
+The seeder creates roles and permissions only; it never creates a default user or password. After running `php artisan db:seed`, create a named user through a controlled operator-only process and assign the `super-admin` role. Never commit or reuse a bootstrap password. The dashboard checks `pages.view` on the server before rendering.

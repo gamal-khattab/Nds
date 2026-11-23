@@ -29,6 +29,8 @@ All endpoints below require a valid Sanctum bearer token. Page operations are au
 | Method | Endpoint | Purpose |
 |---|---|---|
 | POST | `/auth/login` | Issue a Sanctum access token (rate limited) |
+| GET | `/auth/me` | Current user, roles and permission slugs |
+| POST | `/auth/logout` | Revoke the current access token |
 | GET | `/auth/me` | Current authenticated user |
 | POST | `/auth/logout` | Revoke the current access token |
 | GET/POST | `/admin/pages` | List/create pages |

@@ -40,10 +40,15 @@ const sectionDescriptions: Record<SectionKey, string> = {
   settings: "إعدادات الهوية والتكاملات والإشعارات وسلوك المنصة."
 };
 
-export default function AdminDashboard() {
+export default function AdminDashboard({ userName }: { userName: string }) {
   const [active, setActive] = useState<SectionKey>("overview");
   const [search, setSearch] = useState("");
   const [menuOpen, setMenuOpen] = useState(false);
+  const [slug, setSlug] = useState("home");
+  const [marketScope, setMarketScope] = useState<Array<"sa" | "eg">>(["sa", "eg"]);
+  const [pageType, setPageType] = useState("landing");
+  const [savedPageId, setSavedPageId] = useState<number | null>(null);
+  const [saving, setSaving] = useState(false);
   const [arabicTitle, setArabicTitle] = useState("حلول رقمية تصنع أثرًا");
   const [englishTitle, setEnglishTitle] = useState("Digital solutions that make an impact");
   const [arabicSummary, setArabicSummary] = useState("نساعد المؤسسات الطموحة على تطوير أعمالها من خلال التكنولوجيا والتحول الرقمي.");
@@ -66,8 +71,53 @@ export default function AdminDashboard() {
     setShowPreview(false);
   }
 
-  function saveDraft() {
-    setNotice("تم تجهيز المسودة في الواجهة. الحفظ الدائم غير مفعّل حتى ربط واجهة Laravel API.");
+  async function saveDraft() {
+    if (!slug.trim() || marketScope.length === 0) {
+      setNotice("أدخل رابط الصفحة وحدد سوقًا واحدًا على الأقل.");
+      return;
+    }
+
+    setSaving(true);
+    setNotice("");
+    const payload = {
+      slug: slug.trim(),
+      type: pageType,
+      market_scope: marketScope,
+      translations: {
+        ar: { title: arabicTitle, summary: arabicSummary, body: { hero: { eyebrow: "NDS TECHNOLOGY" } } },
+        en: { title: englishTitle, summary: englishSummary, body: { hero: { eyebrow: "NDS TECHNOLOGY" } } }
+      }
+    };
+
+    try {
+      const response = await fetch(savedPageId ? `/api/admin/pages/${savedPageId}` : "/api/admin/pages", {
+        method: savedPageId ? "PATCH" : "POST",
+        headers: { "Content-Type": "application/json", Accept: "application/json" },
+        body: JSON.stringify(payload)
+      });
+      const result = await response.json();
+      if (!response.ok) {
+        const validationMessage = result.errors
+          ? Object.values(result.errors as Record<string, string[]>).flat().join(" · ")
+          : result.message;
+        setNotice(validationMessage || "تعذر حفظ المسودة. تحقق من الصلاحيات والبيانات.");
+        return;
+      }
+      setSavedPageId(result.data.id);
+      setNotice(`تم حفظ المسودة بنجاح. رقم الصفحة: ${result.data.id} · الإصدار: ${result.data.revisions?.length ?? "تم تسجيله"}`);
+    } catch {
+      setNotice("تعذر الاتصال بخدمة الحفظ. حاول مرة أخرى.");
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  async function signOut() {
+    try {
+      await fetch("/api/auth/logout", { method: "POST" });
+    } finally {
+      window.location.assign("/admin/login");
+    }
   }
 
   const groups = ["مساحة العمل", "إدارة المحتوى", "التسويق والنمو", "إعدادات النظام"];
@@ -106,7 +156,7 @@ export default function AdminDashboard() {
         </nav>
         <div className="sidebar-bottom">
           <div className="help-card"><span className="help-icon">✦</span><strong>هل تحتاج إلى مساعدة؟</strong><p>دليل الاستخدام ومركز الدعم.</p><button onClick={() => setNotice("سيتم ربط مركز المساعدة في مرحلة التكامل.")}>فتح مركز المساعدة <span>←</span></button></div>
-          <div className="admin-profile"><div className="profile-avatar">MS</div><div><strong>مدير النظام</strong><small>Super Admin · Demo</small></div><button aria-label="خيارات الحساب">•••</button></div>
+          <div className="admin-profile"><div className="profile-avatar">ND</div><div><strong>{userName}</strong><small>Authorized account</small></div></div>
         </div>
       </aside>
 
@@ -117,11 +167,11 @@ export default function AdminDashboard() {
             <div className="breadcrumb">NDS <span>/</span> لوحة التحكم <span>/</span> <strong>{activeLabel}</strong></div>
           </div>
           <div className="topbar-actions">
-            <div className="environment-pill"><i /> بيئة التطوير</div>
+            <div className="environment-pill"><i /> جلسة موثقة</div>
             <button className="icon-button" aria-label="الإشعارات" onClick={() => setNotice("لا توجد إشعارات جديدة في العرض التجريبي.")}>♧<i className="notification-dot" /></button>
             <button className="icon-button" aria-label="فتح الموقع" onClick={() => window.open("/", "_blank", "noopener,noreferrer")}>↗</button>
             <div className="topbar-divider" />
-            <div className="topbar-user"><div className="profile-avatar small">MS</div><span>محمد صلاح</span><span className="chevron">⌄</span></div>
+            <div className="topbar-user"><div className="profile-avatar small">ND</div><span>{userName}</span><button className="logout-button" onClick={signOut}>تسجيل الخروج</button></div>
           </div>
         </header>
 
@@ -137,7 +187,7 @@ export default function AdminDashboard() {
             <div className="editor-layout">
               <div className="editor-main-card">
                 <div className="card-heading"><div><span className="step-tag">CONTENT EDITOR</span><h2>محرر المحتوى ثنائي اللغة</h2><p>أدخل الترجمتين العربية والإنجليزية بالتوازي دون التنقل بين تبويبات.</p></div><span className="draft-status"><i /> مسودة غير منشورة</span></div>
-                <div className="editor-toolbar"><div className="field-label">محتوى الصفحة <span className="required">*</span></div><div className="toolbar-meta">آخر حفظ: لم يتم الحفظ بعد</div></div>
+                <div className="editor-toolbar"><div className="field-label">محتوى الصفحة <span className="required">*</span></div><label className="slug-field">رابط الصفحة<input value={slug} onChange={(event) => setSlug(event.target.value)} dir="ltr" placeholder="page-slug" /></label><div className="toolbar-meta">{savedPageId ? `مسودة محفوظة #${savedPageId}` : "لم يتم الحفظ بعد"}</div></div>
                 <div className="translation-grid">
                   <TranslationPanel locale="ar" title="العربية" subtitle="Arabic content" direction="rtl" valueTitle={arabicTitle} valueSummary={arabicSummary} onTitle={setArabicTitle} onSummary={setArabicSummary} />
                   <TranslationPanel locale="en" title="English" subtitle="English content" direction="ltr" valueTitle={englishTitle} valueSummary={englishSummary} onTitle={setEnglishTitle} onSummary={setEnglishSummary} />
@@ -151,11 +201,11 @@ export default function AdminDashboard() {
                     <div className="seo-field" dir="ltr"><label>SEO description — English</label><textarea defaultValue="Discover NDS Technology solutions for digital transformation across Saudi Arabia and Egypt." rows={2} /></div>
                   </div>
                 </div>
-                <div className="editor-footer"><div className="save-hint"><span>ⓘ</span> هذه معاينة واجهة؛ لم يتم إرسال بيانات إلى الخادم.</div><div className="footer-actions"><button className="text-button" onClick={() => { setShowPreview(true); setPreviewLocale("ar"); }}>معاينة المحتوى</button><button className="gold-button" onClick={saveDraft}>حفظ كمسودة <span>→</span></button></div></div>
+                <div className="editor-footer"><div className="save-hint"><span>ⓘ</span> يتم حفظ المسودة عبر API وتسجيل إصدار في قاعدة البيانات.</div><div className="footer-actions"><button className="text-button" onClick={() => { setShowPreview(true); setPreviewLocale("ar"); }}>معاينة المحتوى</button><button className="gold-button" onClick={saveDraft} disabled={saving || marketScope.length === 0}>{saving ? "جارٍ الحفظ..." : "حفظ كمسودة"} <span>→</span></button></div></div>
               </div>
               <aside className="editor-aside">
                 <div className="side-card"><div className="side-card-title"><h3>حالة الترجمة</h3><span className="live-dot">● LIVE</span></div><TranslationStatus locale="ar" title={arabicTitle} summary={arabicSummary} /><TranslationStatus locale="en" title={englishTitle} summary={englishSummary} /><div className="translation-note">يتم تقييم اكتمال كل لغة بشكل مستقل. لن يتم نشر ترجمة ناقصة عند تفعيل قواعد النشر.</div></div>
-                <div className="side-card"><h3>نطاق النشر</h3><label className="check-row"><input type="checkbox" defaultChecked /> <span><strong>السعودية</strong><small>Saudi Arabia</small></span></label><label className="check-row"><input type="checkbox" defaultChecked /> <span><strong>مصر</strong><small>Egypt</small></span></label><div className="side-divider" /><div className="field-label">نوع الصفحة</div><select defaultValue="landing"><option value="landing">صفحة هبوط</option><option value="standard">صفحة قياسية</option><option value="about">من نحن</option></select></div>
+                <div className="side-card"><h3>نطاق النشر</h3><label className="check-row"><input type="checkbox" checked={marketScope.includes("sa")} onChange={(event) => setMarketScope((current) => event.target.checked ? [...current, "sa"] : current.filter((market) => market !== "sa"))} /> <span><strong>السعودية</strong><small>Saudi Arabia</small></span></label><label className="check-row"><input type="checkbox" checked={marketScope.includes("eg")} onChange={(event) => setMarketScope((current) => event.target.checked ? [...current, "eg"] : current.filter((market) => market !== "eg"))} /> <span><strong>مصر</strong><small>Egypt</small></span></label><div className="side-divider" /><div className="field-label">نوع الصفحة</div><select value={pageType} onChange={(event) => setPageType(event.target.value)}><option value="landing">صفحة هبوط</option><option value="page">صفحة قياسية</option><option value="about">من نحن</option></select></div>
                 <div className="side-card"><h3>سير العمل</h3><div className="workflow-step current"><i>1</i><span><strong>مسودة</strong><small>التحرير متاح</small></span><b>الحالة الحالية</b></div><div className="workflow-step"><i>2</i><span><strong>قيد المراجعة</strong><small>بانتظار الإرسال</small></span></div><div className="workflow-step"><i>3</i><span><strong>معتمد</strong><small>موافقة المراجع</small></span></div><div className="workflow-step"><i>4</i><span><strong>منشور</strong><small>متاح للزوار</small></span></div></div>
               </aside>
             </div>
