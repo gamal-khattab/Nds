@@ -1,5 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 
+test.describe.configure({ retries: 0, timeout: 20_000 });
+
 async function authenticate(page: Page) {
   await page.context().addCookies([{
     name: "nds_admin_session",
@@ -140,6 +142,10 @@ test("market settings persist the selected market and locale configuration", asy
   await page.getByRole("button", { name: "الأسواق واللغات", exact: true }).click();
   await page.getByLabel("السوق").selectOption("eg");
   await page.getByLabel("لغة المحتوى").selectOption("en");
+  await page.waitForResponse((response) =>
+    response.url().includes("/api/admin/settings?market=eg&locale=en") &&
+    response.request().method() === "GET"
+  );
   await page.getByLabel("اسم العلامة التجارية").fill("NDS Technology Egypt");
   await page.getByLabel("البريد الإلكتروني").fill("hello@example.test");
   await page.getByRole("button", { name: "حفظ إعدادات السوق", exact: true }).click();
@@ -168,7 +174,7 @@ test("activity log displays server-provided audit events", async ({ page }) => {
   await authenticate(page);
   await page.getByRole("button", { name: "سجل النشاط", exact: true }).click();
   await expect(page.getByText("Updated the bilingual home page")).toBeVisible();
-  await expect(page.getByText("E2E Super Admin")).toBeVisible();
+  await expect(page.locator(".activity-module-table-wrap").getByText("E2E Super Admin")).toBeVisible();
 });
 
 test("publishing workspace loads a page and its immutable revision snapshot", async ({ page }) => {
