@@ -39,8 +39,8 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const result = await getPublicSite(market, locale);
   if (result.kind === "ready") {
     return {
-      title: result.data.hero?.title ?? result.data.brand_name ?? "NDS Technology",
-      description: result.data.hero?.summary,
+      title: result.data.hero?.seo_title || result.data.hero?.title || result.data.brand_name || "NDS Technology",
+      description: result.data.hero?.seo_description || result.data.hero?.summary,
       alternates: { canonical: `/${market}/${locale}` }
     };
   }

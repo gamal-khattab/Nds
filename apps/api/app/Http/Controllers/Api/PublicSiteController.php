@@ -47,6 +47,8 @@ class PublicSiteController extends Controller
                     'eyebrow' => data_get($body, 'hero.eyebrow'),
                     'title' => $translation->title,
                     'summary' => $translation->summary,
+                    'seo_title' => $translation->seo_title,
+                    'seo_description' => $translation->seo_description,
                     'primary_cta_label' => data_get($body, 'hero.primary_cta_label'),
                     'primary_cta_url' => data_get($body, 'hero.primary_cta_url'),
                 ],

@@ -14,6 +14,8 @@ export interface PublicSiteContent {
     eyebrow?: string;
     title: string;
     summary: string;
+    seo_title?: string | null;
+    seo_description?: string | null;
     primary_cta_label?: string;
     primary_cta_url?: string;
   };
