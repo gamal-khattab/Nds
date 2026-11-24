@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\ContentEntry;
 use App\Models\Page;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
