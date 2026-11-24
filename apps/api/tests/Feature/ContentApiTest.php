@@ -52,6 +52,60 @@ class ContentApiTest extends TestCase
             ->assertJsonCount(0, 'data');
     }
 
+    public function test_public_content_detail_is_scoped_to_published_market_and_locale(): void
+    {
+        $entry = ContentEntry::query()->create([
+            'kind' => 'project',
+            'slug' => 'regional-platform',
+            'status' => 'published',
+            'market_scope' => ['sa'],
+            'published_at' => now(),
+        ]);
+        $entry->translations()->create([
+            'locale' => 'ar',
+            'title' => 'منصة إقليمية',
+            'summary' => 'ملخص المشروع بالعربية',
+            'body' => ['content' => 'تفاصيل المشروع بالعربية'],
+        ]);
+        $entry->translations()->create([
+            'locale' => 'en',
+            'title' => 'Regional platform',
+            'summary' => 'English project summary',
+            'body' => ['content' => 'English project details'],
+        ]);
+
+        $this->getJson('/api/v1/public/projects/regional-platform?market=sa&locale=ar')
+            ->assertOk()
+            ->assertJsonPath('data.title', 'منصة إقليمية')
+            ->assertJsonPath('data.body.content', 'تفاصيل المشروع بالعربية')
+            ->assertJsonMissing(['title' => 'Regional platform']);
+
+        $this->getJson('/api/v1/public/projects/regional-platform?market=sa&locale=en')
+            ->assertOk()
+            ->assertJsonPath('data.title', 'Regional platform');
+
+        $this->getJson('/api/v1/public/projects/regional-platform?market=eg&locale=ar')
+            ->assertNotFound();
+
+        $this->getJson('/api/v1/public/projects/missing-project?market=sa&locale=ar')
+            ->assertNotFound();
+    }
+
+    public function test_public_content_detail_hides_scheduled_entries_until_publish_time(): void
+    {
+        $entry = ContentEntry::query()->create([
+            'kind' => 'article',
+            'slug' => 'future-announcement',
+            'status' => 'published',
+            'market_scope' => ['eg'],
+            'published_at' => now()->addDay(),
+        ]);
+        $entry->translations()->create(['locale' => 'en', 'title' => 'Future announcement', 'summary' => 'Not public yet']);
+
+        $this->getJson('/api/v1/public/articles/future-announcement?market=eg&locale=en')
+            ->assertNotFound();
+    }
+
     public function test_content_manager_can_create_and_publish_bilingual_service(): void
     {
         $token = $this->tokenWithPermissions([

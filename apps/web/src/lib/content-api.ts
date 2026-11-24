@@ -116,3 +116,34 @@ export async function getPublicContent(
     return [];
   }
 }
+
+
+export async function getPublicContentItem(
+  collection: "services" | "industries" | "projects" | "articles",
+  slug: string,
+  market: MarketCode,
+  locale: LocaleCode
+): Promise<PublicContentItem | null> {
+  const siteEndpoint = getApiEndpoint();
+  if (!siteEndpoint) return null;
+
+  const endpoint = siteEndpoint.replace(/\\/public\\/site$/, `/public/${collection}/${encodeURIComponent(slug)}`);
+  const url = new URL(endpoint);
+  url.searchParams.set("market", market);
+  url.searchParams.set("locale", locale);
+
+  try {
+    const response = await fetch(url, {
+      headers: { Accept: "application/json" },
+      cache: "no-store"
+    });
+    if (!response.ok) return null;
+
+    const payload = await response.json() as { data?: PublicContentItem };
+    const item = payload.data;
+    if (!item || typeof item.title !== "string" || typeof item.slug !== "string") return null;
+    return item;
+  } catch {
+    return null;
+  }
+}
