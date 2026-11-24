@@ -18,6 +18,8 @@ Last updated: 2026-11-24
 - Page editor preserves existing localized body data (including navigation and footer) when saving titles, summaries and SEO fields.
 - Shared content engine and admin APIs for services, industries, projects and articles.
 - Localized public content endpoints for supported content collections.
+- Published custom CMS pages resolve at `/{market}/{locale}/{slug}` with localized body content, navigation, footer and SEO metadata; the home route remains separately rendered.
+- Public sitemap includes every published page and every published service, industry, project and article detail route for its enabled market/locale combinations.
 - Public contact intake with consent validation, rate limiting and honeypot handling.
 - Leads inbox and permission-protected status/assignment management.
 - Media library with protected upload/list/delete, localized alt text/captions, MIME and size checks, generated storage paths, SHA-256 checksum and image dimensions.
@@ -25,21 +27,23 @@ Last updated: 2026-11-24
 - Administrator directory, user creation, role assignment and protected role updates.
 - Super-admin protections: prevent self-removal of super-admin access and prevent demoting the last super-admin.
 - Responsive dashboard modules for pages, content collections, media, leads, users/roles, bilingual navigation/footer editing, SEO redirects, market settings, activity log, and a dedicated publishing workspace with status filters, workflow actions, scheduling, page revision inspection and content-entry revision history with actor, timestamp, status and immutable JSON snapshots.
+- Page and content revision restoration is permission-protected and creates a fresh draft from the selected immutable snapshot; the currently published page/content and live URL remain unchanged until the restored draft passes review, approval and publishing.
 - Overview dashboard metrics are loaded from permission-scoped API aggregates: page/content states, leads, translation completeness, scheduled publishing queue and latest audit activity; sample KPI/activity data has been removed.
 - Navigation/footer data is stored in localized home-page content and rendered as market/locale-specific links and section anchors.
 - Redirect manager supports protected create/list/activate/deactivate/delete actions for validated 301/302 rules. Public middleware checks active rules before rendering localized pages.
 - Market settings are independently stored per market and locale, including brand name, tagline, contact details and social links. The public API resolves the matching settings only; the localized public footer now renders configured email, phone, address and social links.
 - Administrative mutation requests are recorded with actor, route/action, affected resource context, response status and timestamp; access to the audit viewer is permission-protected.
 - Approved pages and content entries can be scheduled. A Laravel scheduler command promotes due content, preserves current published versions until replacement time, records revisions and emits audit events.
-- Dynamic localized sitemap generation from published home-page translations and all published service, industry, project and article detail URLs across their enabled market/locale combinations; robots policy excludes admin/API paths.
+- Dynamic localized sitemap generation from every published page and all published service, industry, project and article detail URLs across their enabled market/locale combinations; robots policy excludes admin/API paths.
 - GitHub Actions workflows for SQLite and PostgreSQL API test suites, TypeScript/production build, Playwright browser checks and Docker image builds.
 
 ## Latest verification (2026-11-24)
 
-- Current source branch: `main`; feature and deployment commits are recorded in the Git history.
-- API run `45465146432`: **51 tests passed, 180 assertions** on both ephemeral SQLite and PostgreSQL 17, including sitemap coverage for published content details.
-- Web run `45465579194` was cancelled while the authenticated workflow suite was being made deterministic; the replacement Web CI run `45466023258` is pending/in progress on the latest source. TypeScript and production build passed on the preceding run; the new browser suite adds seven authenticated admin workflow checks to the ten existing checks.
-- Docker run `45465146399`: Compose configuration validation and both Laravel API and Next.js standalone image builds completed successfully on the API+sitemap commit. A new Docker build is running for the latest web-test-only changes.
+- Current source branch: `main`; latest checked source commit: `561709534d4bfbd6a90f9ada1bbdc7281f86c377`.
+- API run `45472308429`: **55 tests passed, 204 assertions** on ephemeral SQLite and PostgreSQL 17. Coverage includes localized custom pages, published-page sitemap paths, and safe revision restoration for pages and content entries.
+- Web run `45472419477` is the active verification for the current route layout. TypeScript check passed; Next.js production build and the 18 browser E2E checks were still running at the time of this update.
+- Docker run `45472419620` is the active build for the current source. Compose configuration validation passed; Laravel API and Next.js standalone image builds were still running at the time of this update.
+- Earlier Web run `45471196859` passed **17/17** browser E2E checks after correcting admin navigation selectors. A subsequent custom-page route test exposed a Next.js dynamic segment name conflict; the route was moved into the existing `[collection]` segment and the corrected current-source run is the one above.
 
 ## Verified on GitHub Actions
 - API commit `8caf0aba813c601b5aa364dd1cd9718ffee6c84a`: 46 tests passed, 155 assertions.
@@ -53,15 +57,15 @@ Last updated: 2026-11-24
 - Compose defines PostgreSQL, API, web and a dedicated scheduler, with persistent database/media/runtime volumes and health checks.
 - Migrations and seeding remain explicit operator actions; container startup does not mutate the database.
 - An operator-run backup script exports PostgreSQL and uploaded media into a timestamped archive and writes a SHA-256 checksum; off-host encryption/retention remain deployment responsibilities.
-- Seventeen Playwright E2E checks are now authored: the original ten public/authentication/permission checks plus seven authenticated admin checks for bilingual page creation, service draft creation, media upload, redirect creation, market settings, activity log and revision inspection. The latest run is pending; full review/approval/publish/schedule transition journeys remain outstanding.
+- Eighteen Playwright E2E checks are now authored: ten public/authentication/permission checks, seven authenticated admin workflow checks, and one localized custom-page/SEO route check. The current run is still being verified; full browser journeys for review/approval/publish/schedule and revision restoration remain outstanding.
 
 ## Still required before production
 - Live PostgreSQL provisioning, backups, deployment, domain/TLS, environment secrets and operational monitoring.
 - Secure first Super Admin provisioning in the deployment environment; no default administrator or password is seeded.
 - Configure and monitor the dedicated Compose scheduler service, including timezone, process restart policy and alerting.
-- Expand browser E2E coverage to authenticated permissions, bilingual editing, file uploads, redirects, market settings, audit log and scheduled publishing.
-- Advanced per-page SEO controls (canonical URL, index/follow directives and structured data); localized sitemap now includes published content details.
-- Revision rollback/restore actions with permission checks and immutable before/after snapshots.
+- Expand browser E2E coverage to the complete review/approval/publish/schedule/restore lifecycle and permission boundaries across all modules.
+- Advanced per-page SEO controls (custom canonical URL, index/follow directives and structured data); current pages already support localized SEO title/description and canonical route metadata.
+- Run an isolated restore drill for the generated PostgreSQL + media backup bundle; the backup script is authored but has not been validated against a live container stack.
 - Finish permissions-aware UI states for every administration section; unfinished sections must not be presented as live functionality.
 
 ## Deployment and data safety
