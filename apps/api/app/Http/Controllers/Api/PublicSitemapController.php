@@ -1,11 +1,11 @@
 <?php
 
-namespace App\\Http\\Controllers\\Api;
+namespace App\Http\Controllers\Api;
 
-use App\\Http\\Controllers\\Controller;
-use App\\Models\\ContentEntry;
-use App\\Models\\Page;
-use Illuminate\\Http\\JsonResponse;
+use App\Http\Controllers\Controller;
+use App\Models\ContentEntry;
+use App\Models\Page;
+use Illuminate\Http\JsonResponse;
 
 class PublicSitemapController extends Controller
 {

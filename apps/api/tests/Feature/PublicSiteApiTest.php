@@ -103,4 +103,41 @@ class PublicSiteApiTest extends TestCase
     }
 
 
+
+    public function test_public_sitemap_includes_only_live_localized_content_detail_urls(): void
+    {
+        $entry = ContentEntry::query()->create([
+            'kind' => 'service',
+            'slug' => 'digital-transformation',
+            'status' => 'published',
+            'market_scope' => ['sa', 'eg'],
+            'published_at' => now(),
+        ]);
+        $entry->translations()->create(['locale' => 'ar', 'title' => 'التحول الرقمي', 'summary' => 'خدمة عربية']);
+        $entry->translations()->create(['locale' => 'en', 'title' => 'Digital transformation', 'summary' => 'English service']);
+
+        $draft = ContentEntry::query()->create([
+            'kind' => 'article',
+            'slug' => 'draft-article',
+            'status' => 'draft',
+            'market_scope' => ['sa'],
+        ]);
+        $draft->translations()->create(['locale' => 'ar', 'title' => 'مسودة', 'summary' => 'غير منشورة']);
+
+        $response = $this->getJson('/api/v1/public/sitemap')
+            ->assertOk()
+            ->assertJsonCount(4, 'data');
+
+        foreach ([
+            '/sa/ar/services/digital-transformation',
+            '/sa/en/services/digital-transformation',
+            '/eg/ar/services/digital-transformation',
+            '/eg/en/services/digital-transformation',
+        ] as $path) {
+            $response->assertJsonFragment(['path' => $path]);
+        }
+
+        $response->assertJsonMissing(['path' => '/sa/ar/articles/draft-article']);
+    }
+
 }
