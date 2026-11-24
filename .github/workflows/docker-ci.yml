@@ -1,0 +1,31 @@
+name: Docker Build CI
+
+on:
+  push:
+    branches: [main]
+    paths: ["apps/api/**", "apps/web/**", "infra/**", ".env.example", ".github/workflows/docker-ci.yml"]
+  pull_request:
+    paths: ["apps/api/**", "apps/web/**", "infra/**", ".env.example", ".github/workflows/docker-ci.yml"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: docker-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Validate Compose and build application images
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate Compose configuration
+        env:
+          APP_KEY: base64:ZmFrZS1jaS1rZXktb25seS1ub3QtZm9yLXByb2R1Y3Rpb24=
+          POSTGRES_PASSWORD: ci-only-not-a-secret
+        run: docker compose --env-file .env.example -f infra/docker-compose.yml config --quiet
+      - name: Build Laravel API image
+        run: docker build -f apps/api/Dockerfile apps/api
+      - name: Build Next.js standalone image
+        run: docker build -f apps/web/Dockerfile apps/web

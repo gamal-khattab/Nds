@@ -1,21 +1,126 @@
 services:
   postgres:
     image: postgres:17-alpine
-    container_name: nds-tech-postgres
     restart: unless-stopped
     environment:
       POSTGRES_DB: ${POSTGRES_DB:-nds_tech}
       POSTGRES_USER: ${POSTGRES_USER:-nds}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-change-me-locally}
-    ports:
-      - "${POSTGRES_PORT:-5432}:5432"
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in the root .env file}
     volumes:
       - nds_tech_postgres:/var/lib/postgresql/data
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-nds} -d ${POSTGRES_DB:-nds_tech}"]
       interval: 5s
       timeout: 5s
+      retries: 12
+    security_opt: [no-new-privileges:true]
+
+  api:
+    build:
+      context: ../apps/api
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    environment:
+      APP_NAME: "NDS Technology API"
+      APP_ENV: ${APP_ENV:-production}
+      APP_KEY: ${APP_KEY:?Set a unique Laravel APP_KEY in the root .env file}
+      APP_DEBUG: "false"
+      APP_URL: ${API_PUBLIC_URL:-http://localhost:8000}
+      APP_LOCALE: en
+      APP_FALLBACK_LOCALE: en
+      LOG_CHANNEL: stderr
+      LOG_LEVEL: ${LOG_LEVEL:-warning}
+      DB_CONNECTION: pgsql
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_DATABASE: ${POSTGRES_DB:-nds_tech}
+      DB_USERNAME: ${POSTGRES_USER:-nds}
+      DB_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in the root .env file}
+      SESSION_DRIVER: file
+      CACHE_STORE: file
+      QUEUE_CONNECTION: sync
+      FILESYSTEM_DISK: public
+      WEB_APP_ORIGIN: ${WEB_APP_ORIGIN:-http://localhost:3000}
+      SANCTUM_STATEFUL_DOMAINS: ${SANCTUM_STATEFUL_DOMAINS:-localhost:3000,127.0.0.1:3000}
+      SANCTUM_TOKEN_EXPIRATION: ${SANCTUM_TOKEN_EXPIRATION:-60}
+    ports:
+      - "${API_PORT:-8000}:80"
+    volumes:
+      - nds_tech_media:/var/www/html/storage/app/public
+      - nds_tech_api_framework:/var/www/html/storage/framework
+      - nds_tech_api_logs:/var/www/html/storage/logs
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://127.0.0.1/up >/dev/null || exit 1"]
+      interval: 15s
+      timeout: 5s
       retries: 10
+      start_period: 30s
+    security_opt: [no-new-privileges:true]
+
+  scheduler:
+    build:
+      context: ../apps/api
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    command: ["php", "artisan", "schedule:work"]
+    environment:
+      APP_NAME: "NDS Technology API"
+      APP_ENV: ${APP_ENV:-production}
+      APP_KEY: ${APP_KEY:?Set a unique Laravel APP_KEY in the root .env file}
+      APP_DEBUG: "false"
+      APP_URL: ${API_PUBLIC_URL:-http://localhost:8000}
+      LOG_CHANNEL: stderr
+      LOG_LEVEL: ${LOG_LEVEL:-warning}
+      DB_CONNECTION: pgsql
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_DATABASE: ${POSTGRES_DB:-nds_tech}
+      DB_USERNAME: ${POSTGRES_USER:-nds}
+      DB_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in the root .env file}
+      SESSION_DRIVER: file
+      CACHE_STORE: file
+      QUEUE_CONNECTION: sync
+      FILESYSTEM_DISK: public
+    volumes:
+      - nds_tech_media:/var/www/html/storage/app/public
+      - nds_tech_api_framework:/var/www/html/storage/framework
+      - nds_tech_api_logs:/var/www/html/storage/logs
+    depends_on:
+      postgres:
+        condition: service_healthy
+      api:
+        condition: service_healthy
+    security_opt: [no-new-privileges:true]
+
+  web:
+    build:
+      context: ../apps/web
+      dockerfile: Dockerfile
+      args:
+        NEXT_PUBLIC_API_BASE_URL: http://api/api
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      API_BASE_URL: http://api/api
+      NEXT_PUBLIC_SITE_URL: ${NEXT_PUBLIC_SITE_URL:-http://localhost:3000}
+    ports:
+      - "${WEB_PORT:-3000}:3000"
+    depends_on:
+      api:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/sa/en').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 20s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+    security_opt: [no-new-privileges:true]
 
 volumes:
   nds_tech_postgres:
+  nds_tech_media:
+  nds_tech_api_framework:
+  nds_tech_api_logs:
