@@ -37,6 +37,7 @@ class DatabaseSeeder extends Seeder
             'seo.manage' => ['Manage SEO redirects', 'seo'],
             'settings.view' => ['View market and site settings', 'settings'],
             'settings.manage' => ['Manage market and site settings', 'settings'],
+            'activity.view' => ['View administrative activity log', 'activity'],
         ];
 
         $permissionModels = [];
@@ -57,6 +58,7 @@ class DatabaseSeeder extends Seeder
             'media-manager' => ['media.view', 'media.upload', 'media.delete'],
             'seo-manager' => ['seo.view', 'seo.manage', 'pages.view'],
             'market-manager' => ['settings.view', 'settings.manage', 'pages.view'],
+            'auditor' => ['activity.view', 'pages.view', 'content.view', 'media.view', 'leads.view'],
         ];
 
         foreach ($rolePermissions as $slug => $permissionSlugs) {

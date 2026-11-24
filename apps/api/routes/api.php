@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Api\AdminContentController;
+use App\Http\Controllers\Api\AdminActivityController;
 use App\Http\Controllers\Api\AdminLeadController;
 use App\Http\Controllers\Api\AdminMediaController;
 use App\Http\Controllers\Api\AdminPageController;
@@ -15,6 +16,7 @@ use App\Http\Controllers\Api\PublicSiteController;
 use App\Http\Controllers\Api\PublicSitemapController;
 use App\Http\Controllers\Api\PublicSiteSettingsController;
 use Illuminate\Support\Facades\Route;
+use App\Http\Middleware\LogAdminActivity;
 
 Route::prefix('v1')->group(function (): void {
     Route::get('/health', fn () => response()->json([
@@ -36,7 +38,9 @@ Route::prefix('v1')->group(function (): void {
         Route::get('/auth/me', [AuthController::class, 'me']);
         Route::post('/auth/logout', [AuthController::class, 'logout']);
 
-        Route::prefix('admin')->group(function (): void {
+        Route::prefix('admin')->middleware(LogAdminActivity::class)->group(function (): void {
+            Route::get('/activity', [AdminActivityController::class, 'index']);
+
             Route::get('/settings', [AdminSettingsController::class, 'show']);
             Route::put('/settings', [AdminSettingsController::class, 'update']);
 
