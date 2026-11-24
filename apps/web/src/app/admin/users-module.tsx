@@ -1,0 +1,114 @@
+"use client";
+
+import type { FormEvent } from "react";
+import { useEffect, useState } from "react";
+import styles from "./users-module.module.css";
+
+type Role = { id: number; name: string; slug: string; permissions?: Array<{ id: number; name: string; slug: string; module: string }> };
+type User = { id: number; name: string; email: string; roles: Array<{ id: number; name: string; slug: string }>; created_at: string };
+
+export default function UsersModule({ permissions }: { permissions: string[] }) {
+  const [users, setUsers] = useState<User[]>([]);
+  const [roles, setRoles] = useState<Role[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
+  const [query, setQuery] = useState("");
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [selectedRoles, setSelectedRoles] = useState<number[]>([]);
+  const [saving, setSaving] = useState(false);
+  const canCreate = permissions.includes("users.create") && permissions.includes("users.assign_roles");
+
+  async function load() {
+    setLoading(true);
+    setError("");
+    try {
+      const [usersResponse, rolesResponse] = await Promise.all([
+        fetch("/api/admin/users?per_page=100", { cache: "no-store" }),
+        fetch("/api/admin/roles", { cache: "no-store" })
+      ]);
+      const [usersPayload, rolesPayload] = await Promise.all([usersResponse.json(), rolesResponse.json()]);
+      if (!usersResponse.ok) throw new Error(usersPayload.message ?? "تعذر تحميل المستخدمين.");
+      if (!rolesResponse.ok) throw new Error(rolesPayload.message ?? "تعذر تحميل الأدوار.");
+      setUsers(Array.isArray(usersPayload.data) ? usersPayload.data : []);
+      setRoles(Array.isArray(rolesPayload.data) ? rolesPayload.data : []);
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "تعذر الاتصال بالخدمة.");
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  useEffect(() => { void load(); }, []);
+
+  async function createUser(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setSaving(true);
+    setNotice("");
+    try {
+      const response = await fetch("/api/admin/users", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Accept: "application/json" },
+        body: JSON.stringify({ name, email, password, role_ids: selectedRoles })
+      });
+      const payload = await response.json();
+      if (!response.ok) {
+        const details = payload.errors ? Object.values(payload.errors as Record<string, string[]>).flat().join(" · ") : payload.message;
+        throw new Error(details ?? "تعذر إنشاء المستخدم.");
+      }
+      setName(""); setEmail(""); setPassword(""); setSelectedRoles([]);
+      setNotice("تم إنشاء حساب المستخدم وإسناد الأدوار بنجاح.");
+      await load();
+    } catch (cause) {
+      setNotice(cause instanceof Error ? cause.message : "تعذر إنشاء المستخدم.");
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  async function changeRoles(user: User, roleIds: number[]) {
+    setNotice("");
+    const response = await fetch(`/api/admin/users/${user.id}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json", Accept: "application/json" },
+      body: JSON.stringify({ role_ids: roleIds })
+    });
+    const payload = await response.json();
+    if (!response.ok) {
+      const details = payload.errors ? Object.values(payload.errors as Record<string, string[]>).flat().join(" · ") : payload.message;
+      setNotice(details ?? "تعذر تحديث صلاحيات المستخدم.");
+      return;
+    }
+    setNotice("تم تحديث الأدوار بنجاح.");
+    await load();
+  }
+
+  const visibleUsers = users.filter((user) => `${user.name} ${user.email}`.toLowerCase().includes(query.toLowerCase()));
+
+  return <section className={styles.module} dir="rtl">
+    <header className={styles.header}>
+      <div><span className={styles.eyebrow}>ACCESS CONTROL</span><h2>المستخدمون والصلاحيات</h2><p>إدارة حسابات فريق الموقع والأدوار الممنوحة لكل مستخدم.</p></div>
+      <div className={styles.count}><strong>{users.length}</strong><span>حساب إداري</span></div>
+    </header>
+    {notice && <div className={styles.notice} role="status">{notice}</div>}
+    {canCreate && <form className={styles.createCard} onSubmit={createUser}>
+      <div className={styles.cardTitle}><h3>إضافة مستخدم إداري</h3><span>NEW ADMIN USER</span></div>
+      <div className={styles.fields}>
+        <label>الاسم<input value={name} onChange={(e) => setName(e.target.value)} required maxLength={120} /></label>
+        <label>البريد الإلكتروني<input type="email" dir="ltr" value={email} onChange={(e) => setEmail(e.target.value)} required maxLength={255} /></label>
+        <label>كلمة مرور مؤقتة<input type="password" dir="ltr" value={password} onChange={(e) => setPassword(e.target.value)} required minLength={14} maxLength={128} autoComplete="new-password" /><small>14 حرفًا على الأقل.</small></label>
+      </div>
+      <div className={styles.rolePicker}><strong>الأدوار الممنوحة</strong><div>{roles.map((role) => <label key={role.id}><input type="checkbox" checked={selectedRoles.includes(role.id)} onChange={(e) => setSelectedRoles((current) => e.target.checked ? [...current, role.id] : current.filter((id) => id !== role.id))} /><span>{role.name}</span></label>)}</div></div>
+      <button className={styles.primary} disabled={saving || selectedRoles.length === 0}>{saving ? "جارٍ الحفظ..." : "إنشاء الحساب"}</button>
+    </form>}
+    <div className={styles.listCard}>
+      <div className={styles.listHeader}><div><h3>حسابات الفريق</h3><p>إسناد الأدوار يتم عبر صلاحيات الخادم.</p></div><input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="بحث بالاسم أو البريد..." /></div>
+      {loading ? <p className={styles.empty}>جارٍ تحميل الحسابات...</p> : error ? <p className={styles.error}>{error}</p> : visibleUsers.length === 0 ? <p className={styles.empty}>لا توجد حسابات مطابقة.</p> : <div className={styles.tableWrap}><table><thead><tr><th>المستخدم</th><th>البريد الإلكتروني</th><th>الأدوار</th><th>تاريخ الإضافة</th></tr></thead><tbody>{visibleUsers.map((user) => <tr key={user.id}><td><strong>{user.name}</strong></td><td dir="ltr">{user.email}</td><td><div className={styles.roleTags}>{user.roles.map((role) => <span key={role.id}>{role.name}</span>)}</div>{permissions.includes("users.assign_roles") && <details className={styles.roleEdit}><summary>تعديل الأدوار</summary><div>{roles.map((role) => <label key={role.id}><input type="checkbox" checked={user.roles.some((current) => current.id === role.id)} onChange={(e) => {
+                      const next = e.target.checked ? [...user.roles.map((current) => current.id), role.id] : user.roles.filter((current) => current.id !== role.id).map((current) => current.id);
+                      void changeRoles(user, next);
+                    }} /><span>{role.name}</span></label>)}</div></details>}</td><td>{new Date(user.created_at).toLocaleDateString("ar-EG")}</td></tr>)}</tbody></table></div>}
+    </div>
+  </section>;
+}
