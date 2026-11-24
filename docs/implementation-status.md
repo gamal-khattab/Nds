@@ -25,6 +25,7 @@ Last updated: 2026-11-24
 - Administrator directory, user creation, role assignment and protected role updates.
 - Super-admin protections: prevent self-removal of super-admin access and prevent demoting the last super-admin.
 - Responsive dashboard modules for pages, content collections, media, leads, users/roles, bilingual navigation/footer editing, SEO redirects, market settings and activity log.
+- Overview dashboard metrics are loaded from permission-scoped API aggregates: page/content states, leads, translation completeness, scheduled publishing queue and latest audit activity; sample KPI/activity data has been removed.
 - Navigation/footer data is stored in localized home-page content and rendered as market/locale-specific links and section anchors.
 - Redirect manager supports protected create/list/activate/deactivate/delete actions for validated 301/302 rules. Public middleware checks active rules before rendering localized pages.
 - Market settings are independently stored per market and locale, including brand name, tagline, contact details and social links. The public API resolves the matching settings only.
@@ -44,7 +45,6 @@ Last updated: 2026-11-24
 - Production cron entry to invoke `php artisan schedule:run` every minute, plus monitoring and timezone configuration.
 - Browser end-to-end tests for login, permissions, bilingual editing, file uploads, redirects, market settings, audit log and scheduled publishing.
 - Advanced SEO controls (canonical/robots policy per page, structured data and richer sitemap coverage).
-- Replace overview sample KPI/activity/schedule figures with reporting endpoints and real persisted events.
 - Finish permissions-aware UI states for every administration section; unfinished sections must not be presented as live functionality.
 
 ## Deployment and data safety
