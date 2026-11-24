@@ -1,0 +1,202 @@
+import { expect, test, type Page } from "@playwright/test";
+
+async function authenticate(page: Page) {
+  await page.context().addCookies([{
+    name: "nds_admin_session",
+    value: "e2e-super-admin-token",
+    domain: "127.0.0.1",
+    path: "/",
+    httpOnly: true,
+    secure: false,
+    sameSite: "Lax"
+  }]);
+  await page.goto("/admin");
+  await expect(page.getByText("نظرة عامة على الموقع")).toBeVisible();
+}
+
+test("page editor saves Arabic and English fields together through the BFF", async ({ page }) => {
+  let saved: Record<string, any> | null = null;
+  await page.route("**/api/admin/pages**", async (route) => {
+    if (route.request().method() === "POST") {
+      saved = route.request().postDataJSON();
+      await route.fulfill({ json: { data: { id: 41, status: "draft" } } });
+      return;
+    }
+    await route.fulfill({ json: { data: [], current_page: 1, per_page: 50, total: 0, last_page: 1 } });
+  });
+
+  await authenticate(page);
+  await page.getByRole("button", { name: "صفحات الموقع", exact: true }).click();
+  await page.getByPlaceholder("page-slug").fill("e2e-bilingual-page");
+  await page.getByPlaceholder("أدخل عنوان الصفحة").fill("صفحة اختبار عربية");
+  await page.getByPlaceholder("Write a clear summary...").fill("English summary for the test page");
+  await page.getByPlaceholder("Enter page title").fill("English test page");
+  await page.getByPlaceholder("اكتب وصفًا واضحًا...").fill("وصف صفحة الاختبار");
+  await page.getByRole("button", { name: /حفظ كمسودة/ }).click();
+
+  await expect(page.getByText(/تم حفظ المسودة بنجاح/)).toBeVisible();
+  expect(saved).not.toBeNull();
+  expect(saved?.slug).toBe("e2e-bilingual-page");
+  expect(saved?.translations.ar.title).toBe("صفحة اختبار عربية");
+  expect(saved?.translations.en.title).toBe("English test page");
+  expect(saved?.translations.ar.summary).toBe("وصف صفحة الاختبار");
+  expect(saved?.translations.en.summary).toBe("English summary for the test page");
+});
+
+test("content manager creates a bilingual service draft", async ({ page }) => {
+  let saved: Record<string, any> | null = null;
+  await page.route("**/api/admin/content**", async (route) => {
+    const request = route.request();
+    if (request.method() === "POST") {
+      saved = request.postDataJSON();
+      await route.fulfill({ json: { data: { id: 52, status: "draft" } } });
+      return;
+    }
+    if (request.url().includes("/revisions")) {
+      await route.fulfill({ json: { data: [] } });
+      return;
+    }
+    await route.fulfill({ json: { data: [], current_page: 1, per_page: 50, total: 0, last_page: 1 } });
+  });
+
+  await authenticate(page);
+  await page.getByRole("button", { name: "الخدمات والحلول", exact: true }).click();
+  await page.getByRole("button", { name: /إضافة سجل/ }).click();
+  await page.getByPlaceholder("content-slug").fill("e2e-service");
+  const translations = page.locator(".content-translation-grid");
+  await translations.locator('[dir="rtl"] input').fill("خدمة اختبار");
+  await translations.locator('[dir="rtl"] textarea').fill("وصف الخدمة بالعربية");
+  await translations.locator('[dir="ltr"] input').fill("Test service");
+  await translations.locator('[dir="ltr"] textarea').fill("Service description in English");
+  await page.getByRole("button", { name: "حفظ المسودة", exact: true }).click();
+
+  await expect(page.getByText("تم حفظ المسودة وتسجيل إصدار جديد.")).toBeVisible();
+  expect(saved?.kind).toBe("service");
+  expect(saved?.translations.ar.title).toBe("خدمة اختبار");
+  expect(saved?.translations.en.title).toBe("Test service");
+});
+
+test("media library uploads a file with bilingual alternative text", async ({ page }) => {
+  let uploaded = false;
+  await page.route("**/api/admin/media**", async (route) => {
+    if (route.request().method() === "POST") {
+      uploaded = route.request().headers()["content-type"]?.includes("multipart/form-data") ?? false;
+      await route.fulfill({ json: { data: { id: 7 } }, status: 201 });
+      return;
+    }
+    await route.fulfill({ json: { data: [] } });
+  });
+
+  await authenticate(page);
+  await page.getByRole("button", { name: "مكتبة الوسائط", exact: true }).click();
+  await page.locator('input[type="file"]').setInputFiles({
+    name: "nds-test.png",
+    mimeType: "image/png",
+    buffer: Buffer.from("test-image-content")
+  });
+  await page.getByPlaceholder("وصف الصورة لقارئات الشاشة").fill("صورة اختبار");
+  await page.getByPlaceholder("Describe the image").fill("Test image");
+  await page.getByRole("button", { name: "رفع الملف", exact: true }).click();
+
+  await expect(page.getByText("تم رفع الملف وحفظ بياناته بنجاح.")).toBeVisible();
+  expect(uploaded).toBe(true);
+});
+
+test("SEO redirect manager creates a permanent redirect", async ({ page }) => {
+  let created: Record<string, any> | null = null;
+  await page.route("**/api/admin/redirects**", async (route) => {
+    if (route.request().method() === "POST") {
+      created = route.request().postDataJSON();
+      await route.fulfill({ json: { data: { id: 9, ...created } }, status: 201 });
+      return;
+    }
+    await route.fulfill({ json: { data: [] } });
+  });
+
+  await authenticate(page);
+  await page.getByRole("button", { name: "SEO والتحويلات", exact: true }).click();
+  await page.getByPlaceholder("/sa/ar/old-page").fill("/sa/ar/legacy-page");
+  await page.getByPlaceholder("/sa/ar/new-page").fill("/sa/ar/current-page");
+  await page.getByRole("button", { name: "حفظ قاعدة التحويل", exact: true }).click();
+
+  await expect(page.getByText(/تم حفظ قاعدة التحويل/)).toBeVisible();
+  expect(created?.source_path).toBe("/sa/ar/legacy-page");
+  expect(created?.destination).toBe("/sa/ar/current-page");
+  expect(created?.status_code).toBe(301);
+});
+
+test("market settings persist the selected market and locale configuration", async ({ page }) => {
+  let saved: Record<string, any> | null = null;
+  await page.route("**/api/admin/settings**", async (route) => {
+    if (route.request().method() === "PUT") {
+      saved = route.request().postDataJSON();
+      await route.fulfill({ json: { data: saved } });
+      return;
+    }
+    await route.fulfill({ json: { data: { settings: {} } } });
+  });
+
+  await authenticate(page);
+  await page.getByRole("button", { name: "الأسواق واللغات", exact: true }).click();
+  await page.getByLabel("السوق").selectOption("eg");
+  await page.getByLabel("لغة المحتوى").selectOption("en");
+  await page.getByLabel("اسم العلامة التجارية").fill("NDS Technology Egypt");
+  await page.getByLabel("البريد الإلكتروني").fill("hello@example.test");
+  await page.getByRole("button", { name: "حفظ إعدادات السوق", exact: true }).click();
+
+  await expect(page.getByText("تم حفظ إعدادات السوق واللغة بنجاح.")).toBeVisible();
+  expect(saved?.market).toBe("eg");
+  expect(saved?.locale).toBe("en");
+  expect(saved?.settings.brand_name).toBe("NDS Technology Egypt");
+  expect(saved?.settings.contact_email).toBe("hello@example.test");
+});
+
+test("activity log displays server-provided audit events", async ({ page }) => {
+  await page.route("**/api/admin/activity**", async (route) => {
+    await route.fulfill({ json: { data: [{
+      id: 1,
+      action: "pages.update",
+      subject_type: "pages",
+      subject_id: "41",
+      description: "Updated the bilingual home page",
+      metadata: { status_code: 200 },
+      created_at: "2026-11-24T10:00:00Z",
+      actor: { id: 1, name: "E2E Super Admin", email: "admin@example.test" }
+    }] } });
+  });
+
+  await authenticate(page);
+  await page.getByRole("button", { name: "سجل النشاط", exact: true }).click();
+  await expect(page.getByText("Updated the bilingual home page")).toBeVisible();
+  await expect(page.getByText("E2E Super Admin")).toBeVisible();
+});
+
+test("publishing workspace loads a page and its immutable revision snapshot", async ({ page }) => {
+  await page.route("**/api/admin/pages/61/revisions", async (route) => {
+    await route.fulfill({ json: { data: [{
+      id: 1,
+      version: 1,
+      status: "published",
+      snapshot: { slug: "e2e-published-page", title: "Published test page" },
+      created_at: "2026-11-24T10:00:00Z",
+      created_by: 1
+    }] } });
+  });
+  await page.route("**/api/admin/pages**", async (route) => {
+    await route.fulfill({ json: { data: [{
+      id: 61,
+      slug: "e2e-published-page",
+      type: "page",
+      status: "published",
+      market_scope: ["sa", "eg"],
+      translations: [{ locale: "ar", title: "صفحة منشورة للاختبار" }, { locale: "en", title: "Published test page" }]
+    }] } });
+  });
+
+  await authenticate(page);
+  await page.getByRole("button", { name: "النشر والإصدارات", exact: true }).click();
+  await page.getByRole("button", { name: /صفحة منشورة للاختبار/ }).click();
+  await expect(page.getByText("الإصدار 1")).toBeVisible();
+  await page.getByText("عرض بيانات النسخة").click();
+  await expect(page.locator(".publishing-revisions pre")).toContainText("Published test page");
+});
