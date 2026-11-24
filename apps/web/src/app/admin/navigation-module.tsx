@@ -24,7 +24,7 @@ export default function NavigationModule({ permissions }: { permissions: string[
   const canCreate = permissions.includes("pages.create");
   const canUpdate = permissions.includes("pages.update");
 
-  async function requestPage(id: number): Promise<PageRecord | null> {
+  async function requestPage(id: number): Promise<PageRecord> {
     const response = await fetch(`/api/admin/pages/${id}`, { cache: "no-store" });
     const payload = await response.json();
     if (!response.ok) throw new Error(payload.message ?? "تعذر تحميل الصفحة الرئيسية.");
