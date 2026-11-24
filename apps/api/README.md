@@ -76,3 +76,22 @@ The seeder creates roles and permissions only; it never creates a default user o
 - `POST /api/v1/admin/media` requires `media.upload`; accepted types are JPEG, PNG, WebP and PDF, maximum 10MB.
 - `DELETE /api/v1/admin/media/{id}` requires `media.delete`.
 - Original file names are metadata only; storage uses generated names. A SHA-256 checksum and image dimensions are stored. SVG and executable file types are not accepted.
+
+
+## Scheduled publishing
+
+Approved pages and content entries can be scheduled with an explicit future timestamp. The Laravel scheduler runs `nds:publish-scheduled` every minute, promotes due records transactionally, records a revision and writes an audit event.
+
+For local development, run:
+
+```bash
+php artisan schedule:work
+```
+
+In production, configure the host scheduler to invoke Laravel once per minute:
+
+```cron
+* * * * * cd /path/to/apps/api && php artisan schedule:run >> /dev/null 2>&1
+```
+
+The production cron entry, timezone, and process monitoring must be configured as part of deployment; they are not provisioned by GitHub CI.
