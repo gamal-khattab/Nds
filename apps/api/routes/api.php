@@ -5,6 +5,7 @@ use App\Http\Controllers\Api\AdminLeadController;
 use App\Http\Controllers\Api\AdminMediaController;
 use App\Http\Controllers\Api\AdminPageController;
 use App\Http\Controllers\Api\AdminRedirectController;
+use App\Http\Controllers\Api\AdminSettingsController;
 use App\Http\Controllers\Api\PublicRedirectController;
 use App\Http\Controllers\Api\AdminUserController;
 use App\Http\Controllers\Api\AuthController;
@@ -12,6 +13,7 @@ use App\Http\Controllers\Api\PublicContactController;
 use App\Http\Controllers\Api\PublicContentController;
 use App\Http\Controllers\Api\PublicSiteController;
 use App\Http\Controllers\Api\PublicSitemapController;
+use App\Http\Controllers\Api\PublicSiteSettingsController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('v1')->group(function (): void {
@@ -23,6 +25,7 @@ Route::prefix('v1')->group(function (): void {
 
     Route::get('/public/site', [PublicSiteController::class, 'show']);
     Route::get('/public/sitemap', [PublicSitemapController::class, 'index']);
+    Route::get('/public/site-settings', [PublicSiteSettingsController::class, 'show']);
     Route::get('/public/redirect', [PublicRedirectController::class, 'show']);
     Route::get('/public/{collection}', [PublicContentController::class, 'index'])
         ->whereIn('collection', ['services', 'industries', 'projects', 'articles']);
@@ -34,6 +37,9 @@ Route::prefix('v1')->group(function (): void {
         Route::post('/auth/logout', [AuthController::class, 'logout']);
 
         Route::prefix('admin')->group(function (): void {
+            Route::get('/settings', [AdminSettingsController::class, 'show']);
+            Route::put('/settings', [AdminSettingsController::class, 'update']);
+
             Route::get('/redirects', [AdminRedirectController::class, 'index']);
             Route::post('/redirects', [AdminRedirectController::class, 'store']);
             Route::patch('/redirects/{redirect}', [AdminRedirectController::class, 'update']);

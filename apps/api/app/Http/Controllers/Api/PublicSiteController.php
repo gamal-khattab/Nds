@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\Page;
+use App\Models\SiteSetting;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -38,10 +39,16 @@ class PublicSiteController extends Controller
         }
 
         $body = $translation->body ?? [];
+        $siteSettings = SiteSetting::query()
+            ->where('market', $validated['market'])
+            ->where('locale', $validated['locale'])
+            ->value('settings') ?? [];
 
         return response()->json([
             'data' => [
-                'brand_name' => data_get($body, 'brand_name', 'NDS Technology'),
+                'brand_name' => data_get($siteSettings, 'brand_name', data_get($body, 'brand_name', 'NDS Technology')),
+                'tagline' => data_get($siteSettings, 'tagline'),
+                'site_settings' => $siteSettings,
                 'navigation' => data_get($body, 'navigation', []),
                 'hero' => [
                     'eyebrow' => data_get($body, 'hero.eyebrow'),

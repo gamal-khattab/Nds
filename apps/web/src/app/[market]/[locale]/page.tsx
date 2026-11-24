@@ -97,6 +97,7 @@ export default async function LocalizedHomePage({ params }: PageProps) {
         {hero.eyebrow && <p className={styles.eyebrow}>{hero.eyebrow}</p>}
         <h1>{hero.title}</h1>
         <p className={styles.summary}>{hero.summary}</p>
+        {site.tagline && <p className={styles.tagline}>{site.tagline}</p>}
         {hero.primary_cta_label && hero.primary_cta_url && (
           <a className={styles.cta} href={hero.primary_cta_url}>{hero.primary_cta_label}</a>
         )}
