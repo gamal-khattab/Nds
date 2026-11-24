@@ -45,7 +45,7 @@ Run `php artisan db:seed` after migrations to create the standard roles and perm
 
 - PostgreSQL is application-owned and separate from every NDS ERP database.
 - Public content reads require both `market` and `locale`; missing translations return 404 and are never silently substituted.
-- The initial authentication endpoint is a foundation only. Role/permission policies and admin content endpoints are not yet complete.
+- Authentication, role/permission policies, page/content workflows, and protected administration endpoints are implemented as the current application foundation. They still require deployment-specific security review and browser acceptance testing before production use.
 - Review migrations before applying them to any shared or production database.
 
 ## Provisioning the first administrator

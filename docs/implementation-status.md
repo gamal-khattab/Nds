@@ -24,7 +24,7 @@ Last updated: 2026-11-24
 - Role and permission catalog with server-side authorization policies.
 - Administrator directory, user creation, role assignment and protected role updates.
 - Super-admin protections: prevent self-removal of super-admin access and prevent demoting the last super-admin.
-- Responsive dashboard modules for pages, content collections, media, leads, users/roles, bilingual navigation/footer editing, SEO redirects, market settings and activity log.
+- Responsive dashboard modules for pages, content collections, media, leads, users/roles, bilingual navigation/footer editing, SEO redirects, market settings, activity log, and a dedicated publishing workspace with status filters, workflow actions, scheduling and page revision inspection.
 - Overview dashboard metrics are loaded from permission-scoped API aggregates: page/content states, leads, translation completeness, scheduled publishing queue and latest audit activity; sample KPI/activity data has been removed.
 - Navigation/footer data is stored in localized home-page content and rendered as market/locale-specific links and section anchors.
 - Redirect manager supports protected create/list/activate/deactivate/delete actions for validated 301/302 rules. Public middleware checks active rules before rendering localized pages.
@@ -37,6 +37,7 @@ Last updated: 2026-11-24
 ## Verified on GitHub Actions
 - API commit `8caf0aba813c601b5aa364dd1cd9718ffee6c84a`: 46 tests passed, 155 assertions.
 - Web commit `0bf837e903aef86fb82da2a3e439f37b2b0518b9`: TypeScript check and Next.js production build passed.
+- Web commit `39427b1c937d16769af6d8185b461c31a160818f`: TypeScript check and Next.js production build passed after the publishing workspace and revision-history proxy were added.
 - CI caught and helped correct namespace registration, draft workflow routing, template-literal syntax, CSS Module selector issues, SEO editor state wiring, redirect form typing, BFF method support, scheduler registration and content-role test setup during implementation.
 
 ## Still required before production
@@ -46,6 +47,7 @@ Last updated: 2026-11-24
 - Browser end-to-end tests for login, permissions, bilingual editing, file uploads, redirects, market settings, audit log and scheduled publishing.
 - Advanced SEO controls (canonical/robots policy per page, structured data and richer sitemap coverage).
 - Finish permissions-aware UI states for every administration section; unfinished sections must not be presented as live functionality.
+- Complete broader browser-based end-to-end coverage and content-entry revision inspection in the publishing workspace.
 
 ## Deployment and data safety
 - CI uses ephemeral SQLite for feature tests; PostgreSQL has not been provisioned or migrated in a live environment.

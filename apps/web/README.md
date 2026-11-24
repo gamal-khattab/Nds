@@ -26,6 +26,7 @@ Set `API_BASE_URL` to the Laravel API origin reachable from the Next.js server. 
 - Media library with permission-protected upload and deletion.
 - Users and role management with server-side permissions.
 - Administrative activity log.
+- Publishing workspace with page workflow actions, scheduling controls and revision history.
 - Overview with live database metrics and scheduled publishing queue.
 
 Sanctum tokens are kept server-side in an HttpOnly, SameSite=Lax cookie; the Next.js BFF proxies authenticated requests. Do not expose API tokens to browser local storage.
