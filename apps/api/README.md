@@ -28,6 +28,7 @@ Set `NEXT_PUBLIC_API_BASE_URL=http://localhost:8000/api` in the web app environm
 
 - `GET /api/v1/health` — service health.
 - `GET /api/v1/public/site?market=sa&locale=ar` — published home content for exactly one market and locale.
+- `GET /api/v1/public/sitemap` — localized paths for published home pages and published service, industry, project and article details; drafts and future-scheduled content are excluded.
 - `POST /api/v1/auth/login` — issue a Sanctum personal access token.
 - `GET /api/v1/auth/me` — authenticated user profile.
 - `POST /api/v1/auth/logout` — revoke the current token.

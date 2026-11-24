@@ -31,15 +31,15 @@ Last updated: 2026-11-24
 - Market settings are independently stored per market and locale, including brand name, tagline, contact details and social links. The public API resolves the matching settings only; the localized public footer now renders configured email, phone, address and social links.
 - Administrative mutation requests are recorded with actor, route/action, affected resource context, response status and timestamp; access to the audit viewer is permission-protected.
 - Approved pages and content entries can be scheduled. A Laravel scheduler command promotes due content, preserves current published versions until replacement time, records revisions and emits audit events.
-- Dynamic localized sitemap generation from published home-page translations and robots policy that excludes admin/API paths.
+- Dynamic localized sitemap generation from published home-page translations and all published service, industry, project and article detail URLs across their enabled market/locale combinations; robots policy excludes admin/API paths.
 - GitHub Actions workflows for SQLite and PostgreSQL API test suites, TypeScript/production build, Playwright browser checks and Docker image builds.
 
 ## Latest verification (2026-11-24)
 
 - Current source branch: `main`; feature and deployment commits are recorded in the Git history.
-- API run `45456439851`: **50 tests passed, 173 assertions** on both ephemeral SQLite and PostgreSQL 17.
-- Web run `45457148026`: TypeScript check, Next.js production build and **10 Playwright browser tests passed**. The browser checks cover all four market/locale routes, RTL/LTR direction, invalid market handling, the login surface and unauthenticated admin redirection.
-- Docker run `45456439844`: Compose configuration validation and both Laravel API and Next.js standalone image builds completed successfully. A subsequent Docker build is running for the expanded authenticated E2E test commit.
+- API run `45465146432`: **51 tests passed, 180 assertions** on both ephemeral SQLite and PostgreSQL 17, including sitemap coverage for published content details.
+- Web run `45465579194` was cancelled while the authenticated workflow suite was being made deterministic; the replacement Web CI run `45466023258` is pending/in progress on the latest source. TypeScript and production build passed on the preceding run; the new browser suite adds seven authenticated admin workflow checks to the ten existing checks.
+- Docker run `45465146399`: Compose configuration validation and both Laravel API and Next.js standalone image builds completed successfully on the API+sitemap commit. A new Docker build is running for the latest web-test-only changes.
 
 ## Verified on GitHub Actions
 - API commit `8caf0aba813c601b5aa364dd1cd9718ffee6c84a`: 46 tests passed, 155 assertions.
@@ -53,14 +53,15 @@ Last updated: 2026-11-24
 - Compose defines PostgreSQL, API, web and a dedicated scheduler, with persistent database/media/runtime volumes and health checks.
 - Migrations and seeding remain explicit operator actions; container startup does not mutate the database.
 - An operator-run backup script exports PostgreSQL and uploaded media into a timestamped archive and writes a SHA-256 checksum; off-host encryption/retention remain deployment responsibilities.
-- Ten Playwright E2E checks now cover the four localized market routes, RTL/LTR, invalid markets, login form controls, unauthenticated admin redirect, authenticated dashboard access, permission-filtered navigation and unauthenticated BFF rejection. Authenticated editing and publishing workflows remain outstanding.
+- Seventeen Playwright E2E checks are now authored: the original ten public/authentication/permission checks plus seven authenticated admin checks for bilingual page creation, service draft creation, media upload, redirect creation, market settings, activity log and revision inspection. The latest run is pending; full review/approval/publish/schedule transition journeys remain outstanding.
 
 ## Still required before production
 - Live PostgreSQL provisioning, backups, deployment, domain/TLS, environment secrets and operational monitoring.
 - Secure first Super Admin provisioning in the deployment environment; no default administrator or password is seeded.
 - Configure and monitor the dedicated Compose scheduler service, including timezone, process restart policy and alerting.
 - Expand browser E2E coverage to authenticated permissions, bilingual editing, file uploads, redirects, market settings, audit log and scheduled publishing.
-- Advanced SEO controls (canonical/robots policy per page, structured data and richer sitemap coverage).
+- Advanced per-page SEO controls (canonical URL, index/follow directives and structured data); localized sitemap now includes published content details.
+- Revision rollback/restore actions with permission checks and immutable before/after snapshots.
 - Finish permissions-aware UI states for every administration section; unfinished sections must not be presented as live functionality.
 
 ## Deployment and data safety

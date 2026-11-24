@@ -22,7 +22,7 @@ The administration platform includes:
 - Page management with bilingual editing, previews, revisions, review, approval, publishing and safe draft-copy promotion.
 - Shared content managers for services, industries, projects and articles, including draft-copy promotion.
 - Bilingual navigation and footer editor.
-- Page SEO title/description fields, redirect management, dynamic sitemap and robots policy.
+- Page SEO title/description fields, redirect management, localized sitemap for published home and content-detail URLs, and robots policy.
 - Media library with protected upload, localized metadata and deletion.
 - Contact leads inbox and status management.
 - User directory, role assignment and server-side permission enforcement.
@@ -61,8 +61,8 @@ For local source development, follow [apps/api/README.md](apps/api/README.md) an
 For scheduled publishing locally, run `php artisan schedule:work` in the API directory.
 
 ## Verification and deployment status
-- GitHub Actions verifies Laravel feature/unit tests and the Next.js TypeScript/production build.
-- The API test suite uses ephemeral SQLite in CI. PostgreSQL deployment migrations have not been run against a live database.
+- GitHub Actions verifies Laravel feature/unit tests on ephemeral SQLite and PostgreSQL 17, plus the Next.js TypeScript/production build and Playwright browser tests.
+- Latest verified API run: 51 tests and 180 assertions passed on both SQLite and PostgreSQL 17. Authenticated admin browser coverage has been added; its latest CI run is still pending.
 - No production deployment, live browser acceptance test, production domain/TLS, secrets, backups or scheduler cron has been provisioned yet.
 - The first Super Admin must be provisioned through a controlled deployment process; no default administrator or password is seeded.
 
