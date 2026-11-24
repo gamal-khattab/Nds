@@ -214,6 +214,12 @@ export default function AdminDashboard({ userName, permissions }: { userName: st
       setArabicSummary(arabic?.summary ?? "");
       setEnglishTitle(english?.title ?? "");
       setEnglishSummary(english?.summary ?? "");
+      setArabicSeoTitle(arabic?.seo_title ?? "");
+      setEnglishSeoTitle(english?.seo_title ?? "");
+      setArabicSeoDescription(arabic?.seo_description ?? "");
+      setEnglishSeoDescription(english?.seo_description ?? "");
+      setArabicBody(arabic?.body ?? {});
+      setEnglishBody(english?.body ?? {});
       setNotice("تم إنشاء نسخة مسودة مستقلة. المحتوى المنشور الحالي لم يتغير.");
       await refreshPages();
     } catch {
