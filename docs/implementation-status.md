@@ -39,7 +39,7 @@ Last updated: 2026-11-24
 - Current source branch: `main`; feature and deployment commits are recorded in the Git history.
 - API run `45456439851`: **50 tests passed, 173 assertions** on both ephemeral SQLite and PostgreSQL 17.
 - Web run `45456110063`: TypeScript check, Next.js production build and **7 Playwright browser tests passed**. The browser checks cover all four market/locale routes, RTL/LTR direction, invalid market handling, the login surface and unauthenticated admin redirection.
-- Docker run `45456439844`: Compose configuration validation passed and the Laravel API image built successfully; the Next.js standalone image build was still running at the time of this status update. Do not treat the complete Docker stack as verified until that run finishes successfully.
+- Docker run `45456439844`: Compose configuration validation and both Laravel API and Next.js standalone image builds completed successfully.
 
 ## Verified on GitHub Actions
 - API commit `8caf0aba813c601b5aa364dd1cd9718ffee6c84a`: 46 tests passed, 155 assertions.
