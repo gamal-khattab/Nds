@@ -392,7 +392,7 @@ export default function AdminDashboard({ userName, permissions }: { userName: st
                   {pagesList.map((page) => (
                     <button key={page.id} className={`page-list-row ${savedPageId === page.id ? "selected" : ""}`} onClick={() => loadPage(page.id)}>
                       <span className="page-list-main"><strong>{page.translations.find((item) => item.locale === "ar")?.title ?? page.slug}</strong><small dir="ltr">{page.slug} · {page.market_scope.join(" / ")}</small></span>
-                      <span className={`page-list-status status-${page.status}`}>{({ draft: "مسودة", in_review: "قيد المراجعة", approved: "معتمد", published: "منشور", archived: "مؤرشف" } as Record<string, string>)[page.status] ?? page.status}</span>
+                      <span className={`page-list-status status-${page.status}`}>{({ draft: "مسودة", in_review: "قيد المراجعة", approved: "معتمد", scheduled: "مجدول", published: "منشور", archived: "مؤرشف" } as Record<string, string>)[page.status] ?? page.status}</span>
                       <span className="page-list-open">فتح ←</span>
                     </button>
                   ))}
@@ -401,7 +401,7 @@ export default function AdminDashboard({ userName, permissions }: { userName: st
             </div>
             <div className="editor-layout">
               <div className="editor-main-card">
-                <div className="card-heading"><div><span className="step-tag">CONTENT EDITOR</span><h2>محرر المحتوى ثنائي اللغة</h2><p>أدخل الترجمتين العربية والإنجليزية بالتوازي دون التنقل بين تبويبات.</p></div><span className="draft-status"><i /> {({ draft: "مسودة", in_review: "قيد المراجعة", approved: "معتمد", published: "منشور", archived: "مؤرشف" } as Record<string, string>)[pageStatus] ?? pageStatus}</span></div>
+                <div className="card-heading"><div><span className="step-tag">CONTENT EDITOR</span><h2>محرر المحتوى ثنائي اللغة</h2><p>أدخل الترجمتين العربية والإنجليزية بالتوازي دون التنقل بين تبويبات.</p></div><span className="draft-status"><i /> {({ draft: "مسودة", in_review: "قيد المراجعة", approved: "معتمد", scheduled: "مجدول", published: "منشور", archived: "مؤرشف" } as Record<string, string>)[pageStatus] ?? pageStatus}</span></div>
                 <div className="editor-toolbar"><div className="field-label">محتوى الصفحة <span className="required">*</span></div><label className="slug-field">رابط الصفحة<input value={slug} onChange={(event) => setSlug(event.target.value)} dir="ltr" placeholder="page-slug" /></label><div className="toolbar-meta">{savedPageId ? `مسودة محفوظة #${savedPageId}` : "لم يتم الحفظ بعد"}</div></div>
                 <div className="translation-grid">
                   <TranslationPanel locale="ar" title="العربية" subtitle="Arabic content" direction="rtl" valueTitle={arabicTitle} valueSummary={arabicSummary} onTitle={setArabicTitle} onSummary={setArabicSummary} />
