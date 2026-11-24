@@ -93,15 +93,13 @@ await new Promise((resolve, reject) => {
 });
 
 const next = spawn(process.execPath, [
-  ".next/standalone/server.js"
+  "node_modules/next/dist/bin/next", "start", "--hostname", "127.0.0.1", "--port", "3100"
 ], {
   stdio: "inherit",
   env: {
     ...process.env,
     API_BASE_URL: "http://127.0.0.1:8999/api",
-    NEXT_PUBLIC_API_BASE_URL: "http://127.0.0.1:8999/api",
-    HOSTNAME: "127.0.0.1",
-    PORT: "3100"
+    NEXT_PUBLIC_API_BASE_URL: "http://127.0.0.1:8999/api"
   }
 });
 
