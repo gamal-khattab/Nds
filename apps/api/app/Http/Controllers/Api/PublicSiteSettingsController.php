@@ -19,7 +19,7 @@ class PublicSiteSettingsController extends Controller
         $settings = SiteSetting::query()
             ->where('market', $validated['market'])
             ->where('locale', $validated['locale'])
-            ->value('settings') ?? [];
+            ->first()?->settings ?? [];
 
         return response()->json([
             'data' => [
