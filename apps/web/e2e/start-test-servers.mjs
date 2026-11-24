@@ -18,6 +18,26 @@ const mockApi = createServer((request, response) => {
   const url = new URL(request.url ?? "/", "http://127.0.0.1:8999");
   const token = (request.headers.authorization ?? "").replace(/^Bearer\s+/i, "");
 
+  if (url.pathname.startsWith("/api/v1/public/pages/") && request.method === "GET") {
+    const slug = decodeURIComponent(url.pathname.split("/").pop() ?? "");
+    if (slug !== "about-us") return json(response, 404, { message: "Page not found." });
+    return json(response, 200, {
+      data: {
+        id: 91,
+        slug,
+        type: "page",
+        brand_name: "NDS Technology",
+        navigation: [{ label: "الرئيسية", href: "/sa/ar" }],
+        title: "من نحن — صفحة اختبار",
+        summary: "صفحة CMS منشورة ومربوطة بالسوق واللغة.",
+        body: { content: "محتوى الصفحة المخصص من نظام إدارة المحتوى." },
+        seo_title: "من نحن | NDS Technology",
+        seo_description: "تعرف على NDS Technology.",
+        footer_text: "© NDS Technology"
+      }
+    });
+  }
+
   if (url.pathname === "/api/v1/auth/me" && request.method === "GET") {
     if (!token.startsWith("e2e-")) return json(response, 401, { message: "Unauthenticated." });
     const isSuperAdmin = token === "e2e-super-admin-token";
@@ -73,13 +93,15 @@ await new Promise((resolve, reject) => {
 });
 
 const next = spawn(process.execPath, [
-  "node_modules/next/dist/bin/next", "start", "--hostname", "127.0.0.1", "--port", "3100"
+  ".next/standalone/server.js"
 ], {
   stdio: "inherit",
   env: {
     ...process.env,
     API_BASE_URL: "http://127.0.0.1:8999/api",
-    NEXT_PUBLIC_API_BASE_URL: "http://127.0.0.1:8999/api"
+    NEXT_PUBLIC_API_BASE_URL: "http://127.0.0.1:8999/api",
+    HOSTNAME: "127.0.0.1",
+    PORT: "3100"
   }
 });
 

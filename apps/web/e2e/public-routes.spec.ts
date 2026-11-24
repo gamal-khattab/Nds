@@ -17,6 +17,18 @@ for (const route of localizedRoutes) {
   });
 }
 
+
+test("published CMS page resolves its slug and localized SEO metadata", async ({ page }) => {
+  const response = await page.goto("/sa/ar/about-us");
+  expect(response?.status()).toBe(200);
+  await expect(page.locator("main")).toHaveAttribute("lang", "ar");
+  await expect(page.locator("main")).toHaveAttribute("dir", "rtl");
+  await expect(page.getByRole("heading", { level: 1, name: "من نحن — صفحة اختبار" })).toBeVisible();
+  await expect(page.getByText("محتوى الصفحة المخصص من نظام إدارة المحتوى.")).toBeVisible();
+  await expect(page).toHaveTitle("من نحن | NDS Technology");
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", "/sa/ar/about-us");
+});
+
 test("unknown market routes return a not-found page", async ({ page }) => {
   const response = await page.goto("/xx/ar");
   expect(response?.status()).toBe(404);
