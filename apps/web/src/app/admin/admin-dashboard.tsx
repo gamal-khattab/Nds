@@ -435,22 +435,66 @@ export default function AdminDashboard({ userName, permissions }: { userName: st
   );
 }
 
+type OverviewData = {
+  pages: { total: number; draft: number; in_review: number; approved: number; published: number; scheduled: number } | null;
+  content: { total: number; draft: number; in_review: number; approved: number; published: number; scheduled: number } | null;
+  leads: { total: number; new: number } | null;
+  media: { total: number } | null;
+  users: { total: number } | null;
+  translation_completion: number;
+  pending_review: number;
+  scheduled: Array<{ id: string; kind: string; title: string; publish_at: string | null; status: string }>;
+  activity: Array<{ id: number; description: string; actor: string; action: string; created_at: string | null }>;
+};
+
 function Overview({ onNavigate }: { onNavigate: (key: SectionKey) => void }) {
+  const [data, setData] = useState<OverviewData | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    let active = true;
+    async function load() {
+      try {
+        const response = await fetch("/api/admin/dashboard/overview", { cache: "no-store" });
+        const payload = await response.json();
+        if (!response.ok) throw new Error(payload.message ?? "تعذر تحميل مؤشرات لوحة التحكم.");
+        if (active) setData(payload.data as OverviewData);
+      } catch (cause) {
+        if (active) setError(cause instanceof Error ? cause.message : "تعذر تحميل المؤشرات.");
+      } finally {
+        if (active) setLoading(false);
+      }
+    }
+    void load();
+    return () => { active = false; };
+  }, []);
+
+  const scheduled = data?.scheduled ?? [];
+  const activity = data?.activity ?? [];
+  const pages = data?.pages;
+  const content = data?.content;
+  const leads = data?.leads;
+  const completion = data?.translation_completion ?? 0;
+  const reviewCount = data?.pending_review ?? 0;
+  const formatter = new Intl.DateTimeFormat("ar-EG", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" });
+
   return <>
-    <div className="overview-banner"><div className="banner-copy"><span>MONDAY, NOVEMBER 23, 2026</span><h2>مرحبًا بك في مركز تحكم NDS <em>✦</em></h2><p>كل ما تحتاجه لإدارة حضور NDS Technology الرقمي — في مكان واحد.</p></div><div className="banner-art"><div className="orbit orbit-one" /><div className="orbit orbit-two" /><div className="banner-core">N<span>.</span></div><i className="spark spark-one">✦</i><i className="spark spark-two">✧</i></div></div>
-    <div className="section-heading"><div><h2>نظرة عامة على الموقع</h2><p>ملخص حالة المحتوى والنشر عبر الأسواق.</p></div><span className="updated-label"><i /> بيانات توضيحية للواجهة</span></div>
+    <div className="overview-banner"><div className="banner-copy"><span>{new Date().toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric", year: "numeric" }).toUpperCase()}</span><h2>مرحبًا بك في مركز تحكم NDS <em>✦</em></h2><p>كل ما تحتاجه لإدارة حضور NDS Technology الرقمي — في مكان واحد.</p></div><div className="banner-art"><div className="orbit orbit-one" /><div className="orbit orbit-two" /><div className="banner-core">N<span>.</span></div><i className="spark spark-one">✦</i><i className="spark spark-two">✧</i></div></div>
+    <div className="section-heading"><div><h2>نظرة عامة على الموقع</h2><p>مؤشرات مباشرة من قاعدة بيانات الموقع.</p></div><span className="updated-label"><i /> {loading ? "جارٍ تحديث البيانات" : error ? "تعذر تحديث البيانات" : "بيانات تشغيلية مباشرة"}</span></div>
+    {error && <p className="overview-error" role="alert">{error}</p>}
     <div className="stats-grid">
-      <StatCard icon="▤" label="إجمالي الصفحات" value="24" change="+3 هذا الشهر" tone="blue" />
-      <StatCard icon="◷" label="بانتظار المراجعة" value="06" change="تحتاج إلى إجراء" tone="gold" />
-      <StatCard icon="◎" label="طلبات التواصل" value="128" change="+18.6% هذا الشهر" tone="green" />
-      <StatCard icon="文" label="اكتمال الترجمة" value="92%" change="العربية والإنجليزية" tone="purple" />
+      <StatCard icon="▤" label="إجمالي الصفحات" value={loading ? "…" : pages ? String(pages.total) : "—"} change={pages ? `منشور: ${pages.published} · مسودات: ${pages.draft}` : "لا توجد صلاحية عرض"} tone="blue" />
+      <StatCard icon="◷" label="بانتظار المراجعة" value={loading ? "…" : String(reviewCount)} change={content ? `المحتوى: ${content.in_review}` : "الصفحات والمحتوى"} tone="gold" />
+      <StatCard icon="◎" label="طلبات التواصل" value={loading ? "…" : leads ? String(leads.total) : "—"} change={leads ? `جديد: ${leads.new}` : "لا توجد صلاحية عرض"} tone="green" />
+      <StatCard icon="文" label="اكتمال الترجمة" value={loading ? "…" : `${completion}%`} change="العربية والإنجليزية" tone="purple" />
     </div>
     <div className="overview-grid">
-      <div className="dashboard-card content-health"><div className="card-heading-simple"><div><h3>صحة المحتوى والترجمة</h3><p>مؤشر اكتمال المحتوى عبر اللغات والأسواق.</p></div><button onClick={() => onNavigate("pages")}>إدارة المحتوى ←</button></div><div className="health-content"><div className="donut-wrap"><div className="donut"><div><strong>92%</strong><small>مكتمل</small></div></div></div><div className="health-legend"><div><i className="legend-ar" /><span>المحتوى العربي</span><strong>96%</strong></div><div><i className="legend-en" /><span>المحتوى الإنجليزي</span><strong>88%</strong></div><div><i className="legend-pending" /><span>يحتاج إلى مراجعة</span><strong>08</strong></div></div></div></div>
-      <div className="dashboard-card publish-card"><div className="card-heading-simple"><div><h3>قائمة النشر القادمة</h3><p>المحتوى المجدول للمراجعة أو النشر.</p></div><button onClick={() => onNavigate("publishing")}>عرض الكل ←</button></div><div className="publish-item"><div className="publish-date"><strong>25</strong><small>NOV</small></div><div className="publish-info"><strong>حلول التحول الرقمي</strong><small>صفحة خدمة · العربية والإنجليزية</small></div><span className="status-review">مراجعة</span></div><div className="publish-item"><div className="publish-date"><strong>27</strong><small>NOV</small></div><div className="publish-info"><strong>مشروع تطوير الأعمال</strong><small>دراسة حالة · السعودية</small></div><span className="status-scheduled">مجدول</span></div><div className="publish-item"><div className="publish-date"><strong>30</strong><small>NOV</small></div><div className="publish-info"><strong>رؤيتنا لعام 2027</strong><small>مقال · العربية والإنجليزية</small></div><span className="status-draft">مسودة</span></div></div>
+      <div className="dashboard-card content-health"><div className="card-heading-simple"><div><h3>صحة المحتوى والترجمة</h3><p>حالة السجلات المحفوظة فعليًا.</p></div><button onClick={() => onNavigate("pages")}>إدارة المحتوى ←</button></div><div className="health-content"><div className="donut-wrap"><div className="donut" style={{ background: `conic-gradient(#164e8f ${completion}%, #e8edf2 0)` }}><div><strong>{loading ? "…" : `${completion}%`}</strong><small>مكتمل</small></div></div></div><div className="health-legend"><div><i className="legend-ar" /><span>صفحات منشورة</span><strong>{pages?.published ?? "—"}</strong></div><div><i className="legend-en" /><span>محتوى منشور</span><strong>{content?.published ?? "—"}</strong></div><div><i className="legend-pending" /><span>بانتظار المراجعة</span><strong>{reviewCount}</strong></div></div></div></div>
+      <div className="dashboard-card publish-card"><div className="card-heading-simple"><div><h3>قائمة النشر القادمة</h3><p>المحتوى الذي تم تحديد موعد نشره.</p></div><button onClick={() => onNavigate("publishing")}>عرض الكل ←</button></div>{loading ? <p className="overview-empty">جارٍ التحميل...</p> : scheduled.length ? scheduled.slice(0,5).map((item)=><div className="publish-item" key={item.id}><div className="publish-date"><strong>{item.publish_at ? new Date(item.publish_at).getDate() : "—"}</strong><small>{item.publish_at ? new Date(item.publish_at).toLocaleDateString("en-US",{month:"short"}).toUpperCase() : "—"}</small></div><div className="publish-info"><strong>{item.title}</strong><small>{item.kind} · {item.publish_at ? formatter.format(new Date(item.publish_at)) : "موعد غير محدد"}</small></div><span className="status-scheduled">مجدول</span></div>) : <p className="overview-empty">لا توجد عناصر مجدولة حاليًا.</p>}</div>
     </div>
     <div className="overview-grid lower-grid">
-      <div className="dashboard-card activity-card"><div className="card-heading-simple"><div><h3>آخر الأنشطة</h3><p>سجل مختصر لآخر التحديثات.</p></div><button onClick={() => onNavigate("activity")}>سجل النشاط ←</button></div><div className="activity-row"><div className="activity-avatar avatar-blue">MS</div><div><strong>تم تحديث الصفحة الرئيسية</strong><small>محمد صلاح · منذ 12 دقيقة</small></div><span>تحرير</span></div><div className="activity-row"><div className="activity-avatar avatar-gold">AR</div><div><strong>تمت إضافة ترجمة عربية</strong><small>فريق المحتوى · منذ ساعة</small></div><span>ترجمة</span></div><div className="activity-row"><div className="activity-avatar avatar-green">SY</div><div><strong>تمت مراجعة بيانات SEO</strong><small>النظام · منذ 3 ساعات</small></div><span>SEO</span></div></div>
+      <div className="dashboard-card activity-card"><div className="card-heading-simple"><div><h3>آخر الأنشطة</h3><p>آخر العمليات المسجلة في سجل التدقيق.</p></div><button onClick={() => onNavigate("activity")}>سجل النشاط ←</button></div>{loading ? <p className="overview-empty">جارٍ التحميل...</p> : activity.length ? activity.slice(0,5).map((item,index)=><div className="activity-row" key={item.id}><div className={`activity-avatar ${["avatar-blue","avatar-gold","avatar-green"][index%3]}`}>{item.actor.slice(0,2)}</div><div><strong>{item.description}</strong><small>{item.actor} · {item.created_at ? formatter.format(new Date(item.created_at)) : ""}</small></div><span>{item.action.split(" ")[0]}</span></div>) : <p className="overview-empty">لا توجد أنشطة متاحة أو لا تملك صلاحية عرض السجل.</p>}</div>
       <div className="dashboard-card quick-card"><div className="card-heading-simple"><div><h3>إجراءات سريعة</h3><p>ابدأ المهمة التالية مباشرة.</p></div></div><button onClick={() => onNavigate("pages")}><span className="quick-icon">＋</span><span><strong>إنشاء صفحة جديدة</strong><small>صفحة بمحتوى عربي وإنجليزي</small></span><b>←</b></button><button onClick={() => onNavigate("media")}><span className="quick-icon">▧</span><span><strong>رفع وسائط</strong><small>إضافة صور وملفات للمكتبة</small></span><b>←</b></button><button onClick={() => onNavigate("leads")}><span className="quick-icon">◎</span><span><strong>مراجعة طلبات التواصل</strong><small>متابعة العملاء المحتملين</small></span><b>←</b></button></div>
     </div>
   </>;

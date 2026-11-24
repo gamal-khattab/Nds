@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Api\AdminContentController;
 use App\Http\Controllers\Api\AdminActivityController;
+use App\Http\Controllers\Api\AdminDashboardController;
 use App\Http\Controllers\Api\AdminLeadController;
 use App\Http\Controllers\Api\AdminMediaController;
 use App\Http\Controllers\Api\AdminPageController;
@@ -39,6 +40,7 @@ Route::prefix('v1')->group(function (): void {
         Route::post('/auth/logout', [AuthController::class, 'logout']);
 
         Route::prefix('admin')->middleware(LogAdminActivity::class)->group(function (): void {
+            Route::get('/dashboard/overview', [AdminDashboardController::class, 'overview']);
             Route::get('/activity', [AdminActivityController::class, 'index']);
 
             Route::get('/settings', [AdminSettingsController::class, 'show']);
