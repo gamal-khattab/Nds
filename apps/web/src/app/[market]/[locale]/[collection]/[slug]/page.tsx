@@ -4,7 +4,7 @@ import { getPublicContentItem, type LocaleCode, type MarketCode } from "@/lib/co
 import styles from "../page.module.css";
 
 type Props = {
-  params: Promise<{ market: string; locale: string; slug: string }>;
+  params: Promise<{ market: string; locale: string; collection: string; slug: string }>;
 };
 
 const collections = ["services", "industries", "projects", "articles"] as const;
@@ -23,10 +23,9 @@ function validCollection(value: string): value is Collection {
 }
 
 async function resolveItem(params: Props["params"]) {
-  const { market, locale, slug } = await params;
+  const { market, locale, collection, slug } = await params;
   if (!validMarket(market) || !validLocale(locale)) return null;
 
-  const collection = (await params).slug.split("/")[0] as Collection;
   if (!validCollection(collection)) return null;
 
   const item = await getPublicContentItem(collection, slug, market, locale);
@@ -45,10 +44,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function PublicContentDetailPage({ params }: Props) {
-  const { market, locale, slug } = await params;
+  const { market, locale, collection, slug } = await params;
   if (!validMarket(market) || !validLocale(locale)) notFound();
 
-  const collection = (await params).slug.split("-")[0];
   if (!validCollection(collection)) notFound();
 
   const item = await getPublicContentItem(collection, slug, market, locale);

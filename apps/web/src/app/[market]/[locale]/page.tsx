@@ -102,10 +102,10 @@ export default async function LocalizedHomePage({ params }: PageProps) {
           <a className={styles.cta} href={hero.primary_cta_url}>{hero.primary_cta_label}</a>
         )}
       </section>
-      <ContentSection id="services" title={locale === "ar" ? "خدماتنا وحلولنا" : "Services & Solutions"} items={services} />
-      <ContentSection id="industries" title={locale === "ar" ? "القطاعات التي نخدمها" : "Industries"} items={industries} />
-      <ContentSection id="projects" title={locale === "ar" ? "مشروعات مختارة" : "Selected Projects"} items={projects} />
-      <ContentSection id="articles" title={locale === "ar" ? "الأخبار والرؤى" : "News & Insights"} items={articles} />
+      <ContentSection id="services" title={locale === "ar" ? "خدماتنا وحلولنا" : "Services & Solutions"} items={services} market={market} locale={locale} collection="services" />
+      <ContentSection id="industries" title={locale === "ar" ? "القطاعات التي نخدمها" : "Industries"} items={industries} market={market} locale={locale} collection="industries" />
+      <ContentSection id="projects" title={locale === "ar" ? "مشروعات مختارة" : "Selected Projects"} items={projects} market={market} locale={locale} collection="projects" />
+      <ContentSection id="articles" title={locale === "ar" ? "الأخبار والرؤى" : "News & Insights"} items={articles} market={market} locale={locale} collection="articles" />
       <ContactForm market={market} locale={locale} />
       <footer className={styles.footer}>
         {site.footer_text ?? `© ${new Date().getFullYear()} NDS Technology`}
@@ -115,7 +115,7 @@ export default async function LocalizedHomePage({ params }: PageProps) {
 }
 
 
-function ContentSection({ id, title, items }: { id: string; title: string; items: PublicContentItem[] }) {
+function ContentSection({ id, title, items, market, locale, collection }: { id: string; title: string; items: PublicContentItem[]; market: MarketCode; locale: LocaleCode; collection: "services" | "industries" | "projects" | "articles" }) {
   if (items.length === 0) return null;
 
   return (
@@ -125,7 +125,7 @@ function ContentSection({ id, title, items }: { id: string; title: string; items
         {items.map((item) => (
           <article className={styles.contentCard} key={item.id}>
             <span>{item.featured ? "FEATURED" : item.kind.toUpperCase()}</span>
-            <h3>{item.title}</h3>
+            <h3><a href={`/${market}/${locale}/${collection}/${item.slug}`}>{item.title}</a></h3>
             {item.summary && <p>{item.summary}</p>}
           </article>
         ))}
