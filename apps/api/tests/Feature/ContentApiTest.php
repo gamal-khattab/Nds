@@ -149,6 +149,30 @@ class ContentApiTest extends TestCase
             ->assertForbidden();
     }
 
+    public function test_content_manager_can_inspect_entry_revision_history(): void
+    {
+        $token = $this->tokenWithPermissions(['content.view']);
+        $entry = ContentEntry::query()->create([
+            'kind' => 'article',
+            'slug' => 'revision-history-check',
+            'status' => 'draft',
+            'market_scope' => ['sa'],
+        ]);
+        $entry->translations()->create(['locale' => 'ar', 'title' => 'عنوان محفوظ', 'summary' => 'ملخص محفوظ']);
+        $entry->revisions()->create([
+            'version' => 1,
+            'status' => 'draft',
+            'snapshot' => ['slug' => $entry->slug, 'translations' => [['locale' => 'ar', 'title' => 'عنوان محفوظ']]],
+            'created_at' => now(),
+        ]);
+
+        $this->withToken($token)
+            ->getJson("/api/v1/admin/content/{$entry->id}/revisions")
+            ->assertOk()
+            ->assertJsonPath('data.0.version', 1)
+            ->assertJsonPath('data.0.snapshot.slug', 'revision-history-check');
+    }
+
     private function tokenWithPermissions(array $slugs): string
     {
         $user = User::query()->create([

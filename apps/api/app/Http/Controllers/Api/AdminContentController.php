@@ -77,6 +77,17 @@ class AdminContentController extends Controller
         return response()->json(['data' => $entry->load(['translations', 'revisions'])]);
     }
 
+    public function revisions(ContentEntry $entry): JsonResponse
+    {
+        Gate::authorize('view', $entry);
+
+        $revisions = $entry->revisions()
+            ->with('creator:id,name')
+            ->get(['id', 'content_entry_id', 'version', 'status', 'snapshot', 'created_by', 'created_at']);
+
+        return response()->json(['data' => $revisions]);
+    }
+
     public function update(Request $request, ContentEntry $entry): JsonResponse
     {
         Gate::authorize('update', $entry);

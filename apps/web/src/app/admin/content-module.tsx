@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 
 type ContentKind = "service" | "industry" | "project" | "article";
 type ContentStatus = "draft" | "in_review" | "approved" | "scheduled" | "published" | "archived";
+type ContentRevision = { id: number; version: number; status: ContentStatus; created_at: string; creator?: { name: string } | null; snapshot: Record<string, unknown> };
 type ContentItem = {
   id: number;
   kind: ContentKind;
@@ -38,6 +39,8 @@ export default function ContentModule({ kind, label, permissions }: { kind: Cont
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [notice, setNotice] = useState("");
+  const [revisions, setRevisions] = useState<ContentRevision[]>([]);
+  const [revisionsLoading, setRevisionsLoading] = useState(false);
 
   const canCreate = permissions.includes("content.create");
   const canUpdate = permissions.includes("content.update");
@@ -72,6 +75,7 @@ export default function ContentModule({ kind, label, permissions }: { kind: Cont
     setStatus("draft");
     setScheduleAt("");
     setNotice("");
+    setRevisions([]);
   }
 
   async function openEntry(id: number) {
@@ -91,6 +95,18 @@ export default function ContentModule({ kind, label, permissions }: { kind: Cont
       setEnglishTitle(en?.title ?? "");
       setArabicSummary(ar?.summary ?? "");
       setEnglishSummary(en?.summary ?? "");
+      setRevisionsLoading(true);
+      try {
+        const historyResponse = await fetch(`/api/admin/content/${id}/revisions`);
+        const historyPayload = await historyResponse.json();
+        if (!historyResponse.ok) throw new Error(historyPayload.message ?? "تعذر تحميل سجل الإصدارات.");
+        setRevisions(Array.isArray(historyPayload.data) ? historyPayload.data : []);
+      } catch (historyError) {
+        setRevisions([]);
+        setNotice(historyError instanceof Error ? historyError.message : "تعذر تحميل سجل الإصدارات.");
+      } finally {
+        setRevisionsLoading(false);
+      }
     } catch (error) {
       setNotice(error instanceof Error ? error.message : "تعذر فتح السجل.");
     }
@@ -115,6 +131,7 @@ export default function ContentModule({ kind, label, permissions }: { kind: Cont
       setEnglishTitle(en?.title ?? "");
       setArabicSummary(ar?.summary ?? "");
       setEnglishSummary(en?.summary ?? "");
+      setRevisions([]);
       setScheduleAt("");
       setNotice("تم إنشاء نسخة مسودة مستقلة. المحتوى المنشور لم يتغير.");
       await refresh();
@@ -154,6 +171,9 @@ export default function ContentModule({ kind, label, permissions }: { kind: Cont
       setEntryId(payload.data.id);
       setStatus(payload.data.status);
       setNotice("تم حفظ المسودة وتسجيل إصدار جديد.");
+      const historyResponse = await fetch(`/api/admin/content/${payload.data.id}/revisions`);
+      const historyPayload = await historyResponse.json();
+      if (historyResponse.ok) setRevisions(Array.isArray(historyPayload.data) ? historyPayload.data : []);
       await refresh();
     } catch (error) {
       setNotice(error instanceof Error ? error.message : "تعذر حفظ المحتوى.");
@@ -219,6 +239,22 @@ export default function ContentModule({ kind, label, permissions }: { kind: Cont
             {entryId && status === "approved" && canPublish && <><button className="outline-button" onClick={() => workflow("publish")} disabled={saving}>نشر الآن</button><input className="schedule-datetime" type="datetime-local" value={scheduleAt} onChange={(event) => setScheduleAt(event.target.value)} aria-label="موعد نشر المحتوى" /><button className="outline-button" onClick={() => workflow("schedule")} disabled={saving || !scheduleAt}>جدولة</button></>}
           </div>
         </div>
+        {entryId && (
+          <section className="content-revision-history" aria-label="سجل إصدارات المحتوى">
+            <div className="content-editor-head"><div><h3>سجل الإصدارات</h3><p>نسخ محفوظة تلقائيًا عند الحفظ وتغيير حالة النشر.</p></div><span>{revisions.length} إصدار</span></div>
+            {revisionsLoading ? <p className="content-empty">جارٍ تحميل السجل...</p> : revisions.length === 0 ? <p className="content-empty">لا توجد إصدارات مسجلة.</p> : (
+              <ol>
+                {revisions.map((revision) => (
+                  <li key={revision.id}>
+                    <div><strong>الإصدار #{revision.version}</strong><span className={`content-status status-${revision.status}`}>{statusLabels[revision.status]}</span></div>
+                    <small>{new Date(revision.created_at).toLocaleString("ar-EG")} · {revision.creator?.name ?? "النظام"}</small>
+                    <details><summary>عرض نسخة JSON المحفوظة</summary><pre dir="ltr">{JSON.stringify(revision.snapshot, null, 2)}</pre></details>
+                  </li>
+                ))}
+              </ol>
+            )}
+          </section>
+        )}
       </div>
     </section>
   );
