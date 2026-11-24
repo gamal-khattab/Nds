@@ -101,6 +101,51 @@ class AdminPageController extends Controller
         return response()->json(['data' => $page]);
     }
 
+    public function createDraft(Request $request, Page $page): JsonResponse
+    {
+        Gate::authorize('create', Page::class);
+
+        if ($page->status !== 'published') {
+            throw new ConflictHttpException('Only a published page can be copied into a new draft.');
+        }
+
+        $draft = DB::transaction(function () use ($page, $request): Page {
+            $source = Page::query()->lockForUpdate()->with('translations')->findOrFail($page->id);
+            if ($source->status !== 'published') {
+                throw new ConflictHttpException('The source page is no longer published.');
+            }
+
+            $draftSlug = mb_substr($source->slug, 0, 115).'-draft-'.$source->id.'-'.now()->format('YmdHis');
+            $draft = Page::query()->create([
+                'slug' => $draftSlug,
+                'type' => $source->type,
+                'status' => 'draft',
+                'market_scope' => $source->market_scope,
+                'source_page_id' => $source->id,
+                'publish_slug' => $source->slug,
+                'created_by' => $request->user()->id,
+                'updated_by' => $request->user()->id,
+            ]);
+
+            foreach ($source->translations as $translation) {
+                $draft->translations()->create([
+                    'locale' => $translation->locale,
+                    'title' => $translation->title,
+                    'summary' => $translation->summary,
+                    'body' => $translation->body,
+                    'seo_title' => $translation->seo_title,
+                    'seo_description' => $translation->seo_description,
+                ]);
+            }
+
+            $this->createRevision($draft, $request->user()->id);
+
+            return $draft->load('translations');
+        });
+
+        return response()->json(['data' => $draft], 201);
+    }
+
     public function submitForReview(Request $request, Page $page): JsonResponse
     {
         Gate::authorize('submitForReview', $page);
@@ -142,14 +187,36 @@ class AdminPageController extends Controller
             ]);
         }
 
-        $page->update([
-            'status' => 'published',
-            'published_at' => now(),
-            'updated_by' => $request->user()->id,
-        ]);
-        $this->createRevision($page, $request->user()->id);
+        $publishedPage = DB::transaction(function () use ($page, $request): Page {
+            $draft = Page::query()->lockForUpdate()->findOrFail($page->id);
 
-        return response()->json(['data' => $page->fresh('translations')]);
+            if ($draft->source_page_id) {
+                $source = Page::query()->lockForUpdate()->findOrFail($draft->source_page_id);
+                if ($source->status !== 'published' || $source->slug !== $draft->publish_slug) {
+                    throw new ConflictHttpException('The published source has changed. Create a fresh draft before publishing.');
+                }
+
+                $archivedSlug = mb_substr('archived-'.$source->id.'-'.$source->slug, 0, 160);
+                $source->update([
+                    'slug' => $archivedSlug,
+                    'status' => 'archived',
+                    'updated_by' => $request->user()->id,
+                ]);
+                $this->createRevision($source, $request->user()->id);
+                $draft->update(['slug' => $draft->publish_slug]);
+            }
+
+            $draft->update([
+                'status' => 'published',
+                'published_at' => now(),
+                'updated_by' => $request->user()->id,
+            ]);
+            $this->createRevision($draft, $request->user()->id);
+
+            return $draft->fresh('translations');
+        });
+
+        return response()->json(['data' => $publishedPage]);
     }
 
     public function archive(Request $request, Page $page): JsonResponse

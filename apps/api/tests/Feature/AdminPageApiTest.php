@@ -79,6 +79,45 @@ class AdminPageApiTest extends TestCase
             ->assertJsonValidationErrors(['translations']);
     }
 
+
+    public function test_published_page_can_be_copied_to_a_draft_and_promoted_without_changing_the_live_url(): void
+    {
+        $token = $this->tokenWithPermissions([
+            'pages.create',
+            'pages.view',
+            'pages.submit_review',
+            'pages.approve',
+            'pages.publish',
+        ]);
+
+        $source = \App\Models\Page::query()->create([
+            'slug' => 'home',
+            'type' => 'home',
+            'status' => 'published',
+            'market_scope' => ['sa', 'eg'],
+            'published_at' => now(),
+        ]);
+        foreach (['ar' => ['الصفحة الرئيسية', 'ملخص عربي'], 'en' => ['Home page', 'English summary']] as $locale => [$title, $summary]) {
+            $source->translations()->create(['locale' => $locale, 'title' => $title, 'summary' => $summary]);
+        }
+
+        $created = $this->withToken($token)->postJson("/api/v1/admin/pages/{$source->id}/create-draft")
+            ->assertCreated()
+            ->assertJsonPath('data.status', 'draft')
+            ->assertJsonPath('data.publish_slug', 'home');
+        $draftId = $created->json('data.id');
+
+        $this->postJson("/api/v1/admin/pages/{$draftId}/submit-review")->assertOk();
+        $this->postJson("/api/v1/admin/pages/{$draftId}/approve")->assertOk();
+        $this->postJson("/api/v1/admin/pages/{$draftId}/publish")
+            ->assertOk()
+            ->assertJsonPath('data.slug', 'home')
+            ->assertJsonPath('data.status', 'published');
+
+        $this->assertDatabaseHas('pages', ['id' => $source->id, 'status' => 'archived']);
+        $this->assertDatabaseHas('pages', ['id' => $draftId, 'slug' => 'home', 'status' => 'published']);
+    }
+
     private function tokenWithPermissions(array $slugs): string
     {
         $user = User::query()->create([

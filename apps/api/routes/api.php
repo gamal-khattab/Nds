@@ -32,6 +32,7 @@ Route::prefix('v1')->group(function (): void {
             Route::get('/pages', [AdminPageController::class, 'index']);
             Route::post('/pages', [AdminPageController::class, 'store']);
             Route::get('/pages/{page}', [AdminPageController::class, 'show']);
+            Route::post('/pages/{page}/create-draft', [AdminPageController::class, 'createDraft']);
             Route::patch('/pages/{page}', [AdminPageController::class, 'update']);
             Route::post('/pages/{page}/submit-review', [AdminPageController::class, 'submitForReview']);
             Route::post('/pages/{page}/approve', [AdminPageController::class, 'approve']);

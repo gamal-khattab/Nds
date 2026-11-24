@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Page extends Model
@@ -15,6 +16,8 @@ class Page extends Model
         'published_at',
         'created_by',
         'updated_by',
+        'source_page_id',
+        'publish_slug',
     ];
 
     protected function casts(): array
@@ -28,6 +31,11 @@ class Page extends Model
     public function translations(): HasMany
     {
         return $this->hasMany(PageTranslation::class);
+    }
+
+    public function sourcePage(): BelongsTo
+    {
+        return $this->belongsTo(self::class, 'source_page_id');
     }
 
     public function revisions(): HasMany
