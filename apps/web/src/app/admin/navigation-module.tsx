@@ -7,8 +7,8 @@ type PageRecord = { id: number; slug: string; status: string; publish_slug?: str
 type NavItem = { label: string; href: string };
 
 const defaults = {
-  ar: [{ label: "الرئيسية", href: "/sa/ar" }, { label: "خدماتنا", href: "/sa/ar#services" }, { label: "مشروعاتنا", href: "/sa/ar#projects" }, { label: "تواصل معنا", href: "/sa/ar#contact" }],
-  en: [{ label: "Home", href: "/sa/en" }, { label: "Services", href: "/sa/en#services" }, { label: "Projects", href: "/sa/en#projects" }, { label: "Contact", href: "/sa/en#contact" }]
+  ar: [{ label: "الرئيسية", href: "#top" }, { label: "خدماتنا", href: "#services" }, { label: "مشروعاتنا", href: "#projects" }, { label: "تواصل معنا", href: "#contact" }],
+  en: [{ label: "Home", href: "#top" }, { label: "Services", href: "#services" }, { label: "Projects", href: "#projects" }, { label: "Contact", href: "#contact" }]
 };
 
 export default function NavigationModule({ permissions }: { permissions: string[] }) {

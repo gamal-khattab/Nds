@@ -45,7 +45,7 @@ export default function ContactForm({ market, locale }: { market: MarketCode; lo
   }
 
   return (
-    <section className={styles.contact} lang={locale} dir={isArabic ? "rtl" : "ltr"}>
+    <section id="contact" className={styles.contact} lang={locale} dir={isArabic ? "rtl" : "ltr"}>
       <div className={styles.contactIntro}>
         <span className={styles.eyebrow}>{isArabic ? "تواصل معنا" : "GET IN TOUCH"}</span>
         <h2>{isArabic ? "لنبدأ في تطوير فكرتك." : "Let's move your idea forward."}</h2>

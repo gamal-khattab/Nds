@@ -93,7 +93,7 @@ export default async function LocalizedHomePage({ params }: PageProps) {
           ))}
         </nav>
       </header>
-      <section className={styles.hero}>
+      <section className={styles.hero} id="top">
         {hero.eyebrow && <p className={styles.eyebrow}>{hero.eyebrow}</p>}
         <h1>{hero.title}</h1>
         <p className={styles.summary}>{hero.summary}</p>
@@ -101,10 +101,10 @@ export default async function LocalizedHomePage({ params }: PageProps) {
           <a className={styles.cta} href={hero.primary_cta_url}>{hero.primary_cta_label}</a>
         )}
       </section>
-      <ContentSection title={locale === "ar" ? "خدماتنا وحلولنا" : "Services & Solutions"} items={services} />
-      <ContentSection title={locale === "ar" ? "القطاعات التي نخدمها" : "Industries"} items={industries} />
-      <ContentSection title={locale === "ar" ? "مشروعات مختارة" : "Selected Projects"} items={projects} />
-      <ContentSection title={locale === "ar" ? "الأخبار والرؤى" : "News & Insights"} items={articles} />
+      <ContentSection id="services" title={locale === "ar" ? "خدماتنا وحلولنا" : "Services & Solutions"} items={services} />
+      <ContentSection id="industries" title={locale === "ar" ? "القطاعات التي نخدمها" : "Industries"} items={industries} />
+      <ContentSection id="projects" title={locale === "ar" ? "مشروعات مختارة" : "Selected Projects"} items={projects} />
+      <ContentSection id="articles" title={locale === "ar" ? "الأخبار والرؤى" : "News & Insights"} items={articles} />
       <ContactForm market={market} locale={locale} />
       <footer className={styles.footer}>
         {site.footer_text ?? `© ${new Date().getFullYear()} NDS Technology`}
@@ -114,11 +114,11 @@ export default async function LocalizedHomePage({ params }: PageProps) {
 }
 
 
-function ContentSection({ title, items }: { title: string; items: PublicContentItem[] }) {
+function ContentSection({ id, title, items }: { id: string; title: string; items: PublicContentItem[] }) {
   if (items.length === 0) return null;
 
   return (
-    <section className={styles.contentSection}>
+    <section className={styles.contentSection} id={id}>
       <div className={styles.contentSectionHead}><h2>{title}</h2><span>{String(items.length).padStart(2, "0")}</span></div>
       <div className={styles.contentGrid}>
         {items.map((item) => (
