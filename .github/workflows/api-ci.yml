@@ -43,3 +43,49 @@ jobs:
         run: php artisan key:generate --force
       - name: Run feature and unit tests
         run: php artisan test
+
+  postgres:
+    name: PostgreSQL migration and feature tests
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_DB: nds_tech_test
+          POSTGRES_USER: nds_test
+          POSTGRES_PASSWORD: nds_test_password
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U nds_test -d nds_tech_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
+    defaults:
+      run:
+        working-directory: apps/api
+    env:
+      DB_CONNECTION: pgsql
+      DB_HOST: 127.0.0.1
+      DB_PORT: 5432
+      DB_DATABASE: nds_tech_test
+      DB_USERNAME: nds_test
+      DB_PASSWORD: nds_test_password
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.3"
+          tools: composer:v2
+          extensions: bcmath, ctype, curl, dom, fileinfo, gd, mbstring, pdo_pgsql, pdo_sqlite, tokenizer, xml
+          coverage: none
+      - name: Prepare environment
+        run: cp .env.example .env
+      - name: Install dependencies
+        run: composer install --no-interaction --prefer-dist --no-progress
+      - name: Generate application key
+        run: php artisan key:generate --force
+      - name: Run full feature and unit suite on PostgreSQL
+        run: php artisan test
