@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\ContentEntry;
+use App\Models\ContentEntryRevision;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -257,6 +258,74 @@ class AdminContentController extends Controller
         $this->createRevision($entry, $request->user()->id);
 
         return response()->json(['data' => $entry->fresh('translations')]);
+    }
+
+
+    public function restoreRevision(Request $request, ContentEntry $entry, ContentEntryRevision $revision): JsonResponse
+    {
+        Gate::authorize('view', $entry);
+        Gate::authorize('create', ContentEntry::class);
+
+        if ($revision->content_entry_id !== $entry->id) {
+            abort(404);
+        }
+        if ($entry->status !== 'published') {
+            throw new ConflictHttpException('Restore a revision from the currently published content item so its live URL can be preserved.');
+        }
+
+        $snapshot = $revision->snapshot ?? [];
+        $translations = $snapshot['translations'] ?? [];
+        if (! is_array($translations) || $translations === []) {
+            throw ValidationException::withMessages([
+                'revision' => ['The selected revision does not contain restorable translations.'],
+            ]);
+        }
+
+        $draft = DB::transaction(function () use ($entry, $request, $snapshot, $translations): ContentEntry {
+            $source = ContentEntry::query()->lockForUpdate()->findOrFail($entry->id);
+            if ($source->status !== 'published') {
+                throw new ConflictHttpException('The published content changed while the revision was being restored.');
+            }
+
+            $draft = ContentEntry::query()->create([
+                'kind' => $snapshot['kind'] ?? $source->kind,
+                'slug' => 'restore-'.$source->id.'-'.now()->format('YmdHis'),
+                'status' => 'draft',
+                'market_scope' => $snapshot['market_scope'] ?? $source->market_scope,
+                'featured' => $snapshot['featured'] ?? $source->featured,
+                'sort_order' => $snapshot['sort_order'] ?? $source->sort_order,
+                'source_entry_id' => $source->id,
+                'publish_slug' => $source->slug,
+                'created_by' => $request->user()->id,
+                'updated_by' => $request->user()->id,
+            ]);
+
+            foreach ($translations as $translation) {
+                if (! is_array($translation) || ! in_array($translation['locale'] ?? null, ['ar', 'en'], true)) {
+                    continue;
+                }
+                $draft->translations()->create([
+                    'locale' => $translation['locale'],
+                    'title' => $translation['title'] ?? '',
+                    'summary' => $translation['summary'] ?? null,
+                    'body' => $translation['body'] ?? null,
+                    'seo_title' => $translation['seo_title'] ?? null,
+                    'seo_description' => $translation['seo_description'] ?? null,
+                ]);
+            }
+
+            if ($draft->translations()->count() === 0) {
+                throw ValidationException::withMessages([
+                    'revision' => ['The selected revision does not contain supported translations.'],
+                ]);
+            }
+
+            $this->createRevision($draft, $request->user()->id);
+
+            return $draft->load('translations');
+        });
+
+        return response()->json(['data' => $draft], 201);
     }
 
     private function validateEntry(Request $request, bool $creating, ?ContentEntry $entry = null): array

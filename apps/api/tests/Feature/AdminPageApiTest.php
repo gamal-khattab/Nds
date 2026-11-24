@@ -2,6 +2,8 @@
 
 namespace Tests\Feature;
 
+use App\Models\Page;
+use App\Models\PageRevision;
 use App\Models\Permission;
 use App\Models\Role;
 use App\Models\User;
@@ -140,4 +142,46 @@ class AdminPageApiTest extends TestCase
 
         return $user->createToken('feature-test')->plainTextToken;
     }
+
+    public function test_published_page_revision_can_be_restored_as_a_new_draft_without_changing_live_content(): void
+    {
+        $token = $this->tokenWithPermissions(['pages.create', 'pages.view']);
+        $source = Page::query()->create([
+            'slug' => 'about-us',
+            'type' => 'page',
+            'status' => 'published',
+            'market_scope' => ['sa'],
+            'published_at' => now(),
+        ]);
+        $source->translations()->create(['locale' => 'ar', 'title' => 'Current title', 'summary' => 'Current summary']);
+        $source->translations()->create(['locale' => 'en', 'title' => 'Current title EN', 'summary' => 'Current summary EN']);
+
+        $revision = $source->revisions()->create([
+            'version' => 1,
+            'status' => 'published',
+            'snapshot' => [
+                'type' => 'page',
+                'market_scope' => ['sa', 'eg'],
+                'translations' => [
+                    ['locale' => 'ar', 'title' => 'Older title', 'summary' => 'Older Arabic summary'],
+                    ['locale' => 'en', 'title' => 'Older title EN', 'summary' => 'Older English summary'],
+                ],
+            ],
+            'created_by' => null,
+            'created_at' => now()->subDay(),
+        ]);
+
+        $response = $this->withToken($token)
+            ->postJson("/api/v1/admin/pages/{$source->id}/revisions/{$revision->id}/restore")
+            ->assertCreated()
+            ->assertJsonPath('data.status', 'draft')
+            ->assertJsonPath('data.publish_slug', 'about-us')
+            ->assertJsonPath('data.translations.0.title', 'Older title');
+
+        $this->assertDatabaseHas('pages', ['id' => $source->id, 'slug' => 'about-us', 'status' => 'published']);
+        $this->assertDatabaseHas('page_translations', ['page_id' => $source->id, 'locale' => 'ar', 'title' => 'Current title']);
+        $this->assertDatabaseHas('page_translations', ['page_id' => $response->json('data.id'), 'locale' => 'ar', 'title' => 'Older title']);
+    }
+
+
 }

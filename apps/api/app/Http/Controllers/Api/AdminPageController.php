@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\Page;
+use App\Models\PageRevision;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -268,6 +269,72 @@ class AdminPageController extends Controller
         Gate::authorize('viewRevisions', $page);
 
         return response()->json(['data' => $page->revisions()->get()]);
+    }
+
+
+    public function restoreRevision(Request $request, Page $page, PageRevision $revision): JsonResponse
+    {
+        Gate::authorize('viewRevisions', $page);
+        Gate::authorize('create', Page::class);
+
+        if ($revision->page_id !== $page->id) {
+            abort(404);
+        }
+        if ($page->status !== 'published') {
+            throw new ConflictHttpException('Restore a revision from the currently published page so the live URL can be preserved.');
+        }
+
+        $snapshot = $revision->snapshot ?? [];
+        $translations = $snapshot['translations'] ?? [];
+        if (! is_array($translations) || $translations === []) {
+            throw ValidationException::withMessages([
+                'revision' => ['The selected revision does not contain restorable translations.'],
+            ]);
+        }
+
+        $draft = DB::transaction(function () use ($page, $request, $snapshot, $translations): Page {
+            $source = Page::query()->lockForUpdate()->findOrFail($page->id);
+            if ($source->status !== 'published') {
+                throw new ConflictHttpException('The live page changed while the revision was being restored.');
+            }
+
+            $draft = Page::query()->create([
+                'slug' => 'restore-'.$source->id.'-'.now()->format('YmdHis'),
+                'type' => $snapshot['type'] ?? $source->type,
+                'status' => 'draft',
+                'market_scope' => $snapshot['market_scope'] ?? $source->market_scope,
+                'source_page_id' => $source->id,
+                'publish_slug' => $source->slug,
+                'created_by' => $request->user()->id,
+                'updated_by' => $request->user()->id,
+            ]);
+
+            foreach ($translations as $translation) {
+                if (! is_array($translation) || ! in_array($translation['locale'] ?? null, ['ar', 'en'], true)) {
+                    continue;
+                }
+                $draft->translations()->create([
+                    'locale' => $translation['locale'],
+                    'title' => $translation['title'] ?? '',
+                    'summary' => $translation['summary'] ?? null,
+                    'body' => $translation['body'] ?? null,
+                    'seo_title' => $translation['seo_title'] ?? null,
+                    'seo_description' => $translation['seo_description'] ?? null,
+                ]);
+            }
+
+            if ($draft->translations()->count() === 0) {
+                throw ValidationException::withMessages([
+                    'revision' => ['The selected revision does not contain supported translations.'],
+                ]);
+            }
+
+            $this->createRevision($draft, $request->user()->id);
+
+            return $draft->load('translations');
+        });
+
+        return response()->json(['data' => $draft], 201);
     }
 
     private function validatePage(Request $request, bool $creating): array

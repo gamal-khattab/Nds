@@ -45,6 +45,7 @@ export default function PublishingModule({ permissions }: { permissions: string[
   const canApprove = permissions.includes("pages.approve");
   const canPublish = permissions.includes("pages.publish");
   const canArchive = permissions.includes("pages.archive");
+  const canCreate = permissions.includes("pages.create");
 
   async function loadPages() {
     setLoading(true);
@@ -113,6 +114,26 @@ export default function PublishingModule({ permissions }: { permissions: string[
     }
   }
 
+
+  async function restoreRevision(revision: Revision) {
+    if (!selected || selected.status !== "published" || !canCreate) return;
+    setBusy(true);
+    setNotice("");
+    try {
+      const response = await fetch("/api/admin/pages/" + selected.id + "/revisions/" + revision.id + "/restore", { method: "POST" });
+      const payload = await response.json();
+      if (!response.ok) throw new Error(payload.message ?? "تعذرت استعادة الإصدار كمسودة.");
+      const draft = payload.data as PageRecord;
+      setNotice("تم إنشاء مسودة جديدة من الإصدار المحدد. النسخة المنشورة لم تتغير.");
+      await loadPages();
+      await loadRevisions(draft);
+    } catch (error) {
+      setNotice(error instanceof Error ? error.message : "تعذرت استعادة الإصدار.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
   const titleOf = (page: PageRecord) =>
     page.translations.find((item) => item.locale === "ar")?.title
     ?? page.translations.find((item) => item.locale === "en")?.title
@@ -156,7 +177,7 @@ export default function PublishingModule({ permissions }: { permissions: string[
           </div>
           <div className="publishing-revisions-head"><h4>سجل الإصدارات</h4><span>{revisions.length} إصدار</span></div>
           {revisions.length === 0 ? <p className="publishing-empty">لا توجد إصدارات مسجلة أو لم يتم تحميلها.</p> : <div className="publishing-revisions">
-            {revisions.map((revision) => <article key={revision.id}><div><strong>الإصدار {revision.version}</strong><span className={`publishing-status status-${revision.status}`}>{statusLabels[revision.status] ?? revision.status}</span></div><small>{new Date(revision.created_at).toLocaleString("ar-EG")}</small><details><summary>عرض بيانات النسخة</summary><pre>{JSON.stringify(revision.snapshot, null, 2)}</pre></details></article>)}
+            {revisions.map((revision) => <article key={revision.id}><div><strong>الإصدار {revision.version}</strong><span className={`publishing-status status-${revision.status}`}>{statusLabels[revision.status] ?? revision.status}</span></div><small>{new Date(revision.created_at).toLocaleString("ar-EG")}</small><details><summary>عرض بيانات النسخة</summary><pre>{JSON.stringify(revision.snapshot, null, 2)}</pre></details>{selected.status === "published" && canCreate && <button className="outline-button" disabled={busy} onClick={() => void restoreRevision(revision)}>استعادة كمسودة جديدة</button>}</article>)}
           </div>}
         </>}
       </div>

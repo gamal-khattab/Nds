@@ -142,6 +142,36 @@ export default function ContentModule({ kind, label, permissions }: { kind: Cont
     }
   }
 
+
+  async function restoreRevision(revision: ContentRevision) {
+    if (!entryId || status !== "published" || !canCreate) return;
+    setSaving(true);
+    setNotice("");
+    try {
+      const response = await fetch("/api/admin/content/" + entryId + "/revisions/" + revision.id + "/restore", { method: "POST" });
+      const payload = await response.json();
+      if (!response.ok) throw new Error(payload.message ?? "تعذرت استعادة الإصدار كمسودة.");
+      const draft = payload.data as ContentItem;
+      const ar = draft.translations.find((translation) => translation.locale === "ar");
+      const en = draft.translations.find((translation) => translation.locale === "en");
+      setEntryId(draft.id);
+      setSlug(draft.slug);
+      setMarketScope(draft.market_scope);
+      setStatus("draft");
+      setArabicTitle(ar?.title ?? "");
+      setEnglishTitle(en?.title ?? "");
+      setArabicSummary(ar?.summary ?? "");
+      setEnglishSummary(en?.summary ?? "");
+      setRevisions([]);
+      setNotice("تم إنشاء مسودة جديدة من الإصدار المحدد. المحتوى المنشور لم يتغير.");
+      await refresh();
+    } catch (error) {
+      setNotice(error instanceof Error ? error.message : "تعذرت استعادة الإصدار.");
+    } finally {
+      setSaving(false);
+    }
+  }
+
   async function save() {
     if (!slug.trim() || marketScope.length === 0) {
       setNotice("أدخل الرابط وحدد سوقًا واحدًا على الأقل.");
@@ -248,7 +278,7 @@ export default function ContentModule({ kind, label, permissions }: { kind: Cont
                   <li key={revision.id}>
                     <div><strong>الإصدار #{revision.version}</strong><span className={`content-status status-${revision.status}`}>{statusLabels[revision.status]}</span></div>
                     <small>{new Date(revision.created_at).toLocaleString("ar-EG")} · {revision.creator?.name ?? "النظام"}</small>
-                    <details><summary>عرض نسخة JSON المحفوظة</summary><pre dir="ltr">{JSON.stringify(revision.snapshot, null, 2)}</pre></details>
+                    <details><summary>عرض نسخة JSON المحفوظة</summary><pre dir="ltr">{JSON.stringify(revision.snapshot, null, 2)}</pre></details>{status === "published" && canCreate && <button className="outline-button" disabled={saving} onClick={() => void restoreRevision(revision)}>استعادة كمسودة جديدة</button>}
                   </li>
                 ))}
               </ol>

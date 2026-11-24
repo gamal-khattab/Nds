@@ -66,11 +66,13 @@ Route::prefix('v1')->group(function (): void {
             Route::post('/pages/{page}/schedule', [AdminPageController::class, 'schedule']);
             Route::post('/pages/{page}/archive', [AdminPageController::class, 'archive']);
             Route::get('/pages/{page}/revisions', [AdminPageController::class, 'revisions']);
+            Route::post('/pages/{page}/revisions/{revision}/restore', [AdminPageController::class, 'restoreRevision']);
 
             Route::get('/content', [AdminContentController::class, 'index']);
             Route::post('/content', [AdminContentController::class, 'store']);
             Route::get('/content/{entry}', [AdminContentController::class, 'show']);
             Route::get('/content/{entry}/revisions', [AdminContentController::class, 'revisions']);
+            Route::post('/content/{entry}/revisions/{revision}/restore', [AdminContentController::class, 'restoreRevision']);
             Route::post('/content/{entry}/create-draft', [AdminContentController::class, 'createDraft']);
             Route::patch('/content/{entry}', [AdminContentController::class, 'update']);
             Route::post('/content/{entry}/submit-review', [AdminContentController::class, 'submitForReview']);

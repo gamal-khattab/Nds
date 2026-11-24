@@ -79,4 +79,44 @@ class ContentDraftApiTest extends TestCase
 
         return $user->createToken('content-draft-test')->plainTextToken;
     }
+
+    public function test_published_content_revision_can_be_restored_as_a_new_draft(): void
+    {
+        $token = $this->tokenWithPermissions(['content.create', 'content.view']);
+        $source = ContentEntry::query()->create([
+            'kind' => 'service',
+            'slug' => 'consulting',
+            'status' => 'published',
+            'market_scope' => ['sa'],
+            'published_at' => now(),
+        ]);
+        $source->translations()->create(['locale' => 'ar', 'title' => 'Current service', 'summary' => 'Current summary']);
+        $source->translations()->create(['locale' => 'en', 'title' => 'Current service EN', 'summary' => 'Current summary EN']);
+
+        $revision = $source->revisions()->create([
+            'version' => 1,
+            'status' => 'published',
+            'snapshot' => [
+                'kind' => 'service',
+                'market_scope' => ['sa', 'eg'],
+                'translations' => [
+                    ['locale' => 'ar', 'title' => 'Older service', 'summary' => 'Older Arabic summary'],
+                    ['locale' => 'en', 'title' => 'Older service EN', 'summary' => 'Older English summary'],
+                ],
+            ],
+            'created_by' => null,
+            'created_at' => now()->subDay(),
+        ]);
+
+        $response = $this->withToken($token)
+            ->postJson('/api/v1/admin/content/'.$source->id.'/revisions/'.$revision->id.'/restore')
+            ->assertCreated()
+            ->assertJsonPath('data.status', 'draft')
+            ->assertJsonPath('data.publish_slug', 'consulting');
+
+        $this->assertDatabaseHas('content_entries', ['id' => $source->id, 'slug' => 'consulting', 'status' => 'published']);
+        $this->assertDatabaseHas('content_entry_translations', ['content_entry_id' => $response->json('data.id'), 'locale' => 'en', 'title' => 'Older service EN']);
+    }
+
+
 }
