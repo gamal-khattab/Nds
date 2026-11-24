@@ -24,21 +24,23 @@ Last updated: 2026-11-24
 - Role and permission catalog with server-side authorization policies.
 - Administrator directory, user creation, role assignment and protected role updates.
 - Super-admin protections: prevent self-removal of super-admin access and prevent demoting the last super-admin.
-- Responsive dashboard modules for pages, content collections, media, leads, users/roles, and bilingual navigation/footer editing.
+- Responsive dashboard modules for pages, content collections, media, leads, users/roles, bilingual navigation/footer editing and SEO redirects.
 - Navigation/footer data is stored in localized home-page content and rendered as market/locale-specific links and section anchors.
+- Redirect manager supports protected create/list/activate/deactivate/delete actions for validated 301/302 rules. Public middleware checks active rules before rendering localized pages.
+- Dynamic localized sitemap generation from published home-page translations and robots policy that excludes admin/API paths.
 - GitHub Actions workflows for API tests and web type/build verification.
 
 ## Verified on GitHub Actions
-- API commit `26fa4c071dd0ae224fe4b824fd9b661aff8dca54`: 31 tests passed, 103 assertions.
-- Web commit `6f8fe0ea0263591db5439801c233cb373de0c22d`: TypeScript check and Next.js production build passed.
-- CI caught and helped correct namespace registration, draft workflow routing, template-literal syntax, CSS Module selector issues and missing SEO editor state wiring during implementation.
+- API commit `fc6a27e6fceb5601c3db4d47999a1fd79140cdce`: 36 tests passed, 118 assertions.
+- Web commit `fc6a27e6fceb5601c3db4d47999a1fd79140cdce`: TypeScript check and Next.js production build passed.
+- CI caught and helped correct namespace registration, draft workflow routing, template-literal syntax, CSS Module selector issues, SEO editor state wiring and redirect form typing during implementation.
 
 ## Still required before production
 - Live PostgreSQL provisioning, backups, deployment, domain/TLS, environment secrets and operational monitoring.
 - Secure first Super Admin provisioning in the deployment environment; no default administrator or password is seeded.
-- Browser end-to-end tests for login, permissions, bilingual editing, file uploads and publishing.
+- Browser end-to-end tests for login, permissions, bilingual editing, file uploads, redirects and publishing.
 - Draft-copy/version branch workflow for editing published content collections (services, industries, projects and articles).
-- Redirects manager, advanced SEO controls (robots, sitemap/canonical policy), market/global settings and cross-module audit-event log.
+- Advanced SEO controls (canonical/robots policy per page, structured data and richer sitemap coverage), market/global settings and cross-module audit-event log.
 - Scheduled publishing worker, timezone-aware schedules and safe cache/CDN revalidation.
 - Replace overview sample KPI/activity/schedule figures with reporting endpoints and real persisted events.
 - Finish permissions-aware UI states for every administration section; unfinished sections must not be presented as live functionality.
