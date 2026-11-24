@@ -14,7 +14,6 @@ class PublicSitemapController extends Controller
         $items = collect();
 
         $pages = Page::query()
-            ->where('slug', 'home')
             ->where('status', 'published')
             ->where(fn ($query) => $query->whereNull('published_at')->orWhere('published_at', '<=', now()))
             ->with(['translations' => fn ($query) => $query->whereIn('locale', ['ar', 'en'])])
@@ -23,8 +22,11 @@ class PublicSitemapController extends Controller
         foreach ($pages as $page) {
             foreach ($page->market_scope ?? [] as $market) {
                 foreach ($page->translations as $translation) {
+                    $path = $page->slug === 'home'
+                        ? '/'.$market.'/'.$translation->locale
+                        : '/'.$market.'/'.$translation->locale.'/'.$page->slug;
                     $items->push([
-                        'path' => '/'.$market.'/'.$translation->locale,
+                        'path' => $path,
                         'last_modified' => $page->updated_at?->toAtomString(),
                     ]);
                 }

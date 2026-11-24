@@ -9,6 +9,7 @@ use App\Http\Controllers\Api\AdminPageController;
 use App\Http\Controllers\Api\AdminRedirectController;
 use App\Http\Controllers\Api\AdminSettingsController;
 use App\Http\Controllers\Api\PublicRedirectController;
+use App\Http\Controllers\Api\PublicPageController;
 use App\Http\Controllers\Api\AdminUserController;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\PublicContactController;
@@ -28,6 +29,7 @@ Route::prefix('v1')->group(function (): void {
 
     Route::get('/public/site', [PublicSiteController::class, 'show']);
     Route::get('/public/sitemap', [PublicSitemapController::class, 'index']);
+    Route::get('/public/pages/{slug}', [PublicPageController::class, 'show'])->where('slug', '[a-z0-9]+(?:-[a-z0-9]+)*');
     Route::get('/public/site-settings', [PublicSiteSettingsController::class, 'show']);
     Route::get('/public/redirect', [PublicRedirectController::class, 'show']);
     Route::get('/public/{collection}/{slug}', [PublicContentController::class, 'show'])

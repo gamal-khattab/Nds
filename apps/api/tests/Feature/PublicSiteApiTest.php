@@ -140,4 +140,61 @@ class PublicSiteApiTest extends TestCase
         $response->assertJsonMissing(['path' => '/sa/ar/articles/draft-article']);
     }
 
+
+    public function test_public_custom_page_is_resolved_by_slug_market_and_locale(): void
+    {
+        $page = Page::query()->create([
+            'slug' => 'about-us',
+            'type' => 'page',
+            'status' => 'published',
+            'market_scope' => ['sa', 'eg'],
+            'published_at' => now(),
+        ]);
+        $page->translations()->create([
+            'locale' => 'ar',
+            'title' => 'من نحن',
+            'summary' => 'نبذة عن الشركة باللغة العربية.',
+            'body' => ['content' => 'محتوى الصفحة العربية.'],
+            'seo_title' => 'من نحن | NDS',
+        ]);
+        $page->translations()->create([
+            'locale' => 'en',
+            'title' => 'About us',
+            'summary' => 'About the company in English.',
+            'body' => ['content' => 'English page body.'],
+        ]);
+
+        $this->getJson('/api/v1/public/pages/about-us?market=sa&locale=ar')
+            ->assertOk()
+            ->assertJsonPath('data.title', 'من نحن')
+            ->assertJsonPath('data.body.content', 'محتوى الصفحة العربية.')
+            ->assertJsonMissing(['title' => 'About us']);
+
+        $this->getJson('/api/v1/public/pages/about-us?market=eg&locale=en')
+            ->assertOk()
+            ->assertJsonPath('data.title', 'About us');
+
+        $this->getJson('/api/v1/public/pages/about-us?market=sa&locale=fr')
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors(['locale']);
+    }
+
+    public function test_public_sitemap_includes_published_custom_page_routes(): void
+    {
+        $page = Page::query()->create([
+            'slug' => 'about-us',
+            'type' => 'page',
+            'status' => 'published',
+            'market_scope' => ['sa'],
+            'published_at' => now(),
+        ]);
+        $page->translations()->create(['locale' => 'ar', 'title' => 'من نحن']);
+        $page->translations()->create(['locale' => 'en', 'title' => 'About us']);
+
+        $this->getJson('/api/v1/public/sitemap')
+            ->assertOk()
+            ->assertJsonFragment(['path' => '/sa/ar/about-us'])
+            ->assertJsonFragment(['path' => '/sa/en/about-us']);
+    }
+
 }
