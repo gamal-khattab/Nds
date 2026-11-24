@@ -19,7 +19,7 @@ type PublicPage = {
   site_settings?: Record<string, string | undefined>;
 };
 
-type Params = { market: string; locale: string; slug: string };
+type Params = { market: string; locale: string; collection: string };
 type Props = { params: Promise<Params> };
 
 function validMarket(value: string): value is Market {
@@ -55,9 +55,10 @@ async function loadPage(market: Market, locale: Locale, slug: string): Promise<P
 }
 
 async function resolve(params: Props["params"]) {
-  const { market, locale, slug } = await params;
+  const { market, locale, collection } = await params;
   if (!validMarket(market) || !validLocale(locale)) return null;
-  const page = await loadPage(market, locale, slug);
+  if (["services", "industries", "projects", "articles"].includes(collection)) return null;
+  const page = await loadPage(market, locale, collection);
   return page ? { market, locale, page } : null;
 }
 
