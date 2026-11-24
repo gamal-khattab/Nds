@@ -57,6 +57,7 @@ Route::prefix('v1')->group(function (): void {
             Route::post('/pages/{page}/submit-review', [AdminPageController::class, 'submitForReview']);
             Route::post('/pages/{page}/approve', [AdminPageController::class, 'approve']);
             Route::post('/pages/{page}/publish', [AdminPageController::class, 'publish']);
+            Route::post('/pages/{page}/schedule', [AdminPageController::class, 'schedule']);
             Route::post('/pages/{page}/archive', [AdminPageController::class, 'archive']);
             Route::get('/pages/{page}/revisions', [AdminPageController::class, 'revisions']);
 
@@ -67,6 +68,7 @@ Route::prefix('v1')->group(function (): void {
             Route::post('/content/{entry}/submit-review', [AdminContentController::class, 'submitForReview']);
             Route::post('/content/{entry}/approve', [AdminContentController::class, 'approve']);
             Route::post('/content/{entry}/publish', [AdminContentController::class, 'publish']);
+            Route::post('/content/{entry}/schedule', [AdminContentController::class, 'schedule']);
 
             Route::get('/media', [AdminMediaController::class, 'index']);
             Route::post('/media', [AdminMediaController::class, 'store']);

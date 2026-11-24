@@ -21,7 +21,7 @@ class AdminContentController extends Controller
         $filters = $request->validate([
             'kind' => ['required', 'string', 'in:service,industry,project,article'],
             'market' => ['sometimes', 'string', 'in:sa,eg'],
-            'status' => ['sometimes', 'string', 'in:draft,in_review,approved,published,archived'],
+            'status' => ['sometimes', 'string', 'in:draft,in_review,approved,scheduled,published,archived'],
             'q' => ['sometimes', 'string', 'max:120'],
             'per_page' => ['sometimes', 'integer', 'min:1', 'max:100'],
         ]);
@@ -146,6 +146,36 @@ class AdminContentController extends Controller
         $entry->update([
             'status' => 'published',
             'published_at' => now(),
+            'updated_by' => $request->user()->id,
+        ]);
+        $this->createRevision($entry, $request->user()->id);
+
+        return response()->json(['data' => $entry->fresh('translations')]);
+    }
+
+    public function schedule(Request $request, ContentEntry $entry): JsonResponse
+    {
+        Gate::authorize('publish', $entry);
+        $this->assertStatus($entry, 'approved');
+        $validated = $request->validate([
+            'publish_at' => ['required', 'date', 'after:now'],
+        ]);
+
+        $locales = $entry->translations()
+            ->whereIn('locale', ['ar', 'en'])
+            ->whereNotNull('title')->where('title', '!=', '')
+            ->whereNotNull('summary')->where('summary', '!=', '')
+            ->pluck('locale')->all();
+        $missing = array_values(array_diff(['ar', 'en'], $locales));
+        if ($missing !== []) {
+            throw ValidationException::withMessages([
+                'translations' => ['Scheduling requires complete Arabic and English titles and summaries. Missing: '.implode(', ', $missing)],
+            ]);
+        }
+
+        $entry->update([
+            'status' => 'scheduled',
+            'published_at' => \Illuminate\Support\Carbon::parse($validated['publish_at']),
             'updated_by' => $request->user()->id,
         ]);
         $this->createRevision($entry, $request->user()->id);

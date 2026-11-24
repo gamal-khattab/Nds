@@ -59,6 +59,7 @@ export default function AdminDashboard({ userName, permissions }: { userName: st
   const [pageType, setPageType] = useState("landing");
   const [savedPageId, setSavedPageId] = useState<number | null>(null);
   const [pageStatus, setPageStatus] = useState("draft");
+  const [scheduleAt, setScheduleAt] = useState("");
   const [saving, setSaving] = useState(false);
   const [pagesList, setPagesList] = useState<PageListItem[]>([]);
   const [pagesLoading, setPagesLoading] = useState(false);
@@ -147,6 +148,7 @@ export default function AdminDashboard({ userName, permissions }: { userName: st
     setSlug("new-page");
     setPageType("landing");
     setMarketScope(["sa", "eg"]);
+    setScheduleAt("");
     setArabicTitle("");
     setEnglishTitle("");
     setArabicSummary("");
@@ -207,6 +209,34 @@ export default function AdminDashboard({ userName, permissions }: { userName: st
       await refreshPages();
     } catch {
       setNotice("تعذر الاتصال بخدمة الحفظ. حاول مرة أخرى.");
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  async function schedulePage() {
+    if (!savedPageId || !scheduleAt) {
+      setNotice("حدد تاريخ ووقت النشر أولًا.");
+      return;
+    }
+    setSaving(true);
+    setNotice("");
+    try {
+      const response = await fetch(`/api/admin/pages/${savedPageId}/schedule`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Accept: "application/json" },
+        body: JSON.stringify({ publish_at: new Date(scheduleAt).toISOString() })
+      });
+      const result = await response.json();
+      if (!response.ok) {
+        const detail = result.errors ? Object.values(result.errors as Record<string, string[]>).flat().join(" · ") : result.message;
+        throw new Error(detail ?? "تعذر جدولة النشر.");
+      }
+      setPageStatus("scheduled");
+      setNotice("تمت جدولة الصفحة. سيظل المحتوى المنشور الحالي ظاهرًا حتى الموعد المحدد.");
+      await refreshPages();
+    } catch (error) {
+      setNotice(error instanceof Error ? error.message : "تعذر جدولة النشر.");
     } finally {
       setSaving(false);
     }
@@ -386,7 +416,7 @@ export default function AdminDashboard({ userName, permissions }: { userName: st
                     <div className="seo-field" dir="ltr"><label>SEO description — English</label><textarea value={englishSeoDescription} onChange={(event) => setEnglishSeoDescription(event.target.value)} rows={2} placeholder="Search description in English" /></div>
                   </div>
                 </div>
-                <div className="editor-footer"><div className="save-hint"><span>ⓘ</span> يتم حفظ المسودة عبر API وتسجيل إصدار في قاعدة البيانات.</div><div className="footer-actions"><button className="text-button" onClick={() => { setShowPreview(true); setPreviewLocale("ar"); }}>معاينة المحتوى</button>{savedPageId && pageStatus === "published" && permissions.includes("pages.create") && <button className="outline-button" onClick={createDraftFromPublished} disabled={saving}>إنشاء نسخة مسودة</button>}<button className="gold-button" onClick={saveDraft} disabled={saving || marketScope.length === 0 || pageStatus !== "draft"}>{saving ? "جارٍ الحفظ..." : "حفظ كمسودة"} <span>→</span></button>{savedPageId && pageStatus === "draft" && permissions.includes("pages.submit_review") && <button className="outline-button" onClick={() => runWorkflowAction("submit-review")} disabled={saving}>إرسال للمراجعة</button>}{savedPageId && pageStatus === "in_review" && permissions.includes("pages.approve") && <button className="outline-button" onClick={() => runWorkflowAction("approve")} disabled={saving}>اعتماد الصفحة</button>}{savedPageId && pageStatus === "approved" && permissions.includes("pages.publish") && <button className="outline-button" onClick={() => runWorkflowAction("publish")} disabled={saving}>نشر الصفحة</button>}</div></div>
+                <div className="editor-footer"><div className="save-hint"><span>ⓘ</span> يتم حفظ المسودة عبر API وتسجيل إصدار في قاعدة البيانات.</div><div className="footer-actions"><button className="text-button" onClick={() => { setShowPreview(true); setPreviewLocale("ar"); }}>معاينة المحتوى</button>{savedPageId && pageStatus === "published" && permissions.includes("pages.create") && <button className="outline-button" onClick={createDraftFromPublished} disabled={saving}>إنشاء نسخة مسودة</button>}<button className="gold-button" onClick={saveDraft} disabled={saving || marketScope.length === 0 || pageStatus !== "draft"}>{saving ? "جارٍ الحفظ..." : "حفظ كمسودة"} <span>→</span></button>{savedPageId && pageStatus === "draft" && permissions.includes("pages.submit_review") && <button className="outline-button" onClick={() => runWorkflowAction("submit-review")} disabled={saving}>إرسال للمراجعة</button>}{savedPageId && pageStatus === "in_review" && permissions.includes("pages.approve") && <button className="outline-button" onClick={() => runWorkflowAction("approve")} disabled={saving}>اعتماد الصفحة</button>}{savedPageId && pageStatus === "approved" && permissions.includes("pages.publish") && <><button className="outline-button" onClick={() => runWorkflowAction("publish")} disabled={saving}>نشر الصفحة الآن</button><input className="schedule-datetime" type="datetime-local" value={scheduleAt} onChange={(event) => setScheduleAt(event.target.value)} aria-label="موعد النشر المجدول" /><button className="outline-button" onClick={schedulePage} disabled={saving || !scheduleAt}>جدولة النشر</button></>}</div></div>
               </div>
               <aside className="editor-aside">
                 <div className="side-card"><div className="side-card-title"><h3>حالة الترجمة</h3><span className="live-dot">● LIVE</span></div><TranslationStatus locale="ar" title={arabicTitle} summary={arabicSummary} /><TranslationStatus locale="en" title={englishTitle} summary={englishSummary} /><div className="translation-note">يتم تقييم اكتمال كل لغة بشكل مستقل. لن يتم نشر ترجمة ناقصة عند تفعيل قواعد النشر.</div></div>

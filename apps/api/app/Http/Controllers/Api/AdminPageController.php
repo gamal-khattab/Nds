@@ -219,6 +219,36 @@ class AdminPageController extends Controller
         return response()->json(['data' => $publishedPage]);
     }
 
+    public function schedule(Request $request, Page $page): JsonResponse
+    {
+        Gate::authorize('publish', $page);
+        $this->assertStatus($page, 'approved');
+        $validated = $request->validate([
+            'publish_at' => ['required', 'date', 'after:now'],
+        ]);
+
+        $locales = $page->translations()
+            ->whereIn('locale', ['ar', 'en'])
+            ->whereNotNull('title')->where('title', '!=', '')
+            ->whereNotNull('summary')->where('summary', '!=', '')
+            ->pluck('locale')->all();
+        $missing = array_values(array_diff(['ar', 'en'], $locales));
+        if ($missing !== []) {
+            throw ValidationException::withMessages([
+                'translations' => ['Scheduling requires complete Arabic and English titles and summaries. Missing: '.implode(', ', $missing)],
+            ]);
+        }
+
+        $page->update([
+            'status' => 'scheduled',
+            'published_at' => \Illuminate\Support\Carbon::parse($validated['publish_at']),
+            'updated_by' => $request->user()->id,
+        ]);
+        $this->createRevision($page, $request->user()->id);
+
+        return response()->json(['data' => $page->fresh('translations')]);
+    }
+
     public function archive(Request $request, Page $page): JsonResponse
     {
         Gate::authorize('archive', $page);

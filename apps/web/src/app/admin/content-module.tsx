@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 
 type ContentKind = "service" | "industry" | "project" | "article";
-type ContentStatus = "draft" | "in_review" | "approved" | "published" | "archived";
+type ContentStatus = "draft" | "in_review" | "approved" | "scheduled" | "published" | "archived";
 type ContentItem = {
   id: number;
   kind: ContentKind;
@@ -17,6 +17,7 @@ const statusLabels: Record<ContentStatus, string> = {
   draft: "مسودة",
   in_review: "قيد المراجعة",
   approved: "معتمد",
+  scheduled: "مجدول",
   published: "منشور",
   archived: "مؤرشف"
 };
@@ -31,6 +32,7 @@ export default function ContentModule({ kind, label, permissions }: { kind: Cont
   const [arabicSummary, setArabicSummary] = useState("");
   const [englishSummary, setEnglishSummary] = useState("");
   const [status, setStatus] = useState<ContentStatus>("draft");
+  const [scheduleAt, setScheduleAt] = useState("");
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [notice, setNotice] = useState("");
@@ -66,6 +68,7 @@ export default function ContentModule({ kind, label, permissions }: { kind: Cont
     setArabicSummary("");
     setEnglishSummary("");
     setStatus("draft");
+    setScheduleAt("");
     setNotice("");
   }
 
@@ -128,19 +131,19 @@ export default function ContentModule({ kind, label, permissions }: { kind: Cont
     }
   }
 
-  async function workflow(action: "submit-review" | "approve" | "publish") {
+  async function workflow(action: "submit-review" | "approve" | "publish" | "schedule") {
     if (!entryId) return;
     setSaving(true);
     setNotice("");
     try {
-      const response = await fetch(`/api/admin/content/${entryId}/${action}`, { method: "POST" });
+      const response = await fetch(`/api/admin/content/${entryId}/${action}`, { method: "POST", ...(action === "schedule" ? { headers: { "Content-Type": "application/json", Accept: "application/json" }, body: JSON.stringify({ publish_at: new Date(scheduleAt).toISOString() }) } : {}) });
       const payload = await response.json();
       if (!response.ok) {
         const detail = payload.errors ? Object.values(payload.errors as Record<string, string[]>).flat().join(" · ") : payload.message;
         throw new Error(detail ?? "تعذر تنفيذ الإجراء.");
       }
       setStatus(payload.data.status);
-      setNotice(({ "submit-review": "تم إرسال المحتوى للمراجعة.", approve: "تم اعتماد المحتوى.", publish: "تم نشر المحتوى." })[action]);
+      setNotice(({ "submit-review": "تم إرسال المحتوى للمراجعة.", approve: "تم اعتماد المحتوى.", publish: "تم نشر المحتوى.", schedule: "تمت جدولة نشر المحتوى." })[action]);
       await refresh();
     } catch (error) {
       setNotice(error instanceof Error ? error.message : "تعذر تنفيذ الإجراء.");
@@ -181,7 +184,7 @@ export default function ContentModule({ kind, label, permissions }: { kind: Cont
             <button className="gold-button" onClick={save} disabled={saving || !canCreate && !entryId || Boolean(entryId && (!canUpdate || status !== "draft"))}>{saving ? "جارٍ الحفظ..." : "حفظ المسودة"}</button>
             {entryId && status === "draft" && canSubmit && <button className="outline-button" onClick={() => workflow("submit-review")} disabled={saving}>إرسال للمراجعة</button>}
             {entryId && status === "in_review" && canApprove && <button className="outline-button" onClick={() => workflow("approve")} disabled={saving}>اعتماد</button>}
-            {entryId && status === "approved" && canPublish && <button className="outline-button" onClick={() => workflow("publish")} disabled={saving}>نشر</button>}
+            {entryId && status === "approved" && canPublish && <><button className="outline-button" onClick={() => workflow("publish")} disabled={saving}>نشر الآن</button><input className="schedule-datetime" type="datetime-local" value={scheduleAt} onChange={(event) => setScheduleAt(event.target.value)} aria-label="موعد نشر المحتوى" /><button className="outline-button" onClick={() => workflow("schedule")} disabled={saving || !scheduleAt}>جدولة</button></>}
           </div>
         </div>
       </div>

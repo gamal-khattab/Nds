@@ -1,0 +1,103 @@
+<?php
+
+namespace App\Console\Commands;
+
+use App\Models\ActivityLog;
+use App\Models\ContentEntry;
+use App\Models\ContentEntryRevision;
+use App\Models\Page;
+use App\Models\PageRevision;
+use Illuminate\Console\Command;
+use Illuminate\Support\Facades\DB;
+use RuntimeException;
+
+class PublishScheduledContent extends Command
+{
+    protected $signature = 'nds:publish-scheduled';
+
+    protected $description = 'Publish approved website content when its scheduled time arrives.';
+
+    public function handle(): int
+    {
+        $publishedPages = 0;
+        $publishedEntries = 0;
+
+        Page::query()->where('status', 'scheduled')->where('published_at', '<=', now())->orderBy('id')->get()->each(function (Page $page) use (&$publishedPages): void {
+            DB::transaction(function () use ($page, &$publishedPages): void {
+                $scheduled = Page::query()->lockForUpdate()->with('translations')->findOrFail($page->id);
+                if ($scheduled->status !== 'scheduled' || $scheduled->published_at?->isFuture()) return;
+
+                if ($scheduled->source_page_id) {
+                    $source = Page::query()->lockForUpdate()->findOrFail($scheduled->source_page_id);
+                    if ($source->status !== 'published' || $source->slug !== $scheduled->publish_slug) {
+                        throw new RuntimeException('Scheduled page source changed; cannot safely promote page ID '.$scheduled->id);
+                    }
+                    $source->update([
+                        'slug' => mb_substr('archived-'.$source->id.'-'.$source->slug, 0, 160),
+                        'status' => 'archived',
+                    ]);
+                }
+
+                if ($scheduled->publish_slug) {
+                    $scheduled->slug = $scheduled->publish_slug;
+                }
+                $scheduled->status = 'published';
+                $scheduled->save();
+
+                $version = (int) $scheduled->revisions()->max('version') + 1;
+                PageRevision::query()->create([
+                    'page_id' => $scheduled->id,
+                    'version' => $version,
+                    'status' => 'published',
+                    'snapshot' => $scheduled->toArray(),
+                    'created_by' => null,
+                    'created_at' => now(),
+                ]);
+                ActivityLog::query()->create([
+                    'actor_id' => null,
+                    'action' => 'SCHEDULED_PUBLISH',
+                    'subject_type' => 'pages',
+                    'subject_id' => (string) $scheduled->id,
+                    'description' => 'Scheduled page published: '.$scheduled->slug,
+                    'metadata' => ['scheduled_at' => $scheduled->published_at?->toIso8601String()],
+                    'created_at' => now(),
+                ]);
+                $publishedPages++;
+            });
+        });
+
+        ContentEntry::query()->where('status', 'scheduled')->where('published_at', '<=', now())->orderBy('id')->get()->each(function (ContentEntry $entry) use (&$publishedEntries): void {
+            DB::transaction(function () use ($entry, &$publishedEntries): void {
+                $scheduled = ContentEntry::query()->lockForUpdate()->with('translations')->findOrFail($entry->id);
+                if ($scheduled->status !== 'scheduled' || $scheduled->published_at?->isFuture()) return;
+
+                $scheduled->status = 'published';
+                $scheduled->save();
+
+                $version = (int) $scheduled->revisions()->max('version') + 1;
+                ContentEntryRevision::query()->create([
+                    'content_entry_id' => $scheduled->id,
+                    'version' => $version,
+                    'status' => 'published',
+                    'snapshot' => $scheduled->toArray(),
+                    'created_by' => null,
+                    'created_at' => now(),
+                ]);
+                ActivityLog::query()->create([
+                    'actor_id' => null,
+                    'action' => 'SCHEDULED_PUBLISH',
+                    'subject_type' => 'content',
+                    'subject_id' => (string) $scheduled->id,
+                    'description' => 'Scheduled content published: '.$scheduled->slug,
+                    'metadata' => ['scheduled_at' => $scheduled->published_at?->toIso8601String()],
+                    'created_at' => now(),
+                ]);
+                $publishedEntries++;
+            });
+        });
+
+        $this->info("Published {$publishedPages} scheduled page(s) and {$publishedEntries} content entr(y/ies).");
+
+        return self::SUCCESS;
+    }
+}
