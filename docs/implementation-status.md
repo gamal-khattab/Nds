@@ -13,7 +13,9 @@ Last updated: 2026-11-24
 - Laravel 13 API with PostgreSQL configuration and Sanctum authentication.
 - Next.js server-side BFF with HttpOnly session cookie handling; API tokens are not exposed to browser storage.
 - Bilingual CMS page editor, page listing, draft save, revision snapshots, review, approval, publish and archive transitions.
-- Published-page draft-copy workflow: create a separate draft from the live page, edit/review/approve it, and atomically promote it while archiving the previous live record.
+- Published-page draft-copy workflow: create a separate draft from the live page, edit/review/approve it, and promote it while archiving the previous live record.
+- Page-level bilingual SEO title and description fields are persisted and returned to the public site for localized document metadata.
+- Page editor preserves existing localized body data (including navigation and footer) when saving titles, summaries and SEO fields.
 - Shared content engine and admin APIs for services, industries, projects and articles.
 - Localized public content endpoints for supported content collections.
 - Public contact intake with consent validation, rate limiting and honeypot handling.
@@ -23,20 +25,20 @@ Last updated: 2026-11-24
 - Administrator directory, user creation, role assignment and protected role updates.
 - Super-admin protections: prevent self-removal of super-admin access and prevent demoting the last super-admin.
 - Responsive dashboard modules for pages, content collections, media, leads, users/roles, and bilingual navigation/footer editing.
-- Navigation/footer data is stored in the localized home-page content and rendered as market/locale-specific links and section anchors.
+- Navigation/footer data is stored in localized home-page content and rendered as market/locale-specific links and section anchors.
 - GitHub Actions workflows for API tests and web type/build verification.
 
 ## Verified on GitHub Actions
-- API commit `d2b37d0ea493847f2cd9cff066620d9dc67299f6`: 31 tests passed, 102 assertions.
-- Web commit `d4ddc4d8ffaba2f2648928abb16eb2a50a4e7610`: TypeScript check and Next.js production build passed.
-- CI caught and helped correct namespace registration, draft workflow routing, template-literal syntax, and CSS Module selector issues during implementation.
+- API commit `26fa4c071dd0ae224fe4b824fd9b661aff8dca54`: 31 tests passed, 103 assertions.
+- Web commit `6f8fe0ea0263591db5439801c233cb373de0c22d`: TypeScript check and Next.js production build passed.
+- CI caught and helped correct namespace registration, draft workflow routing, template-literal syntax, CSS Module selector issues and missing SEO editor state wiring during implementation.
 
 ## Still required before production
 - Live PostgreSQL provisioning, backups, deployment, domain/TLS, environment secrets and operational monitoring.
 - Secure first Super Admin provisioning in the deployment environment; no default administrator or password is seeded.
 - Browser end-to-end tests for login, permissions, bilingual editing, file uploads and publishing.
 - Draft-copy/version branch workflow for editing published content collections (services, industries, projects and articles).
-- SEO metadata manager, redirects, market/global settings and cross-module audit-event log.
+- Redirects manager, advanced SEO controls (robots, sitemap/canonical policy), market/global settings and cross-module audit-event log.
 - Scheduled publishing worker, timezone-aware schedules and safe cache/CDN revalidation.
 - Replace overview sample KPI/activity/schedule figures with reporting endpoints and real persisted events.
 - Finish permissions-aware UI states for every administration section; unfinished sections must not be presented as live functionality.
