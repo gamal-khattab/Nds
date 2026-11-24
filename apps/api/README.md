@@ -2,6 +2,10 @@
 
 Laravel 13 REST API for the NDS Technology corporate website and administration platform.
 
+## Docker runtime
+
+Compose builds this API as an Apache/PHP 8.3 image and runs Laravel's scheduler as a separate process. The container entrypoint does not run migrations or seeders. See the root deployment guide before using Compose.
+
 ## Local setup
 
 From the repository root:

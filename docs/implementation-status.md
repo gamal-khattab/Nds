@@ -47,11 +47,18 @@ Last updated: 2026-11-24
 - Web commit `39427b1c937d16769af6d8185b461c31a160818f`: TypeScript check and Next.js production build passed after the publishing workspace and revision-history proxy were added.
 - CI caught and helped correct namespace registration, draft workflow routing, template-literal syntax, CSS Module selector issues, SEO editor state wiring, redirect form typing, BFF method support, scheduler registration and content-role test setup during implementation.
 
+## Container runtime baseline
+
+- Multi-stage Dockerfiles build the Laravel API and Next.js standalone web application.
+- Compose defines PostgreSQL, API, web and a dedicated scheduler, with persistent database/media/runtime volumes and health checks.
+- Migrations and seeding remain explicit operator actions; container startup does not mutate the database.
+- Browser E2E coverage is being added for localized routes, login surface and unauthenticated admin redirect. Authenticated workflow coverage remains outstanding.
+
 ## Still required before production
 - Live PostgreSQL provisioning, backups, deployment, domain/TLS, environment secrets and operational monitoring.
 - Secure first Super Admin provisioning in the deployment environment; no default administrator or password is seeded.
 - Production cron entry to invoke `php artisan schedule:run` every minute, plus monitoring and timezone configuration.
-- Browser end-to-end tests for login, permissions, bilingual editing, file uploads, redirects, market settings, audit log and scheduled publishing.
+- Expand browser E2E coverage to authenticated permissions, bilingual editing, file uploads, redirects, market settings, audit log and scheduled publishing.
 - Advanced SEO controls (canonical/robots policy per page, structured data and richer sitemap coverage).
 - Finish permissions-aware UI states for every administration section; unfinished sections must not be presented as live functionality.
 - Add browser-based end-to-end coverage for login, permissions, bilingual editing, uploads, redirects, market settings, audit log and scheduled publishing. Content-entry revision inspection is now implemented; automated browser coverage for that UI remains outstanding.

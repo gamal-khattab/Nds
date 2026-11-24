@@ -41,12 +41,22 @@ infra/       Local development services
 docs/        Architecture, API contract and engineering decisions
 ```
 
-## Quick start
-1. Copy `.env.example` to `.env` and adjust local values.
-2. Start PostgreSQL: `docker compose -f infra/docker-compose.yml up -d`.
-3. Start the API by following [apps/api/README.md](apps/api/README.md).
-4. Start the web app: `cd apps/web && npm install && npm run dev`.
-5. Configure server-side `API_BASE_URL` and public `NEXT_PUBLIC_API_BASE_URL` as appropriate for the local environment.
+## Docker deployment baseline
+
+Compose builds PostgreSQL, the Laravel API (Apache), the Next.js standalone web application and a dedicated Laravel scheduler. Uploaded media, framework state, logs and PostgreSQL data use persistent named volumes. Migrations are never run automatically during container startup.
+
+1. Copy `.env.example` to `.env`.
+2. Generate a unique Laravel key: `php -r 'echo "base64:".base64_encode(random_bytes(32)).PHP_EOL;'` and set `APP_KEY`.
+3. Set a long random `POSTGRES_PASSWORD` and update public origins for your environment.
+4. Validate: `docker compose -f infra/docker-compose.yml config`.
+5. Build and start: `docker compose -f infra/docker-compose.yml up -d --build`.
+6. Review and apply migrations explicitly: `docker compose -f infra/docker-compose.yml exec api php artisan migrate --force`.
+7. Seed roles and permissions (no admin user is created): `docker compose -f infra/docker-compose.yml exec api php artisan db:seed --force`.
+8. Provision the first Super Admin through the controlled process in [apps/api/README.md](apps/api/README.md).
+
+The stack exposes web on port 3000 and API on port 8000 by default. Place a production reverse proxy/load balancer with HTTPS, domain routing, request-size limits and security headers in front. Do not expose PostgreSQL publicly. Keep `.env` outside version control.
+
+For local source development, follow [apps/api/README.md](apps/api/README.md) and run the Next.js dev server from `apps/web`.
 
 For scheduled publishing locally, run `php artisan schedule:work` in the API directory.
 
