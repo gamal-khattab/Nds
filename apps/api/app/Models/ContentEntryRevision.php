@@ -26,6 +26,11 @@ class ContentEntryRevision extends Model
         ];
     }
 
+    public function creator(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'created_by');
+    }
+
     public function entry(): BelongsTo
     {
         return $this->belongsTo(ContentEntry::class, 'content_entry_id');
