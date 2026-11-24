@@ -78,4 +78,27 @@ class PublicSiteApiTest extends TestCase
             ->assertNotFound()
             ->assertJsonPath('locale', 'en');
     }
+
+    public function test_public_sitemap_lists_only_published_market_locale_combinations(): void
+    {
+        $page = \App\Models\Page::query()->create([
+            'slug' => 'home',
+            'type' => 'home',
+            'status' => 'published',
+            'market_scope' => ['sa'],
+            'published_at' => now(),
+        ]);
+        $page->translations()->create([
+            'locale' => 'ar',
+            'title' => 'الرئيسية',
+            'summary' => 'محتوى عربي.',
+        ]);
+
+        $this->getJson('/api/v1/public/sitemap')
+            ->assertOk()
+            ->assertJsonCount(1, 'data')
+            ->assertJsonPath('data.0.path', '/sa/ar');
+    }
+
+
 }

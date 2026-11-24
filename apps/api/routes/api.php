@@ -11,6 +11,7 @@ use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\PublicContactController;
 use App\Http\Controllers\Api\PublicContentController;
 use App\Http\Controllers\Api\PublicSiteController;
+use App\Http\Controllers\Api\PublicSitemapController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('v1')->group(function (): void {
@@ -21,6 +22,7 @@ Route::prefix('v1')->group(function (): void {
     ]));
 
     Route::get('/public/site', [PublicSiteController::class, 'show']);
+    Route::get('/public/sitemap', [PublicSitemapController::class, 'index']);
     Route::get('/public/redirect', [PublicRedirectController::class, 'show']);
     Route::get('/public/{collection}', [PublicContentController::class, 'index'])
         ->whereIn('collection', ['services', 'industries', 'projects', 'articles']);
