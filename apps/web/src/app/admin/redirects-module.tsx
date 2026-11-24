@@ -1,6 +1,7 @@
 "use client";
 
-import { FormEvent, useEffect, useState } from "react";
+import type { FormEvent } from "react";
+import { useEffect, useState } from "react";
 
 type Redirect = { id: number; source_path: string; destination: string; status_code: number; is_active: boolean; created_at: string };
 
