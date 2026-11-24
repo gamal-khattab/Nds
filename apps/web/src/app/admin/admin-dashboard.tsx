@@ -196,7 +196,7 @@ export default function AdminDashboard({ userName, permissions }: { userName: st
     setSaving(true);
     setNotice("");
     try {
-      const response = await fetch(\`/api/admin/pages/\${savedPageId}/create-draft\`, { method: "POST" });
+      const response = await fetch(`/api/admin/pages/${savedPageId}/create-draft`, { method: "POST" });
       const result = await response.json();
       if (!response.ok) {
         setNotice(result.message ?? "تعذر إنشاء نسخة مسودة.");
