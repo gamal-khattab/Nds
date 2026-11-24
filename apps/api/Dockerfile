@@ -2,9 +2,9 @@ FROM composer:2 AS composer-bin
 FROM php:8.3-apache-bookworm
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
-    libfreetype6-dev libicu-dev libjpeg62-turbo-dev libpng-dev libpq-dev \
+    libfreetype6-dev libicu-dev libjpeg62-turbo-dev libonig-dev libpng-dev libpq-dev libxml2-dev libzip-dev unzip \
     && docker-php-ext-configure gd --with-freetype --with-jpeg \
-    && docker-php-ext-install -j"$(nproc)" bcmath gd intl opcache pdo_pgsql \
+    && docker-php-ext-install -j"$(nproc)" bcmath dom gd intl mbstring opcache pdo_pgsql xml zip \
     && a2enmod headers rewrite \
     && apt-get clean && rm -rf /var/lib/apt/lists/*
 
@@ -12,6 +12,8 @@ COPY --from=composer-bin /usr/bin/composer /usr/bin/composer
 RUN sed -ri 's!/var/www/html!/var/www/html/public!g' /etc/apache2/sites-available/000-default.conf \
     && printf '<Directory /var/www/html/public>\n    AllowOverride All\n    Require all granted\n    FallbackResource /index.php\n</Directory>\n' > /etc/apache2/conf-available/laravel.conf \
     && a2enconf laravel
+
+RUN printf 'upload_max_filesize=12M\npost_max_size=14M\nmemory_limit=256M\nmax_execution_time=60\nopcache.enable=1\n' > /usr/local/etc/php/conf.d/zz-app.ini
 
 WORKDIR /var/www/html
 COPY composer.json ./
