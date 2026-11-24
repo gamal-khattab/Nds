@@ -8,6 +8,7 @@ use App\Models\Role;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Gate;
 use Tests\TestCase;
 
 class ContentDraftApiTest extends TestCase
@@ -16,18 +17,17 @@ class ContentDraftApiTest extends TestCase
 
     public function test_published_content_can_be_copied_and_promoted_without_changing_the_live_slug(): void
     {
-        $user = User::query()->create([
-            'name' => 'Content Publisher',
-            'email' => 'content-publisher@example.test',
-            'password' => Hash::make('Local-Test-Password-123!'),
+        $token = $this->tokenWithPermissions([
+            'content.create',
+            'content.view',
+            'content.submit_review',
+            'content.approve',
+            'content.publish',
         ]);
-        $role = Role::query()->create(['name' => 'Content Publisher', 'slug' => 'content-publisher-test']);
-        $permissions = [];
-        foreach (['content.create', 'content.view', 'content.submit_review', 'content.approve', 'content.publish'] as $slug) {
-            $permissions[] = Permission::query()->create(['name' => $slug, 'slug' => $slug, 'module' => 'content'])->id;
-        }
-        $role->permissions()->attach($permissions);
-        $token = $user->createToken('content-draft-test')->plainTextToken;
+
+        $actor = User::query()->where('email', 'content-draft-manager@example.test')->firstOrFail();
+        $this->assertTrue($actor->hasPermission('content.create'));
+        $this->assertTrue(Gate::forUser($actor)->allows('create', ContentEntry::class));
 
         $source = ContentEntry::query()->create([
             'kind' => 'service',
@@ -55,5 +55,28 @@ class ContentDraftApiTest extends TestCase
 
         $this->assertDatabaseHas('content_entries', ['id' => $source->id, 'status' => 'archived']);
         $this->assertDatabaseHas('content_entries', ['id' => $draftId, 'slug' => 'digital-transformation', 'status' => 'published']);
+    }
+
+    private function tokenWithPermissions(array $slugs): string
+    {
+        $user = User::query()->create([
+            'name' => 'Content Manager',
+            'email' => 'content-draft-manager@example.test',
+            'password' => Hash::make('Local-Test-Password-123!'),
+        ]);
+        $role = Role::query()->create(['name' => 'Content Test Role', 'slug' => 'content-draft-test-role']);
+
+        foreach ($slugs as $slug) {
+            $permission = Permission::query()->create([
+                'name' => $slug,
+                'slug' => $slug,
+                'module' => 'content',
+            ]);
+            $role->permissions()->attach($permission);
+        }
+
+        $user->roles()->attach($role);
+
+        return $user->createToken('content-draft-test')->plainTextToken;
     }
 }
