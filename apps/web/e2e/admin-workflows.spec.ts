@@ -107,7 +107,7 @@ test("SEO redirect manager creates a permanent redirect", async ({ page }) => {
   await page.route("**/api/admin/redirects**", async (route) => {
     if (route.request().method() === "POST") {
       captured.value = route.request().postDataJSON();
-      await route.fulfill({ json: { data: { id: 9, ...created } }, status: 201 });
+      await route.fulfill({ json: { data: { id: 9, ...captured.value } }, status: 201 });
       return;
     }
     await route.fulfill({ json: { data: [] } });
@@ -130,7 +130,7 @@ test("market settings persist the selected market and locale configuration", asy
   await page.route("**/api/admin/settings**", async (route) => {
     if (route.request().method() === "PUT") {
       captured.value = route.request().postDataJSON();
-      await route.fulfill({ json: { data: saved } });
+      await route.fulfill({ json: { data: captured.value } });
       return;
     }
     await route.fulfill({ json: { data: { settings: {} } } });
