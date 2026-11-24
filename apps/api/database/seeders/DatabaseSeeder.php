@@ -29,6 +29,10 @@ class DatabaseSeeder extends Seeder
             'media.delete' => ['Delete media assets', 'media'],
             'leads.view' => ['View contact leads', 'leads'],
             'leads.manage' => ['Manage contact leads', 'leads'],
+            'users.view' => ['View administrators', 'users'],
+            'users.create' => ['Create administrators', 'users'],
+            'users.update' => ['Update administrators', 'users'],
+            'users.assign_roles' => ['Assign roles to administrators', 'users'],
         ];
 
         $permissionModels = [];

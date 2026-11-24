@@ -1,0 +1,87 @@
+<?php
+
+namespace Tests\\Feature;
+
+use App\\Models\\Permission;
+use App\\Models\\Role;
+use App\\Models\\User;
+use Illuminate\\Foundation\\Testing\\RefreshDatabase;
+use Illuminate\\Support\\Facades\\Hash;
+use Tests\\TestCase;
+
+class AdminUserApiTest extends TestCase
+{
+    use RefreshDatabase;
+
+    public function test_guest_cannot_access_user_administration(): void
+    {
+        $this->getJson('/api/v1/admin/users')->assertUnauthorized();
+    }
+
+    public function test_user_without_user_management_permission_is_forbidden(): void
+    {
+        $user = User::query()->create([
+            'name' => 'No Access',
+            'email' => 'no-user-admin@example.test',
+            'password' => Hash::make('Local-Test-Password-123!'),
+        ]);
+
+        $this->withToken($user->createToken('test')->plainTextToken)
+            ->getJson('/api/v1/admin/users')
+            ->assertForbidden();
+    }
+
+    public function test_authorized_admin_can_create_user_and_assign_roles(): void
+    {
+        $actor = $this->actorWithPermissions(['users.view', 'users.create', 'users.assign_roles']);
+        $role = Role::query()->create(['name' => 'Content Editor', 'slug' => 'content-editor']);
+
+        $this->withToken($actor)->postJson('/api/v1/admin/users', [
+            'name' => 'New Editor',
+            'email' => 'EDITOR@example.test',
+            'password' => 'A-Very-Strong-Test-Password',
+            'role_ids' => [$role->id],
+        ])->assertCreated()
+            ->assertJsonPath('data.email', 'editor@example.test')
+            ->assertJsonPath('data.roles.0.slug', 'content-editor');
+
+        $this->assertDatabaseHas('users', ['email' => 'editor@example.test']);
+    }
+
+    public function test_admin_cannot_remove_the_last_super_admin_role(): void
+    {
+        $actor = $this->actorWithPermissions(['users.view', 'users.update', 'users.assign_roles']);
+        $superAdmin = Role::query()->create(['name' => 'Super Admin', 'slug' => 'super-admin']);
+        $actorUser = User::query()->where('email', 'user-admin@example.test')->firstOrFail();
+        $actorUser->roles()->attach($superAdmin);
+        $otherRole = Role::query()->create(['name' => 'Editor', 'slug' => 'editor']);
+
+        $this->withToken($actor)->patchJson('/api/v1/admin/users/'.$actorUser->id, [
+            'role_ids' => [$otherRole->id],
+        ])->assertUnprocessable()
+            ->assertJsonValidationErrors(['role_ids']);
+    }
+
+    private function actorWithPermissions(array $slugs): string
+    {
+        $user = User::query()->create([
+            'name' => 'User Administrator',
+            'email' => 'user-admin@example.test',
+            'password' => Hash::make('Local-Test-Password-123!'),
+        ]);
+        $role = Role::query()->create(['name' => 'User Admin Role', 'slug' => 'user-admin-role']);
+
+        foreach ($slugs as $slug) {
+            $permission = Permission::query()->create([
+                'name' => $slug,
+                'slug' => $slug,
+                'module' => 'users',
+            ]);
+            $role->permissions()->attach($permission);
+        }
+
+        $user->roles()->attach($role);
+
+        return $user->createToken('user-admin-test')->plainTextToken;
+    }
+}

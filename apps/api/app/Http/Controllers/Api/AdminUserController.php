@@ -1,0 +1,132 @@
+<?php
+
+namespace App\\Http\\Controllers\\Api;
+
+use App\\Http\\Controllers\\Controller;
+use App\\Models\\Role;
+use App\\Models\\User;
+use Illuminate\\Http\\JsonResponse;
+use Illuminate\\Http\\Request;
+use Illuminate\\Support\\Facades\\DB;
+use Illuminate\\Validation\\Rule;
+use Illuminate\\Validation\\ValidationException;
+
+class AdminUserController extends Controller
+{
+    public function index(Request $request): JsonResponse
+    {
+        abort_unless($request->user()->hasPermission('users.view'), 403);
+
+        $users = User::query()
+            ->with('roles:id,name,slug')
+            ->select(['id', 'name', 'email', 'created_at', 'updated_at'])
+            ->when($request->string('q')->trim()->isNotEmpty(), function ($query) use ($request): void {
+                $term = '%'.mb_strtolower($request->string('q')->trim()->toString()).'%';
+                $query->where(fn ($nested) => $nested
+                    ->whereRaw('LOWER(name) LIKE ?', [$term])
+                    ->orWhereRaw('LOWER(email) LIKE ?', [$term]));
+            })
+            ->orderBy('name')
+            ->paginate(min(max($request->integer('per_page', 20), 1), 100));
+
+        return response()->json($users);
+    }
+
+    public function roles(Request $request): JsonResponse
+    {
+        abort_unless($request->user()->hasPermission('users.view'), 403);
+
+        return response()->json([
+            'data' => Role::query()
+                ->with('permissions:id,name,slug,module')
+                ->orderBy('name')
+                ->get(['id', 'name', 'slug', 'description']),
+        ]);
+    }
+
+    public function store(Request $request): JsonResponse
+    {
+        abort_unless($request->user()->hasPermission('users.create'), 403);
+        $validated = $request->validate([
+            'name' => ['required', 'string', 'max:120'],
+            'email' => ['required', 'email', 'max:255', 'unique:users,email'],
+            'password' => ['required', 'string', 'min:14', 'max:128'],
+            'role_ids' => ['required', 'array', 'min:1'],
+            'role_ids.*' => ['integer', 'distinct', 'exists:roles,id'],
+        ]);
+
+        abort_unless($request->user()->hasPermission('users.assign_roles'), 403);
+
+        $user = DB::transaction(function () use ($validated): User {
+            $user = User::query()->create([
+                'name' => $validated['name'],
+                'email' => mb_strtolower($validated['email']),
+                'password' => $validated['password'],
+            ]);
+            $user->roles()->sync($validated['role_ids']);
+
+            return $user->load('roles:id,name,slug');
+        });
+
+        return response()->json(['data' => $this->serializeUser($user)], 201);
+    }
+
+    public function update(Request $request, User $user): JsonResponse
+    {
+        abort_unless($request->user()->hasPermission('users.update'), 403);
+        $validated = $request->validate([
+            'name' => ['sometimes', 'required', 'string', 'max:120'],
+            'email' => ['sometimes', 'required', 'email', 'max:255', Rule::unique('users', 'email')->ignore($user->id)],
+            'password' => ['sometimes', 'required', 'string', 'min:14', 'max:128'],
+            'role_ids' => ['sometimes', 'array', 'min:1'],
+            'role_ids.*' => ['integer', 'distinct', 'exists:roles,id'],
+        ]);
+
+        if (array_key_exists('role_ids', $validated)) {
+            abort_unless($request->user()->hasPermission('users.assign_roles'), 403);
+
+            if ($request->user()->is($user) && ! $this->includesSuperAdmin($validated['role_ids'])) {
+                throw ValidationException::withMessages([
+                    'role_ids' => ['You cannot remove your own super-admin access.'],
+                ]);
+            }
+
+            if ($user->roles()->where('slug', 'super-admin')->exists()
+                && ! $this->includesSuperAdmin($validated['role_ids'])
+                && Role::query()->where('slug', 'super-admin')->first()?->users()->count() <= 1) {
+                throw ValidationException::withMessages([
+                    'role_ids' => ['The last super-admin account cannot be demoted.'],
+                ]);
+            }
+        }
+
+        DB::transaction(function () use ($user, $validated): void {
+            $user->fill(collect($validated)->except('role_ids')->all())->save();
+            if (array_key_exists('role_ids', $validated)) {
+                $user->roles()->sync($validated['role_ids']);
+            }
+        });
+
+        return response()->json(['data' => $this->serializeUser($user->fresh('roles:id,name,slug'))]);
+    }
+
+    private function includesSuperAdmin(array $roleIds): bool
+    {
+        return Role::query()->whereIn('id', $roleIds)->where('slug', 'super-admin')->exists();
+    }
+
+    private function serializeUser(User $user): array
+    {
+        return [
+            'id' => $user->id,
+            'name' => $user->name,
+            'email' => $user->email,
+            'roles' => $user->roles->map(fn (Role $role) => [
+                'id' => $role->id,
+                'name' => $role->name,
+                'slug' => $role->slug,
+            ])->values(),
+            'created_at' => $user->created_at,
+        ];
+    }
+}

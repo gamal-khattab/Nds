@@ -50,6 +50,11 @@ Route::prefix('v1')->group(function (): void {
             Route::post('/media', [AdminMediaController::class, 'store']);
             Route::delete('/media/{asset}', [AdminMediaController::class, 'destroy']);
 
+            Route::get('/users', [AdminUserController::class, 'index']);
+            Route::post('/users', [AdminUserController::class, 'store']);
+            Route::patch('/users/{user}', [AdminUserController::class, 'update']);
+            Route::get('/roles', [AdminUserController::class, 'roles']);
+
             Route::get('/leads', [AdminLeadController::class, 'index']);
             Route::patch('/leads/{lead}', [AdminLeadController::class, 'update']);
         });
