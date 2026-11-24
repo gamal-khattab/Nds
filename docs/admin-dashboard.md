@@ -110,4 +110,23 @@ Permissions must be enforced server-side by Laravel policies/authorization. Fron
 - The dashboard works across supported screen sizes and provides clear loading, validation, success and error feedback.
 
 ## 10. Implementation status
-An initial non-production Next.js dashboard UI prototype exists at `/admin`, including the overview shell and paired Arabic/English page editor. It is not connected to persistence and is hidden in production until authentication and server-side authorization are delivered. Laravel authentication/authorization, content models, admin APIs and publishing workflows remain unimplemented.
+
+Implementation snapshot: 2026-11-24.
+
+Delivered in the repository:
+- Laravel 13 API, PostgreSQL schema/migrations and Sanctum authentication foundation.
+- Next.js BFF with HttpOnly cookie session handling.
+- Bilingual page/content editing, translation-specific SEO metadata, revisions, review/approval, publish/archive and safe draft copies for published pages and content.
+- Navigation/footer editor, market/locale settings, redirect manager, sitemap/robots, media library, leads, user/role management and audit activity.
+- Scheduled publishing for pages and content, with a Laravel command scheduled every minute.
+- Live overview metrics and scheduled queue loaded from permission-scoped API aggregates.
+- GitHub Actions verification for the API test suite and web TypeScript/production build.
+
+Still required before production:
+- Live PostgreSQL provisioning, deployment, secrets, TLS/domain, backups and monitoring.
+- First Super Admin provisioning through a controlled deployment process.
+- Production cron invocation of `php artisan schedule:run` every minute.
+- Browser end-to-end and acceptance tests against a deployed environment.
+- Advanced SEO controls, richer structured data, and remaining workflow/permission UX refinements.
+
+See [implementation status](implementation-status.md) for the verified test counts and the exact remaining boundaries.
