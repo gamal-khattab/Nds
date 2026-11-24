@@ -38,8 +38,8 @@ Last updated: 2026-11-24
 
 - Current source branch: `main`; feature and deployment commits are recorded in the Git history.
 - API run `45456439851`: **50 tests passed, 173 assertions** on both ephemeral SQLite and PostgreSQL 17.
-- Web run `45456110063`: TypeScript check, Next.js production build and **7 Playwright browser tests passed**. The browser checks cover all four market/locale routes, RTL/LTR direction, invalid market handling, the login surface and unauthenticated admin redirection.
-- Docker run `45456439844`: Compose configuration validation and both Laravel API and Next.js standalone image builds completed successfully.
+- Web run `45457148026`: TypeScript check, Next.js production build and **10 Playwright browser tests passed**. The browser checks cover all four market/locale routes, RTL/LTR direction, invalid market handling, the login surface and unauthenticated admin redirection.
+- Docker run `45456439844`: Compose configuration validation and both Laravel API and Next.js standalone image builds completed successfully. A subsequent Docker build is running for the expanded authenticated E2E test commit.
 
 ## Verified on GitHub Actions
 - API commit `8caf0aba813c601b5aa364dd1cd9718ffee6c84a`: 46 tests passed, 155 assertions.
@@ -53,7 +53,7 @@ Last updated: 2026-11-24
 - Compose defines PostgreSQL, API, web and a dedicated scheduler, with persistent database/media/runtime volumes and health checks.
 - Migrations and seeding remain explicit operator actions; container startup does not mutate the database.
 - An operator-run backup script exports PostgreSQL and uploaded media into a timestamped archive and writes a SHA-256 checksum; off-host encryption/retention remain deployment responsibilities.
-- Seven Playwright E2E checks now cover the four localized market routes, RTL/LTR, invalid markets, login form controls and unauthenticated admin redirect. Authenticated workflow coverage remains outstanding.
+- Ten Playwright E2E checks now cover the four localized market routes, RTL/LTR, invalid markets, login form controls, unauthenticated admin redirect, authenticated dashboard access, permission-filtered navigation and unauthenticated BFF rejection. Authenticated editing and publishing workflows remain outstanding.
 
 ## Still required before production
 - Live PostgreSQL provisioning, backups, deployment, domain/TLS, environment secrets and operational monitoring.
