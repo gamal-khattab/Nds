@@ -4,6 +4,7 @@ use App\Http\Controllers\Api\AdminContentController;
 use App\Http\Controllers\Api\AdminLeadController;
 use App\Http\Controllers\Api\AdminMediaController;
 use App\Http\Controllers\Api\AdminPageController;
+use App\Http\Controllers\Api\AdminUserController;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\PublicContactController;
 use App\Http\Controllers\Api\PublicContentController;
