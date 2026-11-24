@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getPublicContentItem, type LocaleCode, type MarketCode } from "@/lib/content-api";
-import styles from "../page.module.css";
+import styles from "../../page.module.css";
 
 type Props = {
   params: Promise<{ market: string; locale: string; collection: string; slug: string }>;
