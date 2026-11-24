@@ -44,7 +44,7 @@ export async function getAdminSession(): Promise<AdminSessionUser | null> {
 
 export async function forwardAdminApi(
   path: string,
-  method: "GET" | "POST" | "PATCH" | "DELETE" = "GET",
+  method: "GET" | "POST" | "PUT" | "PATCH" | "DELETE" = "GET",
   body?: unknown
 ): Promise<Response> {
   const token = (await cookies()).get(ADMIN_SESSION_COOKIE)?.value;
