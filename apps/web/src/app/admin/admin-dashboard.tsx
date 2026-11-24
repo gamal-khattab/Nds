@@ -7,7 +7,7 @@ import MediaModule from "./media-module";
 import UsersModule from "./users-module";
 import NavigationModule from "./navigation-module";
 
-type PageListItem = { id: number; slug: string; type: string; status: string; market_scope: string[]; translations: Array<{ locale: string; title: string; summary?: string }> };
+type PageListItem = { id: number; slug: string; type: string; status: string; market_scope: string[]; translations: Array<{ locale: string; title: string; summary?: string; body?: Record<string, unknown> | null; seo_title?: string | null; seo_description?: string | null }> };
 
 type SectionKey = "overview" | "pages" | "navigation" | "services" | "industries" | "projects" | "news" | "media" | "leads" | "seo" | "markets" | "users" | "publishing" | "activity" | "settings";
 
@@ -64,6 +64,12 @@ export default function AdminDashboard({ userName, permissions }: { userName: st
   const [englishTitle, setEnglishTitle] = useState("Digital solutions that make an impact");
   const [arabicSummary, setArabicSummary] = useState("نساعد المؤسسات الطموحة على تطوير أعمالها من خلال التكنولوجيا والتحول الرقمي.");
   const [englishSummary, setEnglishSummary] = useState("We help ambitious organizations move forward through technology and digital transformation.");
+  const [arabicSeoTitle, setArabicSeoTitle] = useState("");
+  const [englishSeoTitle, setEnglishSeoTitle] = useState("");
+  const [arabicSeoDescription, setArabicSeoDescription] = useState("");
+  const [englishSeoDescription, setEnglishSeoDescription] = useState("");
+  const [arabicBody, setArabicBody] = useState<Record<string, unknown>>({});
+  const [englishBody, setEnglishBody] = useState<Record<string, unknown>>({});
   const [previewLocale, setPreviewLocale] = useState<"ar" | "en">("ar");
   const [notice, setNotice] = useState("");
   const [showPreview, setShowPreview] = useState(false);
@@ -121,6 +127,12 @@ export default function AdminDashboard({ userName, permissions }: { userName: st
       setArabicSummary(arabic?.summary ?? "");
       setEnglishTitle(english?.title ?? "");
       setEnglishSummary(english?.summary ?? "");
+      setArabicSeoTitle(arabic?.seo_title ?? "");
+      setEnglishSeoTitle(english?.seo_title ?? "");
+      setArabicSeoDescription(arabic?.seo_description ?? "");
+      setEnglishSeoDescription(english?.seo_description ?? "");
+      setArabicBody(arabic?.body ?? {});
+      setEnglishBody(english?.body ?? {});
     } catch {
       setNotice("تعذر الاتصال بخدمة تحميل الصفحة.");
     }
@@ -136,6 +148,12 @@ export default function AdminDashboard({ userName, permissions }: { userName: st
     setEnglishTitle("");
     setArabicSummary("");
     setEnglishSummary("");
+    setArabicSeoTitle("");
+    setEnglishSeoTitle("");
+    setArabicSeoDescription("");
+    setEnglishSeoDescription("");
+    setArabicBody({});
+    setEnglishBody({});
     setNotice("");
   }
 
@@ -161,8 +179,8 @@ export default function AdminDashboard({ userName, permissions }: { userName: st
       type: pageType,
       market_scope: marketScope,
       translations: {
-        ar: { title: arabicTitle, summary: arabicSummary, body: { hero: { eyebrow: "NDS TECHNOLOGY" } } },
-        en: { title: englishTitle, summary: englishSummary, body: { hero: { eyebrow: "NDS TECHNOLOGY" } } }
+        ar: { title: arabicTitle, summary: arabicSummary, seo_title: arabicSeoTitle, seo_description: arabicSeoDescription, body: { ...arabicBody, hero: { ...((arabicBody.hero ?? {}) as Record<string, unknown>), eyebrow: "NDS TECHNOLOGY" } } },
+        en: { title: englishTitle, summary: englishSummary, seo_title: englishSeoTitle, seo_description: englishSeoDescription, body: { ...englishBody, hero: { ...((englishBody.hero ?? {}) as Record<string, unknown>), eyebrow: "NDS TECHNOLOGY" } } }
       }
     };
 
@@ -359,10 +377,10 @@ export default function AdminDashboard({ userName, permissions }: { userName: st
                 <div className="editor-section">
                   <div className="section-title-row"><div><h3>إعدادات الصفحة</h3><p>بيانات مستقلة لكل لغة لتحسين تجربة المستخدم ونتائج البحث.</p></div><span className="optional-label">SEO & METADATA</span></div>
                   <div className="translation-grid compact">
-                    <div className="seo-field" dir="rtl"><label>عنوان SEO — العربية</label><input defaultValue="حلول NDS Technology الرقمية" /><small>يظهر في نتائج البحث والمتصفح.</small></div>
-                    <div className="seo-field" dir="ltr"><label>SEO title — English</label><input defaultValue="NDS Technology Digital Solutions" /><small>Displayed in search results and browser tabs.</small></div>
-                    <div className="seo-field" dir="rtl"><label>وصف SEO — العربية</label><textarea defaultValue="اكتشف حلول التكنولوجيا والتحول الرقمي من NDS Technology في السعودية ومصر." rows={2} /></div>
-                    <div className="seo-field" dir="ltr"><label>SEO description — English</label><textarea defaultValue="Discover NDS Technology solutions for digital transformation across Saudi Arabia and Egypt." rows={2} /></div>
+                    <div className="seo-field" dir="rtl"><label>عنوان SEO — العربية</label><input value={arabicSeoTitle} onChange={(event) => setArabicSeoTitle(event.target.value)} placeholder="عنوان SEO باللغة العربية" /><small>يظهر في نتائج البحث والمتصفح.</small></div>
+                    <div className="seo-field" dir="ltr"><label>SEO title — English</label><input value={englishSeoTitle} onChange={(event) => setEnglishSeoTitle(event.target.value)} placeholder="SEO title in English" /><small>Displayed in search results and browser tabs.</small></div>
+                    <div className="seo-field" dir="rtl"><label>وصف SEO — العربية</label><textarea value={arabicSeoDescription} onChange={(event) => setArabicSeoDescription(event.target.value)} rows={2} placeholder="وصف نتائج البحث باللغة العربية" /></div>
+                    <div className="seo-field" dir="ltr"><label>SEO description — English</label><textarea value={englishSeoDescription} onChange={(event) => setEnglishSeoDescription(event.target.value)} rows={2} placeholder="Search description in English" /></div>
                   </div>
                 </div>
                 <div className="editor-footer"><div className="save-hint"><span>ⓘ</span> يتم حفظ المسودة عبر API وتسجيل إصدار في قاعدة البيانات.</div><div className="footer-actions"><button className="text-button" onClick={() => { setShowPreview(true); setPreviewLocale("ar"); }}>معاينة المحتوى</button>{savedPageId && pageStatus === "published" && permissions.includes("pages.create") && <button className="outline-button" onClick={createDraftFromPublished} disabled={saving}>إنشاء نسخة مسودة</button>}<button className="gold-button" onClick={saveDraft} disabled={saving || marketScope.length === 0 || pageStatus !== "draft"}>{saving ? "جارٍ الحفظ..." : "حفظ كمسودة"} <span>→</span></button>{savedPageId && pageStatus === "draft" && permissions.includes("pages.submit_review") && <button className="outline-button" onClick={() => runWorkflowAction("submit-review")} disabled={saving}>إرسال للمراجعة</button>}{savedPageId && pageStatus === "in_review" && permissions.includes("pages.approve") && <button className="outline-button" onClick={() => runWorkflowAction("approve")} disabled={saving}>اعتماد الصفحة</button>}{savedPageId && pageStatus === "approved" && permissions.includes("pages.publish") && <button className="outline-button" onClick={() => runWorkflowAction("publish")} disabled={saving}>نشر الصفحة</button>}</div></div>
