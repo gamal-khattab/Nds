@@ -10,6 +10,8 @@ type ContentItem = {
   slug: string;
   status: ContentStatus;
   market_scope: Array<"sa" | "eg">;
+  source_entry_id?: number | null;
+  publish_slug?: string | null;
   translations: Array<{ locale: string; title: string; summary?: string }>;
 };
 
@@ -91,6 +93,35 @@ export default function ContentModule({ kind, label, permissions }: { kind: Cont
       setEnglishSummary(en?.summary ?? "");
     } catch (error) {
       setNotice(error instanceof Error ? error.message : "تعذر فتح السجل.");
+    }
+  }
+
+  async function createDraftFromPublished() {
+    if (!entryId) return;
+    setSaving(true);
+    setNotice("");
+    try {
+      const response = await fetch(`/api/admin/content/${entryId}/create-draft`, { method: "POST" });
+      const payload = await response.json();
+      if (!response.ok) throw new Error(payload.message ?? "تعذر إنشاء نسخة مسودة.");
+      const draft = payload.data as ContentItem;
+      const ar = draft.translations.find((translation) => translation.locale === "ar");
+      const en = draft.translations.find((translation) => translation.locale === "en");
+      setEntryId(draft.id);
+      setSlug(draft.slug);
+      setMarketScope(draft.market_scope);
+      setStatus("draft");
+      setArabicTitle(ar?.title ?? "");
+      setEnglishTitle(en?.title ?? "");
+      setArabicSummary(ar?.summary ?? "");
+      setEnglishSummary(en?.summary ?? "");
+      setScheduleAt("");
+      setNotice("تم إنشاء نسخة مسودة مستقلة. المحتوى المنشور لم يتغير.");
+      await refresh();
+    } catch (error) {
+      setNotice(error instanceof Error ? error.message : "تعذر إنشاء المسودة.");
+    } finally {
+      setSaving(false);
     }
   }
 
@@ -184,6 +215,7 @@ export default function ContentModule({ kind, label, permissions }: { kind: Cont
             <button className="gold-button" onClick={save} disabled={saving || !canCreate && !entryId || Boolean(entryId && (!canUpdate || status !== "draft"))}>{saving ? "جارٍ الحفظ..." : "حفظ المسودة"}</button>
             {entryId && status === "draft" && canSubmit && <button className="outline-button" onClick={() => workflow("submit-review")} disabled={saving}>إرسال للمراجعة</button>}
             {entryId && status === "in_review" && canApprove && <button className="outline-button" onClick={() => workflow("approve")} disabled={saving}>اعتماد</button>}
+            {entryId && status === "published" && canCreate && <button className="outline-button" onClick={createDraftFromPublished} disabled={saving}>إنشاء نسخة مسودة</button>}
             {entryId && status === "approved" && canPublish && <><button className="outline-button" onClick={() => workflow("publish")} disabled={saving}>نشر الآن</button><input className="schedule-datetime" type="datetime-local" value={scheduleAt} onChange={(event) => setScheduleAt(event.target.value)} aria-label="موعد نشر المحتوى" /><button className="outline-button" onClick={() => workflow("schedule")} disabled={saving || !scheduleAt}>جدولة</button></>}
           </div>
         </div>

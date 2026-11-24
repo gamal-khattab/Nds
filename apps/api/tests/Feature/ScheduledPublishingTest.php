@@ -81,22 +81,32 @@ class ScheduledPublishingTest extends TestCase
             'published_at' => now()->addDay(),
         ]);
 
-        $entry = ContentEntry::query()->create([
+        $sourceEntry = ContentEntry::query()->create([
             'kind' => 'service',
             'slug' => 'due-service',
+            'status' => 'published',
+            'market_scope' => ['sa'],
+            'published_at' => now()->subDay(),
+        ]);
+        $entry = ContentEntry::query()->create([
+            'kind' => 'service',
+            'slug' => 'due-service-draft',
             'status' => 'scheduled',
             'market_scope' => ['sa'],
+            'source_entry_id' => $sourceEntry->id,
+            'publish_slug' => 'due-service',
             'published_at' => now()->subMinute(),
         ]);
-        $entry->translations()->create(['locale' => 'ar', 'title' => 'خدمة', 'summary' => 'ملخص']);
-        $entry->translations()->create(['locale' => 'en', 'title' => 'Service', 'summary' => 'Summary']);
+        $entry->translations()->create(['locale' => 'ar', 'title' => 'خدمة محدثة', 'summary' => 'ملخص']);
+        $entry->translations()->create(['locale' => 'en', 'title' => 'Updated service', 'summary' => 'Summary']);
 
         Artisan::call('nds:publish-scheduled');
 
         $this->assertDatabaseHas('pages', ['id' => $source->id, 'status' => 'archived']);
         $this->assertDatabaseHas('pages', ['id' => $scheduledPage->id, 'slug' => 'home', 'status' => 'published']);
         $this->assertDatabaseHas('pages', ['id' => $futurePage->id, 'status' => 'scheduled']);
-        $this->assertDatabaseHas('content_entries', ['id' => $entry->id, 'status' => 'published']);
+        $this->assertDatabaseHas('content_entries', ['id' => $sourceEntry->id, 'status' => 'archived']);
+        $this->assertDatabaseHas('content_entries', ['id' => $entry->id, 'slug' => 'due-service', 'status' => 'published']);
         $this->assertDatabaseHas('activity_logs', ['action' => 'SCHEDULED_PUBLISH', 'subject_type' => 'pages']);
         $this->assertDatabaseHas('activity_logs', ['action' => 'SCHEDULED_PUBLISH', 'subject_type' => 'content']);
     }

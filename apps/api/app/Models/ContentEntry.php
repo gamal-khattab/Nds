@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class ContentEntry extends Model
@@ -17,6 +18,8 @@ class ContentEntry extends Model
         'published_at',
         'created_by',
         'updated_by',
+        'source_entry_id',
+        'publish_slug',
     ];
 
     protected function casts(): array
@@ -26,6 +29,11 @@ class ContentEntry extends Model
             'featured' => 'boolean',
             'published_at' => 'datetime',
         ];
+    }
+
+    public function sourceEntry(): BelongsTo
+    {
+        return $this->belongsTo(self::class, 'source_entry_id');
     }
 
     public function translations(): HasMany

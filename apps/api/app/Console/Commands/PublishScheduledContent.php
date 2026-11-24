@@ -41,6 +41,17 @@ class PublishScheduledContent extends Command
                 if ($scheduled->publish_slug) {
                     $scheduled->slug = $scheduled->publish_slug;
                 }
+                if ($scheduled->source_entry_id) {
+                    $source = ContentEntry::query()->lockForUpdate()->findOrFail($scheduled->source_entry_id);
+                    if ($source->status !== 'published' || $source->slug !== $scheduled->publish_slug) {
+                        throw new RuntimeException('Scheduled content source changed; cannot safely promote entry ID '.$scheduled->id);
+                    }
+                    $source->update([
+                        'slug' => mb_substr('archived-'.$source->id.'-'.$source->slug, 0, 160),
+                        'status' => 'archived',
+                    ]);
+                    $scheduled->slug = $scheduled->publish_slug;
+                }
                 $scheduled->status = 'published';
                 $scheduled->save();
 
@@ -71,6 +82,17 @@ class PublishScheduledContent extends Command
                 $scheduled = ContentEntry::query()->lockForUpdate()->with('translations')->findOrFail($entry->id);
                 if ($scheduled->status !== 'scheduled' || $scheduled->published_at?->isFuture()) return;
 
+                if ($scheduled->source_entry_id) {
+                    $source = ContentEntry::query()->lockForUpdate()->findOrFail($scheduled->source_entry_id);
+                    if ($source->status !== 'published' || $source->slug !== $scheduled->publish_slug) {
+                        throw new RuntimeException('Scheduled content source changed; cannot safely promote entry ID '.$scheduled->id);
+                    }
+                    $source->update([
+                        'slug' => mb_substr('archived-'.$source->id.'-'.$source->slug, 0, 160),
+                        'status' => 'archived',
+                    ]);
+                    $scheduled->slug = $scheduled->publish_slug;
+                }
                 $scheduled->status = 'published';
                 $scheduled->save();
 

@@ -64,6 +64,7 @@ Route::prefix('v1')->group(function (): void {
             Route::get('/content', [AdminContentController::class, 'index']);
             Route::post('/content', [AdminContentController::class, 'store']);
             Route::get('/content/{entry}', [AdminContentController::class, 'show']);
+            Route::post('/content/{entry}/create-draft', [AdminContentController::class, 'createDraft']);
             Route::patch('/content/{entry}', [AdminContentController::class, 'update']);
             Route::post('/content/{entry}/submit-review', [AdminContentController::class, 'submitForReview']);
             Route::post('/content/{entry}/approve', [AdminContentController::class, 'approve']);

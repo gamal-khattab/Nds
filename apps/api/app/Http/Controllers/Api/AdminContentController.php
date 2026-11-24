@@ -105,6 +105,52 @@ class AdminContentController extends Controller
         return response()->json(['data' => $entry]);
     }
 
+    public function createDraft(Request $request, ContentEntry $entry): JsonResponse
+    {
+        Gate::authorize('create', ContentEntry::class);
+        if ($entry->status !== 'published') {
+            throw new ConflictHttpException('Only published content can be copied into a new draft.');
+        }
+
+        $draft = DB::transaction(function () use ($entry, $request): ContentEntry {
+            $source = ContentEntry::query()->lockForUpdate()->with('translations')->findOrFail($entry->id);
+            if ($source->status !== 'published') {
+                throw new ConflictHttpException('The source content is no longer published.');
+            }
+
+            $draftSlug = mb_substr($source->slug, 0, 110).'-draft-'.$source->id.'-'.now()->format('YmdHis');
+            $draft = ContentEntry::query()->create([
+                'kind' => $source->kind,
+                'slug' => $draftSlug,
+                'status' => 'draft',
+                'market_scope' => $source->market_scope,
+                'featured' => $source->featured,
+                'sort_order' => $source->sort_order,
+                'source_entry_id' => $source->id,
+                'publish_slug' => $source->slug,
+                'created_by' => $request->user()->id,
+                'updated_by' => $request->user()->id,
+            ]);
+
+            foreach ($source->translations as $translation) {
+                $draft->translations()->create([
+                    'locale' => $translation->locale,
+                    'title' => $translation->title,
+                    'summary' => $translation->summary,
+                    'body' => $translation->body,
+                    'seo_title' => $translation->seo_title,
+                    'seo_description' => $translation->seo_description,
+                ]);
+            }
+
+            $this->createRevision($draft, $request->user()->id);
+
+            return $draft->load('translations');
+        });
+
+        return response()->json(['data' => $draft], 201);
+    }
+
     public function submitForReview(Request $request, ContentEntry $entry): JsonResponse
     {
         Gate::authorize('submitForReview', $entry);
@@ -143,14 +189,33 @@ class AdminContentController extends Controller
             ]);
         }
 
-        $entry->update([
-            'status' => 'published',
-            'published_at' => now(),
-            'updated_by' => $request->user()->id,
-        ]);
-        $this->createRevision($entry, $request->user()->id);
+        $publishedEntry = DB::transaction(function () use ($entry, $request): ContentEntry {
+            $draft = ContentEntry::query()->lockForUpdate()->findOrFail($entry->id);
+            if ($draft->source_entry_id) {
+                $source = ContentEntry::query()->lockForUpdate()->findOrFail($draft->source_entry_id);
+                if ($source->status !== 'published' || $source->slug !== $draft->publish_slug) {
+                    throw new ConflictHttpException('The published source has changed. Create a fresh draft before publishing.');
+                }
+                $source->update([
+                    'slug' => mb_substr('archived-'.$source->id.'-'.$source->slug, 0, 160),
+                    'status' => 'archived',
+                    'updated_by' => $request->user()->id,
+                ]);
+                $this->createRevision($source, $request->user()->id);
+                $draft->slug = $draft->publish_slug;
+            }
 
-        return response()->json(['data' => $entry->fresh('translations')]);
+            $draft->update([
+                'status' => 'published',
+                'published_at' => now(),
+                'updated_by' => $request->user()->id,
+            ]);
+            $this->createRevision($draft, $request->user()->id);
+
+            return $draft->fresh('translations');
+        });
+
+        return response()->json(['data' => $publishedEntry]);
     }
 
     public function schedule(Request $request, ContentEntry $entry): JsonResponse

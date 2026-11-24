@@ -1,7 +1,7 @@
 import { NextRequest } from "next/server";
 import { forwardAdminApi } from "@/lib/admin-session";
 
-const allowedActions = new Set(["submit-review", "approve", "publish", "schedule"]);
+const allowedActions = new Set(["submit-review", "approve", "publish", "schedule", "create-draft"]);
 type RouteContext = { params: Promise<{ id: string; action: string }> };
 
 export async function POST(request: NextRequest, context: RouteContext) {
