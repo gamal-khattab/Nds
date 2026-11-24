@@ -15,10 +15,10 @@ async function authenticate(page: Page) {
 }
 
 test("page editor saves Arabic and English fields together through the BFF", async ({ page }) => {
-  let saved: Record<string, any> | null = null;
+  const captured: { value: Record<string, any> | null } = { value: null };
   await page.route("**/api/admin/pages**", async (route) => {
     if (route.request().method() === "POST") {
-      saved = route.request().postDataJSON();
+      captured.value = route.request().postDataJSON();
       await route.fulfill({ json: { data: { id: 41, status: "draft" } } });
       return;
     }
@@ -35,20 +35,20 @@ test("page editor saves Arabic and English fields together through the BFF", asy
   await page.getByRole("button", { name: /حفظ كمسودة/ }).click();
 
   await expect(page.getByText(/تم حفظ المسودة بنجاح/)).toBeVisible();
-  expect(saved).not.toBeNull();
-  expect(saved?.slug).toBe("e2e-bilingual-page");
-  expect(saved?.translations.ar.title).toBe("صفحة اختبار عربية");
-  expect(saved?.translations.en.title).toBe("English test page");
-  expect(saved?.translations.ar.summary).toBe("وصف صفحة الاختبار");
-  expect(saved?.translations.en.summary).toBe("English summary for the test page");
+  expect(captured.value).not.toBeNull();
+  expect(captured.value?.slug).toBe("e2e-bilingual-page");
+  expect(captured.value?.translations.ar.title).toBe("صفحة اختبار عربية");
+  expect(captured.value?.translations.en.title).toBe("English test page");
+  expect(captured.value?.translations.ar.summary).toBe("وصف صفحة الاختبار");
+  expect(captured.value?.translations.en.summary).toBe("English summary for the test page");
 });
 
 test("content manager creates a bilingual service draft", async ({ page }) => {
-  let saved: Record<string, any> | null = null;
+  const captured: { value: Record<string, any> | null } = { value: null };
   await page.route("**/api/admin/content**", async (route) => {
     const request = route.request();
     if (request.method() === "POST") {
-      saved = request.postDataJSON();
+      captured.value = request.postDataJSON();
       await route.fulfill({ json: { data: { id: 52, status: "draft" } } });
       return;
     }
@@ -71,9 +71,9 @@ test("content manager creates a bilingual service draft", async ({ page }) => {
   await page.getByRole("button", { name: "حفظ المسودة", exact: true }).click();
 
   await expect(page.getByText("تم حفظ المسودة وتسجيل إصدار جديد.")).toBeVisible();
-  expect(saved?.kind).toBe("service");
-  expect(saved?.translations.ar.title).toBe("خدمة اختبار");
-  expect(saved?.translations.en.title).toBe("Test service");
+  expect(captured.value?.kind).toBe("service");
+  expect(captured.value?.translations.ar.title).toBe("خدمة اختبار");
+  expect(captured.value?.translations.en.title).toBe("Test service");
 });
 
 test("media library uploads a file with bilingual alternative text", async ({ page }) => {
@@ -103,10 +103,10 @@ test("media library uploads a file with bilingual alternative text", async ({ pa
 });
 
 test("SEO redirect manager creates a permanent redirect", async ({ page }) => {
-  let created: Record<string, any> | null = null;
+  const captured: { value: Record<string, any> | null } = { value: null };
   await page.route("**/api/admin/redirects**", async (route) => {
     if (route.request().method() === "POST") {
-      created = route.request().postDataJSON();
+      captured.value = route.request().postDataJSON();
       await route.fulfill({ json: { data: { id: 9, ...created } }, status: 201 });
       return;
     }
@@ -120,16 +120,16 @@ test("SEO redirect manager creates a permanent redirect", async ({ page }) => {
   await page.getByRole("button", { name: "حفظ قاعدة التحويل", exact: true }).click();
 
   await expect(page.getByText(/تم حفظ قاعدة التحويل/)).toBeVisible();
-  expect(created?.source_path).toBe("/sa/ar/legacy-page");
-  expect(created?.destination).toBe("/sa/ar/current-page");
-  expect(created?.status_code).toBe(301);
+  expect(captured.value?.source_path).toBe("/sa/ar/legacy-page");
+  expect(captured.value?.destination).toBe("/sa/ar/current-page");
+  expect(captured.value?.status_code).toBe(301);
 });
 
 test("market settings persist the selected market and locale configuration", async ({ page }) => {
-  let saved: Record<string, any> | null = null;
+  const captured: { value: Record<string, any> | null } = { value: null };
   await page.route("**/api/admin/settings**", async (route) => {
     if (route.request().method() === "PUT") {
-      saved = route.request().postDataJSON();
+      captured.value = route.request().postDataJSON();
       await route.fulfill({ json: { data: saved } });
       return;
     }
@@ -145,10 +145,10 @@ test("market settings persist the selected market and locale configuration", asy
   await page.getByRole("button", { name: "حفظ إعدادات السوق", exact: true }).click();
 
   await expect(page.getByText("تم حفظ إعدادات السوق واللغة بنجاح.")).toBeVisible();
-  expect(saved?.market).toBe("eg");
-  expect(saved?.locale).toBe("en");
-  expect(saved?.settings.brand_name).toBe("NDS Technology Egypt");
-  expect(saved?.settings.contact_email).toBe("hello@example.test");
+  expect(captured.value?.market).toBe("eg");
+  expect(captured.value?.locale).toBe("en");
+  expect(captured.value?.settings.brand_name).toBe("NDS Technology Egypt");
+  expect(captured.value?.settings.contact_email).toBe("hello@example.test");
 });
 
 test("activity log displays server-provided audit events", async ({ page }) => {
@@ -172,16 +172,6 @@ test("activity log displays server-provided audit events", async ({ page }) => {
 });
 
 test("publishing workspace loads a page and its immutable revision snapshot", async ({ page }) => {
-  await page.route("**/api/admin/pages/61/revisions", async (route) => {
-    await route.fulfill({ json: { data: [{
-      id: 1,
-      version: 1,
-      status: "published",
-      snapshot: { slug: "e2e-published-page", title: "Published test page" },
-      created_at: "2026-11-24T10:00:00Z",
-      created_by: 1
-    }] } });
-  });
   await page.route("**/api/admin/pages**", async (route) => {
     await route.fulfill({ json: { data: [{
       id: 61,
@@ -190,6 +180,16 @@ test("publishing workspace loads a page and its immutable revision snapshot", as
       status: "published",
       market_scope: ["sa", "eg"],
       translations: [{ locale: "ar", title: "صفحة منشورة للاختبار" }, { locale: "en", title: "Published test page" }]
+    }] } });
+  });
+  await page.route("**/api/admin/pages/61/revisions", async (route) => {
+    await route.fulfill({ json: { data: [{
+      id: 1,
+      version: 1,
+      status: "published",
+      snapshot: { slug: "e2e-published-page", title: "Published test page" },
+      created_at: "2026-11-24T10:00:00Z",
+      created_by: 1
     }] } });
   });
 
