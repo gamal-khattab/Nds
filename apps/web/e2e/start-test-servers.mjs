@@ -1,0 +1,97 @@
+import { spawn } from "node:child_process";
+import { createServer } from "node:http";
+
+const superAdminPermissions = [
+  "pages.view", "pages.create", "pages.update", "pages.submit_review", "pages.approve", "pages.publish", "pages.archive",
+  "content.view", "content.create", "content.update", "content.submit_review", "content.approve", "content.publish",
+  "media.view", "media.upload", "media.delete", "leads.view", "leads.manage",
+  "users.view", "users.create", "users.update", "users.assign_roles",
+  "seo.view", "seo.manage", "settings.view", "settings.manage", "activity.view"
+];
+
+function json(response, status, payload) {
+  response.writeHead(status, { "Content-Type": "application/json", "Cache-Control": "no-store" });
+  response.end(JSON.stringify(payload));
+}
+
+const mockApi = createServer((request, response) => {
+  const url = new URL(request.url ?? "/", "http://127.0.0.1:8999");
+  const token = (request.headers.authorization ?? "").replace(/^Bearer\s+/i, "");
+
+  if (url.pathname === "/api/v1/auth/me" && request.method === "GET") {
+    if (!token.startsWith("e2e-")) return json(response, 401, { message: "Unauthenticated." });
+    const isSuperAdmin = token === "e2e-super-admin-token";
+    const permissions = isSuperAdmin
+      ? superAdminPermissions
+      : ["pages.view", "pages.create", "pages.update", "pages.submit_review", "content.view"];
+    return json(response, 200, {
+      data: {
+        id: isSuperAdmin ? 1 : 2,
+        name: isSuperAdmin ? "E2E Super Admin" : "E2E Content Manager",
+        email: isSuperAdmin ? "admin@example.test" : "editor@example.test",
+        roles: [isSuperAdmin ? "super-admin" : "content-manager"],
+        permissions
+      }
+    });
+  }
+
+  if (url.pathname === "/api/v1/admin/dashboard/overview" && request.method === "GET") {
+    if (!token.startsWith("e2e-")) return json(response, 401, { message: "Unauthenticated." });
+    return json(response, 200, {
+      data: {
+        pages: { total: 0, draft: 0, in_review: 0, approved: 0, published: 0, scheduled: 0 },
+        content: { total: 0, draft: 0, in_review: 0, approved: 0, published: 0, scheduled: 0 },
+        leads: { total: 0, new: 0 },
+        media: { total: 0 },
+        users: { total: 1 },
+        translation_completion: 0,
+        pending_review: 0,
+        scheduled: [],
+        activity: []
+      }
+    });
+  }
+
+  if (url.pathname === "/api/v1/admin/pages" && request.method === "GET") {
+    if (!token.startsWith("e2e-")) return json(response, 401, { message: "Unauthenticated." });
+    if (token !== "e2e-super-admin-token" && token !== "e2e-content-manager-token") {
+      return json(response, 403, { message: "Forbidden." });
+    }
+    return json(response, 200, { data: [], current_page: 1, per_page: 50, total: 0, last_page: 1 });
+  }
+
+  if (url.pathname === "/api/v1/public/redirect") {
+    return json(response, 404, { message: "No redirect." });
+  }
+
+  return json(response, 404, { message: "Mock endpoint not found." });
+});
+
+await new Promise((resolve, reject) => {
+  mockApi.once("error", reject);
+  mockApi.listen(8999, "127.0.0.1", resolve);
+});
+
+const next = spawn(process.execPath, [
+  "node_modules/next/dist/bin/next", "start", "--hostname", "127.0.0.1", "--port", "3100"
+], {
+  stdio: "inherit",
+  env: {
+    ...process.env,
+    API_BASE_URL: "http://127.0.0.1:8999/api",
+    NEXT_PUBLIC_API_BASE_URL: "http://127.0.0.1:8999/api"
+  }
+});
+
+function shutdown() {
+  next.kill("SIGTERM");
+  mockApi.close();
+}
+
+process.on("SIGINT", shutdown);
+process.on("SIGTERM", shutdown);
+
+next.on("exit", (code) => {
+  mockApi.close();
+  process.exit(code ?? 1);
+});

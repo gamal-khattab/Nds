@@ -34,3 +34,41 @@ test("login form exposes the expected credential controls", async ({ page }) => 
   await expect(page.getByLabel("كلمة المرور")).toHaveAttribute("type", "password");
   await expect(page.getByRole("button", { name: /تسجيل الدخول/ })).toBeVisible();
 });
+
+test("authenticated administrator can open the dashboard and page editor", async ({ page, context }) => {
+  await context.addCookies([{
+    name: "nds_admin_session",
+    value: "e2e-super-admin-token",
+    domain: "127.0.0.1",
+    path: "/",
+    httpOnly: true,
+    secure: false,
+    sameSite: "Lax"
+  }]);
+  await page.goto("/admin");
+  await expect(page.getByText("نظرة عامة على الموقع")).toBeVisible();
+  await expect(page.getByText("المستخدمون والصلاحيات", { exact: true })).toBeVisible();
+  await page.getByText("صفحات الموقع", { exact: true }).click();
+  await expect(page.getByRole("button", { name: /حفظ كمسودة/ })).toBeVisible();
+});
+
+test("dashboard navigation respects the server-provided permission set", async ({ page, context }) => {
+  await context.addCookies([{
+    name: "nds_admin_session",
+    value: "e2e-content-manager-token",
+    domain: "127.0.0.1",
+    path: "/",
+    httpOnly: true,
+    secure: false,
+    sameSite: "Lax"
+  }]);
+  await page.goto("/admin");
+  await expect(page.getByText("نظرة عامة على الموقع")).toBeVisible();
+  await expect(page.getByText("صفحات الموقع", { exact: true })).toBeVisible();
+  await expect(page.getByText("المستخدمون والصلاحيات", { exact: true })).toHaveCount(0);
+});
+
+test("admin BFF rejects requests without a session cookie", async ({ request }) => {
+  const response = await request.get("/api/admin/pages");
+  expect(response.status()).toBe(401);
+});

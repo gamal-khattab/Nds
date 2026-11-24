@@ -13,7 +13,7 @@ export default defineConfig({
     ...devices["Desktop Chrome"]
   },
   webServer: {
-    command: "npm run start -- --hostname 127.0.0.1 --port 3100",
+    command: "node e2e/start-test-servers.mjs",
     url: "http://127.0.0.1:3100/admin/login",
     reuseExistingServer: !process.env.CI,
     timeout: 120_000,
