@@ -141,11 +141,12 @@ test("market settings persist the selected market and locale configuration", asy
   await authenticate(page);
   await page.getByRole("button", { name: "الأسواق واللغات", exact: true }).click();
   await page.getByLabel("السوق").selectOption("eg");
-  await page.getByLabel("لغة المحتوى").selectOption("en");
-  await page.waitForResponse((response) =>
+  const englishSettingsLoaded = page.waitForResponse((response) =>
     response.url().includes("/api/admin/settings?market=eg&locale=en") &&
     response.request().method() === "GET"
   );
+  await page.getByLabel("لغة المحتوى").selectOption("en");
+  await englishSettingsLoaded;
   await page.getByLabel("اسم العلامة التجارية").fill("NDS Technology Egypt");
   await page.getByLabel("البريد الإلكتروني").fill("hello@example.test");
   await page.getByRole("button", { name: "حفظ إعدادات السوق", exact: true }).click();
