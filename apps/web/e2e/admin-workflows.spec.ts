@@ -28,7 +28,7 @@ test("page editor saves Arabic and English fields together through the BFF", asy
   });
 
   await authenticate(page);
-  await page.getByRole("button", { name: "صفحات الموقع", exact: true }).click();
+  await page.getByText("صفحات الموقع", { exact: true }).click();
   await page.getByPlaceholder("page-slug").fill("e2e-bilingual-page");
   await page.getByPlaceholder("أدخل عنوان الصفحة").fill("صفحة اختبار عربية");
   await page.getByPlaceholder("Write a clear summary...").fill("English summary for the test page");
@@ -62,7 +62,7 @@ test("content manager creates a bilingual service draft", async ({ page }) => {
   });
 
   await authenticate(page);
-  await page.getByRole("button", { name: "الخدمات والحلول", exact: true }).click();
+  await page.getByText("الخدمات والحلول", { exact: true }).click();
   await page.getByRole("button", { name: /إضافة سجل/ }).click();
   await page.getByPlaceholder("content-slug").fill("e2e-service");
   const translations = page.locator(".content-translation-grid");
@@ -90,7 +90,7 @@ test("media library uploads a file with bilingual alternative text", async ({ pa
   });
 
   await authenticate(page);
-  await page.getByRole("button", { name: "مكتبة الوسائط", exact: true }).click();
+  await page.getByText("مكتبة الوسائط", { exact: true }).click();
   await page.locator('input[type="file"]').setInputFiles({
     name: "nds-test.png",
     mimeType: "image/png",
@@ -116,7 +116,7 @@ test("SEO redirect manager creates a permanent redirect", async ({ page }) => {
   });
 
   await authenticate(page);
-  await page.getByRole("button", { name: "SEO والتحويلات", exact: true }).click();
+  await page.getByText("SEO والتحويلات", { exact: true }).click();
   await page.getByPlaceholder("/sa/ar/old-page").fill("/sa/ar/legacy-page");
   await page.getByPlaceholder("/sa/ar/new-page").fill("/sa/ar/current-page");
   await page.getByRole("button", { name: "حفظ قاعدة التحويل", exact: true }).click();
@@ -139,7 +139,7 @@ test("market settings persist the selected market and locale configuration", asy
   });
 
   await authenticate(page);
-  await page.getByRole("button", { name: "الأسواق واللغات", exact: true }).click();
+  await page.getByText("الأسواق واللغات", { exact: true }).click();
   await page.getByLabel("السوق").selectOption("eg");
   const englishSettingsLoaded = page.waitForResponse((response) =>
     response.url().includes("/api/admin/settings?market=eg&locale=en") &&
@@ -173,7 +173,7 @@ test("activity log displays server-provided audit events", async ({ page }) => {
   });
 
   await authenticate(page);
-  await page.getByRole("button", { name: "سجل النشاط", exact: true }).click();
+  await page.getByText("سجل النشاط", { exact: true }).click();
   await expect(page.getByText("Updated the bilingual home page")).toBeVisible();
   await expect(page.locator(".activity-module-table-wrap").getByText("E2E Super Admin")).toBeVisible();
 });
@@ -201,7 +201,7 @@ test("publishing workspace loads a page and its immutable revision snapshot", as
   });
 
   await authenticate(page);
-  await page.getByRole("button", { name: "النشر والإصدارات", exact: true }).click();
+  await page.getByText("النشر والإصدارات", { exact: true }).click();
   await page.getByRole("button", { name: /صفحة منشورة للاختبار/ }).click();
   await expect(page.getByText("الإصدار 1")).toBeVisible();
   await page.getByText("عرض بيانات النسخة").click();
