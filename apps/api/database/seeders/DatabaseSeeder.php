@@ -33,6 +33,8 @@ class DatabaseSeeder extends Seeder
             'users.create' => ['Create administrators', 'users'],
             'users.update' => ['Update administrators', 'users'],
             'users.assign_roles' => ['Assign roles to administrators', 'users'],
+            'seo.view' => ['View SEO settings and redirects', 'seo'],
+            'seo.manage' => ['Manage SEO redirects', 'seo'],
         ];
 
         $permissionModels = [];
@@ -51,6 +53,7 @@ class DatabaseSeeder extends Seeder
             'publisher' => ['pages.view', 'pages.publish', 'content.view', 'content.publish', 'media.view'],
             'leads-manager' => ['leads.view', 'leads.manage'],
             'media-manager' => ['media.view', 'media.upload', 'media.delete'],
+            'seo-manager' => ['seo.view', 'seo.manage', 'pages.view'],
         ];
 
         foreach ($rolePermissions as $slug => $permissionSlugs) {
