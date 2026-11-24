@@ -32,14 +32,14 @@ Last updated: 2026-11-24
 - Administrative mutation requests are recorded with actor, route/action, affected resource context, response status and timestamp; access to the audit viewer is permission-protected.
 - Approved pages and content entries can be scheduled. A Laravel scheduler command promotes due content, preserves current published versions until replacement time, records revisions and emits audit events.
 - Dynamic localized sitemap generation from published home-page translations and robots policy that excludes admin/API paths.
-- GitHub Actions workflows for API tests and web type/build verification.
+- GitHub Actions workflows for SQLite and PostgreSQL API test suites, TypeScript/production build, Playwright browser checks and Docker image builds.
 
 ## Latest verification (2026-11-24)
 
-- Main head at the time of this update: `498db88634b655d105ac6c37992ba562b2f2c0de`.
-- API run `45431224047`: **50 tests passed, 172 assertions**. This run includes the content revision history endpoint and author relationship.
-- Web run `45431186257`: TypeScript check and Next.js production build both completed successfully. This run includes the content revision history UI.
-- API run `45431386034` and Web run `45431385613` were triggered for the subsequent localized public contact/social footer change; their final status must be checked before treating that newest change as verified.
+- Current source branch: `main`; feature and deployment commits are recorded in the Git history.
+- API run `45456439851`: **50 tests passed, 173 assertions** on both ephemeral SQLite and PostgreSQL 17.
+- Web run `45456110063`: TypeScript check, Next.js production build and **7 Playwright browser tests passed**. The browser checks cover all four market/locale routes, RTL/LTR direction, invalid market handling, the login surface and unauthenticated admin redirection.
+- Docker run `45456439844`: Compose configuration validation passed and the Laravel API image built successfully; the Next.js standalone image build was still running at the time of this status update. Do not treat the complete Docker stack as verified until that run finishes successfully.
 
 ## Verified on GitHub Actions
 - API commit `8caf0aba813c601b5aa364dd1cd9718ffee6c84a`: 46 tests passed, 155 assertions.
@@ -53,19 +53,18 @@ Last updated: 2026-11-24
 - Compose defines PostgreSQL, API, web and a dedicated scheduler, with persistent database/media/runtime volumes and health checks.
 - Migrations and seeding remain explicit operator actions; container startup does not mutate the database.
 - An operator-run backup script exports PostgreSQL and uploaded media into a timestamped archive and writes a SHA-256 checksum; off-host encryption/retention remain deployment responsibilities.
-- Browser E2E coverage is being added for localized routes, login surface and unauthenticated admin redirect. Authenticated workflow coverage remains outstanding.
+- Seven Playwright E2E checks now cover the four localized market routes, RTL/LTR, invalid markets, login form controls and unauthenticated admin redirect. Authenticated workflow coverage remains outstanding.
 
 ## Still required before production
 - Live PostgreSQL provisioning, backups, deployment, domain/TLS, environment secrets and operational monitoring.
 - Secure first Super Admin provisioning in the deployment environment; no default administrator or password is seeded.
-- Production cron entry to invoke `php artisan schedule:run` every minute, plus monitoring and timezone configuration.
+- Configure and monitor the dedicated Compose scheduler service, including timezone, process restart policy and alerting.
 - Expand browser E2E coverage to authenticated permissions, bilingual editing, file uploads, redirects, market settings, audit log and scheduled publishing.
 - Advanced SEO controls (canonical/robots policy per page, structured data and richer sitemap coverage).
 - Finish permissions-aware UI states for every administration section; unfinished sections must not be presented as live functionality.
-- Add browser-based end-to-end coverage for login, permissions, bilingual editing, uploads, redirects, market settings, audit log and scheduled publishing. Content-entry revision inspection is now implemented; automated browser coverage for that UI remains outstanding.
 
 ## Deployment and data safety
-- CI uses ephemeral SQLite for feature tests; PostgreSQL has not been provisioned or migrated in a live environment.
+- CI runs the full API suite against ephemeral SQLite and PostgreSQL 17; no production PostgreSQL instance has been provisioned or migrated.
 - No production website has been deployed or browser-verified.
 - No production database has been accessed or changed.
 - Do not connect this project to ERP credentials, ERP databases or production ERP infrastructure.
