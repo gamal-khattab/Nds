@@ -51,6 +51,7 @@ class PublicSiteApiTest extends TestCase
             ->assertOk()
             ->assertJsonPath('data.hero.title', 'حلول تقنية تصنع أثرًا')
             ->assertJsonPath('data.hero.seo_title', 'عنوان محركات البحث بالعربية')
+            ->assertJsonPath('data.site_settings', [])
             ->assertJsonMissing(['title' => 'Technology that makes an impact']);
 
         $this->getJson('/api/v1/public/site?market=sa&locale=en')

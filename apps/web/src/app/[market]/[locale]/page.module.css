@@ -92,3 +92,5 @@
 .tagline{max-width:700px;margin:12px 0 0;color:#9a7a2b;font-size:14px;font-weight:700;line-height:1.8}
 
 .detail{max-width:980px;min-height:68vh;margin:0 auto;padding:clamp(64px,10vw,120px) 42px}.detail h1{max-width:850px;margin:18px 0;color:#0a2342;font-size:clamp(36px,6vw,64px);line-height:1.2;letter-spacing:-.035em}.detailBody{max-width:760px;margin-top:38px;color:#344b63;font-size:16px;line-height:2;white-space:pre-wrap}.detailBody p{margin:0 0 18px}@media(max-width:680px){.detail{padding:64px 22px}.detailBody{font-size:14px}}
+
+.footer{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px}.footerContacts,.footerSocial{display:flex;flex-wrap:wrap;gap:14px}.footerContacts a,.footerSocial a{color:#52657b;text-decoration:none}.footerSocial a{font-weight:700;color:#164e8f}.footerContacts span{color:#63748a}@media(max-width:680px){.footer{align-items:flex-start;flex-direction:column}}

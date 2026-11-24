@@ -20,6 +20,14 @@ export interface PublicSiteContent {
     primary_cta_url?: string;
   };
   footer_text?: string;
+  site_settings?: {
+    contact_email?: string;
+    contact_phone?: string;
+    address?: string;
+    whatsapp_url?: string;
+    linkedin_url?: string;
+    instagram_url?: string;
+  };
 }
 
 export type PublicSiteResult =

@@ -108,7 +108,17 @@ export default async function LocalizedHomePage({ params }: PageProps) {
       <ContentSection id="articles" title={locale === "ar" ? "الأخبار والرؤى" : "News & Insights"} items={articles} market={market} locale={locale} collection="articles" />
       <ContactForm market={market} locale={locale} />
       <footer className={styles.footer}>
-        {site.footer_text ?? `© ${new Date().getFullYear()} NDS Technology`}
+        <div className={styles.footerBrand}>{site.footer_text ?? `© ${new Date().getFullYear()} NDS Technology`}</div>
+        <div className={styles.footerContacts}>
+          {site.site_settings?.contact_email && <a href={`mailto:${site.site_settings.contact_email}`}>{site.site_settings.contact_email}</a>}
+          {site.site_settings?.contact_phone && <a href={`tel:${site.site_settings.contact_phone.replace(/[^+\\d]/g, "")}`} dir="ltr">{site.site_settings.contact_phone}</a>}
+          {site.site_settings?.address && <span>{site.site_settings.address}</span>}
+        </div>
+        <nav className={styles.footerSocial} aria-label={locale === "ar" ? "روابط التواصل الاجتماعي" : "Social links"}>
+          {site.site_settings?.whatsapp_url && <a href={site.site_settings.whatsapp_url} target="_blank" rel="noreferrer">WhatsApp</a>}
+          {site.site_settings?.linkedin_url && <a href={site.site_settings.linkedin_url} target="_blank" rel="noreferrer">LinkedIn</a>}
+          {site.site_settings?.instagram_url && <a href={site.site_settings.instagram_url} target="_blank" rel="noreferrer">Instagram</a>}
+        </nav>
       </footer>
     </main>
   );
