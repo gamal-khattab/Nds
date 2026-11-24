@@ -127,7 +127,7 @@ export async function getPublicContentItem(
   const siteEndpoint = getApiEndpoint();
   if (!siteEndpoint) return null;
 
-  const endpoint = siteEndpoint.replace(/\\/public\\/site$/, `/public/${collection}/${encodeURIComponent(slug)}`);
+  const endpoint = siteEndpoint.replace(/\/public\/site$/, `/public/${collection}/${encodeURIComponent(slug)}`);
   const url = new URL(endpoint);
   url.searchParams.set("market", market);
   url.searchParams.set("locale", locale);

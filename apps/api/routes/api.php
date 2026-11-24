@@ -30,7 +30,9 @@ Route::prefix('v1')->group(function (): void {
     Route::get('/public/sitemap', [PublicSitemapController::class, 'index']);
     Route::get('/public/site-settings', [PublicSiteSettingsController::class, 'show']);
     Route::get('/public/redirect', [PublicRedirectController::class, 'show']);
-    Route::get('/public/{collection}/{slug}', [PublicContentController::class, 'show'])\n        ->whereIn('collection', ['services', 'industries', 'projects', 'articles']);\n    Route::get('/public/{collection}', [PublicContentController::class, 'index'])
+    Route::get('/public/{collection}/{slug}', [PublicContentController::class, 'show'])
+        ->whereIn('collection', ['services', 'industries', 'projects', 'articles']);
+    Route::get('/public/{collection}', [PublicContentController::class, 'index'])
         ->whereIn('collection', ['services', 'industries', 'projects', 'articles']);
     Route::middleware('throttle:5,1')->post('/public/contact', [PublicContactController::class, 'store']);
 
