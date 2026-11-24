@@ -52,6 +52,7 @@ Last updated: 2026-11-24
 - Multi-stage Dockerfiles build the Laravel API and Next.js standalone web application.
 - Compose defines PostgreSQL, API, web and a dedicated scheduler, with persistent database/media/runtime volumes and health checks.
 - Migrations and seeding remain explicit operator actions; container startup does not mutate the database.
+- An operator-run backup script exports PostgreSQL and uploaded media into a timestamped archive and writes a SHA-256 checksum; off-host encryption/retention remain deployment responsibilities.
 - Browser E2E coverage is being added for localized routes, login surface and unauthenticated admin redirect. Authenticated workflow coverage remains outstanding.
 
 ## Still required before production

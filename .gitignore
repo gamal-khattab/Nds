@@ -25,3 +25,6 @@ storage/*.key
 .idea/
 .vscode/
 *.swp
+
+# Local backup artifacts
+/backups/
