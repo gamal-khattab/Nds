@@ -24,23 +24,24 @@ Last updated: 2026-11-24
 - Role and permission catalog with server-side authorization policies.
 - Administrator directory, user creation, role assignment and protected role updates.
 - Super-admin protections: prevent self-removal of super-admin access and prevent demoting the last super-admin.
-- Responsive dashboard modules for pages, content collections, media, leads, users/roles, bilingual navigation/footer editing and SEO redirects.
+- Responsive dashboard modules for pages, content collections, media, leads, users/roles, bilingual navigation/footer editing, SEO redirects and market-specific site settings.
 - Navigation/footer data is stored in localized home-page content and rendered as market/locale-specific links and section anchors.
 - Redirect manager supports protected create/list/activate/deactivate/delete actions for validated 301/302 rules. Public middleware checks active rules before rendering localized pages.
+- Market settings are independently stored per market and locale, including brand name, tagline, contact details and social links. The public API resolves the matching settings only.
 - Dynamic localized sitemap generation from published home-page translations and robots policy that excludes admin/API paths.
 - GitHub Actions workflows for API tests and web type/build verification.
 
 ## Verified on GitHub Actions
-- API commit `fc6a27e6fceb5601c3db4d47999a1fd79140cdce`: 36 tests passed, 118 assertions.
-- Web commit `fc6a27e6fceb5601c3db4d47999a1fd79140cdce`: TypeScript check and Next.js production build passed.
-- CI caught and helped correct namespace registration, draft workflow routing, template-literal syntax, CSS Module selector issues, SEO editor state wiring and redirect form typing during implementation.
+- API commit `c0626cd8c14b71c7e90c5addc4318a0082c26d90`: 39 tests passed, 126 assertions.
+- Web commit `ddfa51b523a6e1a2545a360e51a4aa486a8e8cc9`: TypeScript check and Next.js production build passed.
+- CI caught and helped correct namespace registration, draft workflow routing, template-literal syntax, CSS Module selector issues, SEO editor state wiring, redirect form typing and BFF method support during implementation.
 
 ## Still required before production
 - Live PostgreSQL provisioning, backups, deployment, domain/TLS, environment secrets and operational monitoring.
 - Secure first Super Admin provisioning in the deployment environment; no default administrator or password is seeded.
-- Browser end-to-end tests for login, permissions, bilingual editing, file uploads, redirects and publishing.
+- Browser end-to-end tests for login, permissions, bilingual editing, file uploads, redirects, market settings and publishing.
 - Draft-copy/version branch workflow for editing published content collections (services, industries, projects and articles).
-- Advanced SEO controls (canonical/robots policy per page, structured data and richer sitemap coverage), market/global settings and cross-module audit-event log.
+- Advanced SEO controls (canonical/robots policy per page, structured data and richer sitemap coverage) and cross-module audit-event log.
 - Scheduled publishing worker, timezone-aware schedules and safe cache/CDN revalidation.
 - Replace overview sample KPI/activity/schedule figures with reporting endpoints and real persisted events.
 - Finish permissions-aware UI states for every administration section; unfinished sections must not be presented as live functionality.
