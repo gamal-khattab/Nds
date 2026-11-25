@@ -44,7 +44,7 @@ Last updated: 2026-11-25
 - Current source branch: `main`; latest checked source commit before this status update: `cb8ee927b9cd30626e4b2dc14474c8b2a8110b25`.
 - API run `45650990866`: **62 tests passed, 224 assertions** on ephemeral SQLite and PostgreSQL 17. Added regression coverage blocks unauthorized assignment of the `super-admin` role during both user creation and updates.
 - Web run `45651938032`: TypeScript check and Next.js production build passed; **23/23 Playwright browser tests passed**. Added authenticated browser coverage for the full page submit-review → approve → publish path and ISO-timestamp scheduling.
-- Docker run `45651375634`: Docker Compose configuration validation passed; Laravel API image build and Next.js standalone image build both passed. A newer source run `45651938048` is rebuilding both images after the CMS workflow changes.
+- Docker run `45651938048`: Docker Compose configuration validation passed; Laravel API image build and Next.js standalone image build both passed on the current application source.
 - Earlier Web run `45471196859` passed **17/17** browser E2E checks after correcting admin navigation selectors. A subsequent custom-page route test exposed a Next.js dynamic segment name conflict; the route was moved into the existing `[collection]` segment and the corrected current-source run is the one above.
 
 ## Verified on GitHub Actions
