@@ -56,15 +56,39 @@ Compose builds PostgreSQL, the Laravel API (Apache), the Next.js standalone web 
 
 The stack binds web on `127.0.0.1:3000` and API on `127.0.0.1:8000` by default so public traffic must pass through a reverse proxy. Set `WEB_BIND_IP` or `API_BIND_IP` only when a separately firewalled proxy/load balancer needs a different interface. Configure HTTPS, domain routing, request-size limits and HSTS at the TLS-terminating proxy. A host-level Caddy template is provided at [infra/Caddyfile.example](infra/Caddyfile.example); set `SITE_DOMAIN` and `API_DOMAIN` before using it. Docker commands explicitly load the root `.env` file because the Compose file lives under `infra/`. Do not expose PostgreSQL publicly. Keep `.env` outside version control.
 
+## Backup and restore
+
+Create a timestamped PostgreSQL + uploaded-media archive and SHA-256 sidecar:
+
+```bash
+BACKUP_DIR=/secure/backup/path bash ops/backup.sh
+```
+
+Restore requires both Compose services (`postgres` and `api`) to be running, the archive's matching `.sha256` sidecar, and an explicit destructive confirmation:
+
+```bash
+bash ops/restore.sh /secure/backup/path/nds-tech-<timestamp>.tar.gz --confirm
+```
+
+The default restore replaces objects in the configured `POSTGRES_DB` and the contents of `storage/app/public`. For a rehearsal, create an empty target database first and direct media to an isolated subdirectory:
+
+```bash
+RESTORE_DATABASE=nds_restore \
+RESTORE_MEDIA_PATH=/var/www/html/storage/app/restore-drill \
+bash ops/restore.sh /secure/backup/path/nds-tech-<timestamp>.tar.gz --confirm
+```
+
+This operation is destructive in the selected targets. Verify the archive and target before confirming, retain encrypted off-host backups, and rehearse against staging before any production restore. GitHub Actions run `45651798578` verified the backup and restore command against isolated PostgreSQL and media containers; no production data was involved.
+
 For local source development, follow [apps/api/README.md](apps/api/README.md) and run the Next.js dev server from `apps/web`.
 
 For scheduled publishing locally, run `php artisan schedule:work` in the API directory.
 
 ## Verification and deployment status
 - GitHub Actions verifies Laravel feature/unit tests on ephemeral SQLite and PostgreSQL 17, plus the Next.js TypeScript/production build and Playwright browser tests.
-- Latest verified API run: **60 tests and 220 assertions** passed on both SQLite and PostgreSQL 17.
-- Web CI: TypeScript check, Next.js production build and **21/21 Playwright browser tests passed** on the latest completed Web run; a subsequent admin-navigation cleanup is undergoing a fresh verification run.
-- Docker Build CI: Compose validation, Laravel API image build and Next.js standalone image build all passed.
+- Latest verified API run `45650990866`: **62 tests and 224 assertions** passed on both SQLite and PostgreSQL 17.
+- Web CI run `45651938032`: TypeScript check, Next.js production build and **23/23 Playwright browser tests passed**, including full page review/approval/publish and scheduling browser flows.
+- Docker Build CI: latest completed run `45651375634` passed Compose validation and both application image builds; the latest source Docker run is being rechecked.
 - Web security headers are configured; Compose web/API ports bind to loopback by default.
 - No production deployment, live browser acceptance test, production domain/TLS, secrets, backups or scheduler cron has been provisioned yet.
 - The first Super Admin must be provisioned through a controlled deployment process; no default administrator or password is seeded.
