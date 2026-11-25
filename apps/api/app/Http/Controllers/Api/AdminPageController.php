@@ -10,6 +10,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Symfony\Component\HttpKernel\Exception\ConflictHttpException;
@@ -299,7 +300,7 @@ class AdminPageController extends Controller
             }
 
             $draft = Page::query()->create([
-                'slug' => 'restore-'.$source->id.'-'.now()->format('YmdHis'),
+                'slug' => 'restore-'.$source->id.'-'.Str::lower(Str::random(10)),
                 'type' => $snapshot['type'] ?? $source->type,
                 'status' => 'draft',
                 'market_scope' => $snapshot['market_scope'] ?? $source->market_scope,

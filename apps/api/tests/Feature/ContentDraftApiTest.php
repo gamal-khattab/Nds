@@ -119,4 +119,35 @@ class ContentDraftApiTest extends TestCase
     }
 
 
+
+    public function test_content_revision_restore_rejects_a_revision_owned_by_another_entry(): void
+    {
+        $token = $this->tokenWithPermissions(['content.create', 'content.view']);
+        $entry = ContentEntry::query()->create([
+            'kind' => 'service',
+            'slug' => 'live-service',
+            'status' => 'published',
+            'market_scope' => ['sa'],
+        ]);
+        $otherEntry = ContentEntry::query()->create([
+            'kind' => 'service',
+            'slug' => 'other-service',
+            'status' => 'published',
+            'market_scope' => ['sa'],
+        ]);
+        $revision = $otherEntry->revisions()->create([
+            'version' => 1,
+            'status' => 'published',
+            'snapshot' => ['translations' => [['locale' => 'ar', 'title' => 'Wrong owner']]],
+            'created_at' => now(),
+        ]);
+
+        $this->withToken($token)
+            ->postJson('/api/v1/admin/content/'.$entry->id.'/revisions/'.$revision->id.'/restore')
+            ->assertNotFound();
+
+        $this->assertDatabaseCount('content_entries', 2);
+    }
+
+
 }

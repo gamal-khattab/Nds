@@ -178,6 +178,26 @@ test("activity log displays server-provided audit events", async ({ page }) => {
   await expect(page.locator(".activity-module-table-wrap").getByText("E2E Super Admin")).toBeVisible();
 });
 
+
+test("revision restore BFF forwards page and content requests with the admin session", async ({ page }) => {
+  await authenticate(page);
+
+  const pageResponse = await page.request.post("/api/admin/pages/61/revisions/3/restore");
+  expect(pageResponse.status()).toBe(201);
+  const pagePayload = await pageResponse.json();
+  expect(pagePayload.data.status).toBe("draft");
+  expect(pagePayload.data.publish_slug).toBe("e2e-published-page");
+
+  const contentResponse = await page.request.post("/api/admin/content/71/revisions/4/restore");
+  expect(contentResponse.status()).toBe(201);
+  const contentPayload = await contentResponse.json();
+  expect(contentPayload.data.status).toBe("draft");
+  expect(contentPayload.data.publish_slug).toBe("e2e-published-service");
+
+  const invalidId = await page.request.post("/api/admin/pages/not-a-number/revisions/3/restore");
+  expect(invalidId.status()).toBe(400);
+});
+
 test("publishing workspace loads a page and its immutable revision snapshot", async ({ page }) => {
   await page.route("**/api/admin/pages**", async (route) => {
     await route.fulfill({ json: { data: [{

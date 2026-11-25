@@ -184,4 +184,35 @@ class AdminPageApiTest extends TestCase
     }
 
 
+
+    public function test_revision_restore_rejects_a_revision_owned_by_another_page(): void
+    {
+        $token = $this->tokenWithPermissions(['pages.create', 'pages.view']);
+        $page = Page::query()->create([
+            'slug' => 'live-page',
+            'type' => 'page',
+            'status' => 'published',
+            'market_scope' => ['sa'],
+        ]);
+        $otherPage = Page::query()->create([
+            'slug' => 'other-page',
+            'type' => 'page',
+            'status' => 'published',
+            'market_scope' => ['sa'],
+        ]);
+        $revision = $otherPage->revisions()->create([
+            'version' => 1,
+            'status' => 'published',
+            'snapshot' => ['translations' => [['locale' => 'ar', 'title' => 'Wrong owner']]],
+            'created_at' => now(),
+        ]);
+
+        $this->withToken($token)
+            ->postJson("/api/v1/admin/pages/{$page->id}/revisions/{$revision->id}/restore")
+            ->assertNotFound();
+
+        $this->assertDatabaseCount('pages', 2);
+    }
+
+
 }

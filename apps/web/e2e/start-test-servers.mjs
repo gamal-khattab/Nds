@@ -55,6 +55,34 @@ const mockApi = createServer((request, response) => {
     });
   }
 
+  const pageRestoreMatch = url.pathname.match(/^\/api\/v1\/admin\/pages\/(\d+)\/revisions\/(\d+)\/restore$/);
+  if (pageRestoreMatch && request.method === "POST") {
+    if (!token.startsWith("e2e-")) return json(response, 401, { message: "Unauthenticated." });
+    return json(response, 201, {
+      data: {
+        id: 62,
+        slug: "restore-61-e2e",
+        publish_slug: "e2e-published-page",
+        status: "draft",
+        translations: [{ locale: "ar", title: "نسخة مستعادة" }, { locale: "en", title: "Restored version" }]
+      }
+    });
+  }
+
+  const contentRestoreMatch = url.pathname.match(/^\/api\/v1\/admin\/content\/(\d+)\/revisions\/(\d+)\/restore$/);
+  if (contentRestoreMatch && request.method === "POST") {
+    if (!token.startsWith("e2e-")) return json(response, 401, { message: "Unauthenticated." });
+    return json(response, 201, {
+      data: {
+        id: 72,
+        slug: "restore-71-e2e",
+        publish_slug: "e2e-published-service",
+        status: "draft",
+        translations: [{ locale: "ar", title: "خدمة مستعادة" }, { locale: "en", title: "Restored service" }]
+      }
+    });
+  }
+
   if (url.pathname === "/api/v1/admin/dashboard/overview" && request.method === "GET") {
     if (!token.startsWith("e2e-")) return json(response, 401, { message: "Unauthenticated." });
     return json(response, 200, {
