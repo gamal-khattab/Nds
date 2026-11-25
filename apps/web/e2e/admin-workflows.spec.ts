@@ -206,6 +206,90 @@ test("revision restore BFF forwards page and content requests with the admin ses
   expect(invalidId.status()).toBe(400);
 });
 
+
+test("publishing workflow submits, approves and publishes a page through the admin API", async ({ page }) => {
+  let status = "draft";
+  const record = () => ({
+    id: 81,
+    slug: "workflow-page",
+    type: "page",
+    status,
+    market_scope: ["sa", "eg"],
+    translations: [{ locale: "ar", title: "صفحة دورة النشر" }, { locale: "en", title: "Publishing workflow page" }]
+  });
+
+  await page.route("**/api/admin/pages**", async (route) => {
+    const request = route.request();
+    const url = new URL(request.url());
+    if (request.method() === "POST") {
+      const action = url.pathname.split("/").pop();
+      const transitions: Record<string, string> = {
+        "submit-review": "in_review",
+        approve: "approved",
+        publish: "published"
+      };
+      if (action && transitions[action]) status = transitions[action];
+      await route.fulfill({ json: { data: record() } });
+      return;
+    }
+    if (url.pathname.endsWith("/revisions")) {
+      await route.fulfill({ json: { data: [{ id: 1, version: 1, status, snapshot: { title: "Publishing workflow page" }, created_at: "2026-11-25T10:00:00Z" }] } });
+      return;
+    }
+    await route.fulfill({ json: { data: [record()], current_page: 1, per_page: 100, total: 1, last_page: 1 } });
+  });
+
+  await authenticate(page);
+  await page.getByText("النشر والإصدارات", { exact: true }).click();
+  await page.getByRole("button", { name: /صفحة دورة النشر/ }).click();
+
+  await page.getByRole("button", { name: "إرسال للمراجعة" }).click();
+  await expect(page.getByText("تم تنفيذ الإجراء بنجاح.")).toBeVisible();
+  await page.getByRole("button", { name: "اعتماد المحتوى" }).click();
+  await expect(page.getByRole("button", { name: "نشر الآن" })).toBeVisible();
+  await page.getByRole("button", { name: "نشر الآن" }).click();
+
+  await expect(page.locator(".publishing-detail-head").getByText("منشور")).toBeVisible();
+  expect(status).toBe("published");
+});
+
+test("publishing workspace schedules an approved page with an ISO timestamp", async ({ page }) => {
+  let captured: Record<string, any> | null = null;
+  const record = () => ({
+    id: 82,
+    slug: "scheduled-workflow-page",
+    type: "page",
+    status: "approved",
+    market_scope: ["sa"],
+    translations: [{ locale: "ar", title: "صفحة مجدولة" }, { locale: "en", title: "Scheduled page" }]
+  });
+
+  await page.route("**/api/admin/pages**", async (route) => {
+    const request = route.request();
+    const url = new URL(request.url());
+    if (request.method() === "POST" && url.pathname.endsWith("/schedule")) {
+      captured = request.postDataJSON();
+      await route.fulfill({ json: { data: { ...record(), status: "scheduled", published_at: captured?.publish_at } } });
+      return;
+    }
+    if (url.pathname.endsWith("/revisions")) {
+      await route.fulfill({ json: { data: [] } });
+      return;
+    }
+    await route.fulfill({ json: { data: [record()], current_page: 1, per_page: 100, total: 1, last_page: 1 } });
+  });
+
+  await authenticate(page);
+  await page.getByText("النشر والإصدارات", { exact: true }).click();
+  await page.getByRole("button", { name: /صفحة مجدولة/ }).click();
+  await page.locator('input[type="datetime-local"]').fill("2026-12-01T10:30");
+  await page.getByRole("button", { name: "جدولة", exact: true }).click();
+
+  await expect(page.locator(".publishing-detail-head").getByText("مجدول")).toBeVisible();
+  expect(captured).not.toBeNull();
+  expect(captured?.publish_at).toMatch(/2026-12-01T/);
+});
+
 test("publishing workspace loads a page and its immutable revision snapshot", async ({ page }) => {
   await page.route("**/api/admin/pages**", async (route) => {
     await route.fulfill({ json: { data: [{
