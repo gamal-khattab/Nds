@@ -28,6 +28,8 @@ Set `NEXT_PUBLIC_API_BASE_URL=http://localhost:8000/api` in the web app environm
 
 - `GET /api/v1/health` — service health.
 - `GET /api/v1/public/site?market=sa&locale=ar` — published home content for exactly one market and locale.
+- `GET /api/v1/public/pages/{slug}?market=sa&locale=ar` — published custom CMS page.
+- `GET /api/v1/public/{services|industries|projects|articles}?market=sa&locale=ar` — published collection and localized detail endpoints.
 - `GET /api/v1/public/sitemap` — localized paths for published home pages and published service, industry, project and article details; drafts and future-scheduled content are excluded.
 - `POST /api/v1/auth/login` — issue a Sanctum personal access token.
 - `GET /api/v1/auth/me` — authenticated user profile.
@@ -39,6 +41,8 @@ Set `NEXT_PUBLIC_API_BASE_URL=http://localhost:8000/api` in the web app environm
 - `GET/PATCH /api/v1/admin/pages/{id}` — read/update draft pages.
 - `POST /api/v1/admin/pages/{id}/submit-review|approve|publish|archive` — controlled workflow transitions.
 - `GET /api/v1/admin/pages/{id}/revisions` — immutable page revision history.
+- `POST /api/v1/admin/pages/{id}/revisions/{revision}/restore` — create a new draft from a page revision without changing the live page.
+- `GET /api/v1/admin/content/{id}/revisions` and `POST /api/v1/admin/content/{id}/revisions/{revision}/restore` — inspect and safely restore content-entry revisions as drafts.
 
 The database seeder creates the initial role and permission catalogue but no administrator account. Create privileged users through a controlled local provisioning process, then assign a role. Do not expose the token response to browser local storage; the Next.js server-side/BFF integration must protect it before enabling the admin UI in production.
 

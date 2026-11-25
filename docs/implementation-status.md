@@ -1,6 +1,6 @@
 # Implementation Status
 
-Last updated: 2026-11-24
+Last updated: 2026-11-25
 
 ## Repository and boundaries
 - Repository: `moh222salah/nds-tech`, branch `main`.
@@ -15,10 +15,10 @@ Last updated: 2026-11-24
 - Bilingual CMS page editor, page listing, draft save, revision snapshots, review, approval, publish and archive transitions.
 - Published-page and published-content draft-copy workflows: create independent drafts, edit/review/approve them, then promote while archiving the previous live record.
 - Bilingual page SEO title and description fields are persisted and returned to the public site for localized document metadata.
-- Page editor preserves existing localized body data (including navigation and footer) when saving titles, summaries and SEO fields.
+- Page editor preserves existing localized body data (including navigation and footer) when saving titles, summaries and SEO fields, and exposes an editable localized body-content field.
 - Shared content engine and admin APIs for services, industries, projects and articles.
 - Localized public content endpoints for supported content collections.
-- Published custom CMS pages resolve at `/{market}/{locale}/{slug}` with localized body content, navigation, footer and SEO metadata; the home route remains separately rendered.
+- Published custom CMS pages resolve at `/{market}/{locale}/{slug}` with localized body content, navigation, footer and SEO metadata; the home route remains separately rendered. The page editor and collection editor now expose paired Arabic/English body-content fields, and the public home page renders its authored body text.
 - Public sitemap includes every published page and every published service, industry, project and article detail route for its enabled market/locale combinations.
 - Public contact intake with consent validation, rate limiting and honeypot handling.
 - Leads inbox and permission-protected status/assignment management.
@@ -39,10 +39,10 @@ Last updated: 2026-11-24
 
 ## Latest verification (2026-11-24)
 
-- Current source branch: `main`; latest checked source commit: `561709534d4bfbd6a90f9ada1bbdc7281f86c377`.
-- API run `45472308429`: **55 tests passed, 204 assertions** on ephemeral SQLite and PostgreSQL 17. Coverage includes localized custom pages, published-page sitemap paths, and safe revision restoration for pages and content entries.
-- Web run `45472419477` is the active verification for the current route layout. TypeScript check passed; Next.js production build and the 18 browser E2E checks were still running at the time of this update.
-- Docker run `45472419620` is the active build for the current source. Compose configuration validation passed; Laravel API and Next.js standalone image builds were still running at the time of this update.
+- Current source branch: `main`; latest checked source commit: `543519433042a334b7e5450be90e9914d1388b7f`.
+- API run `45561348601` (API source unchanged in subsequent web-only commits): **57 tests passed, 209 assertions** on ephemeral SQLite and PostgreSQL 17. Coverage includes localized custom pages, published-page sitemap paths, safe revision restoration and home-page body delivery.
+- Web run `45561484675` is the current verification for bilingual body editing and BFF revision restore. Its final TypeScript/build/browser result is pending.
+- Docker run `45561484777` is the current image build for the source. Its final result is pending.
 - Earlier Web run `45471196859` passed **17/17** browser E2E checks after correcting admin navigation selectors. A subsequent custom-page route test exposed a Next.js dynamic segment name conflict; the route was moved into the existing `[collection]` segment and the corrected current-source run is the one above.
 
 ## Verified on GitHub Actions
@@ -57,14 +57,14 @@ Last updated: 2026-11-24
 - Compose defines PostgreSQL, API, web and a dedicated scheduler, with persistent database/media/runtime volumes and health checks.
 - Migrations and seeding remain explicit operator actions; container startup does not mutate the database.
 - An operator-run backup script exports PostgreSQL and uploaded media into a timestamped archive and writes a SHA-256 checksum; off-host encryption/retention remain deployment responsibilities.
-- Eighteen Playwright E2E checks are now authored: ten public/authentication/permission checks, seven authenticated admin workflow checks, and one localized custom-page/SEO route check. The current run is still being verified; full browser journeys for review/approval/publish/schedule and revision restoration remain outstanding.
+- Nineteen Playwright E2E checks are authored: eleven public/authentication/permission checks and eight authenticated admin workflow checks. They cover bilingual page/content body submissions, media upload, redirects, market settings, activity, publishing history and authenticated revision-restore BFF forwarding. Full UI journeys for review/approval/publish/schedule/restore still need broader end-to-end coverage.
 
 ## Still required before production
 - Live PostgreSQL provisioning, backups, deployment, domain/TLS, environment secrets and operational monitoring.
 - Secure first Super Admin provisioning in the deployment environment; no default administrator or password is seeded.
 - Configure and monitor the dedicated Compose scheduler service, including timezone, process restart policy and alerting.
 - Expand browser E2E coverage to the complete review/approval/publish/schedule/restore lifecycle and permission boundaries across all modules.
-- Advanced per-page SEO controls (custom canonical URL, index/follow directives and structured data); current pages already support localized SEO title/description and canonical route metadata.
+- Advanced per-page SEO controls (custom canonical URL, index/follow directives, structured data and Open Graph authoring); current pages support localized SEO title/description and canonical route metadata.
 - Run an isolated restore drill for the generated PostgreSQL + media backup bundle; the backup script is authored but has not been validated against a live container stack.
 - Finish permissions-aware UI states for every administration section; unfinished sections must not be presented as live functionality.
 
