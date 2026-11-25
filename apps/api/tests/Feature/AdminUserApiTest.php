@@ -50,41 +50,46 @@ class AdminUserApiTest extends TestCase
 
     public function test_admin_cannot_remove_the_last_super_admin_role(): void
     {
-        $actor = $this->actorWithPermissions(['users.view', 'users.update', 'users.assign_roles']);
+        $token = $this->actorWithPermissions(['users.view', 'users.update', 'users.assign_roles']);
         $superAdmin = Role::query()->create(['name' => 'Super Admin', 'slug' => 'super-admin']);
-        $actorUser = User::query()->where('email', 'user-admin@example.test')->firstOrFail();
-        $actorUser->roles()->attach($superAdmin);
-        $otherRole = Role::query()->create(['name' => 'Editor', 'slug' => 'editor']);
-
-        $this->withToken($actor)->patchJson('/api/v1/admin/users/'.$actorUser->id, [
-            'role_ids' => [$otherRole->id],
-        ])->assertUnprocessable()
-            ->assertJsonValidationErrors(['role_ids']);
-    }
-
-    private function actorWithPermissions(array $slugs): string
-    {
-        $user = User::query()->create([
-            'name' => 'User Administrator',
-            'email' => 'user-admin@example.test',
+        $target = User::query()->create([
+            'name' => 'Only Super Admin',
+            'email' => 'only-super-admin@example.test',
             'password' => Hash::make('Local-Test-Password-123!'),
         ]);
-        $role = Role::query()->create(['name' => 'User Admin Role', 'slug' => 'user-admin-role']);
+        $target->roles()->attach($superAdmin);
+        $otherRole = Role::query()->create(['name' => 'Editor', 'slug' => 'editor-last-admin']);
 
-        foreach ($slugs as $slug) {
-            $permission = Permission::query()->create([
-                'name' => $slug,
-                'slug' => $slug,
-                'module' => 'users',
-            ]);
-            $role->permissions()->attach($permission);
-        }
-
-        $user->roles()->attach($role);
-
-        return $user->createToken('user-admin-test')->plainTextToken;
+        $this->withToken($token)->patchJson('/api/v1/admin/users/'.$target->id, [
+            'role_ids' => [$otherRole->id],
+        ])->assertUnprocessable()->assertJsonValidationErrors(['role_ids']);
     }
-}    public function test_one_of_two_super_admins_can_be_demoted_but_the_last_one_cannot(): void
+
+    public function test_non_super_admin_can_update_own_role_without_super_admin_role(): void
+    {
+        $token = $this->actorWithPermissions(['users.view', 'users.update', 'users.assign_roles']);
+        $actor = User::query()->where('email', 'user-admin@example.test')->firstOrFail();
+        $editor = Role::query()->create(['name' => 'Editor', 'slug' => 'editor-self-update']);
+
+        $this->withToken($token)->patchJson('/api/v1/admin/users/'.$actor->id, [
+            'role_ids' => [$editor->id],
+        ])->assertOk()->assertJsonPath('data.roles.0.slug', 'editor-self-update');
+    }
+
+    public function test_super_admin_cannot_remove_own_super_admin_access(): void
+    {
+        $token = $this->actorWithPermissions(['users.view', 'users.update', 'users.assign_roles']);
+        $actor = User::query()->where('email', 'user-admin@example.test')->firstOrFail();
+        $superAdmin = Role::query()->create(['name' => 'Super Admin', 'slug' => 'super-admin']);
+        $actor->roles()->attach($superAdmin);
+        $editor = Role::query()->create(['name' => 'Editor', 'slug' => 'editor-self-demotion']);
+
+        $this->withToken($token)->patchJson('/api/v1/admin/users/'.$actor->id, [
+            'role_ids' => [$editor->id],
+        ])->assertUnprocessable()->assertJsonValidationErrors(['role_ids']);
+    }
+
+    public function test_one_of_two_super_admins_can_be_demoted_but_the_last_one_cannot(): void
     {
         $token = $this->actorWithPermissions(['users.view', 'users.update', 'users.assign_roles']);
         $superAdmin = Role::query()->create(['name' => 'Super Admin', 'slug' => 'super-admin']);
@@ -110,7 +115,6 @@ class AdminUserApiTest extends TestCase
             'role_ids' => [$editor->id],
         ])->assertUnprocessable()->assertJsonValidationErrors(['role_ids']);
     }
-
 
     private function actorWithPermissions(array $slugs): string
     {
