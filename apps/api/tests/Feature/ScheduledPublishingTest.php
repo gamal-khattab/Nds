@@ -107,6 +107,12 @@ class ScheduledPublishingTest extends TestCase
         $this->assertDatabaseHas('pages', ['id' => $futurePage->id, 'status' => 'scheduled']);
         $this->assertDatabaseHas('content_entries', ['id' => $sourceEntry->id, 'status' => 'archived']);
         $this->assertDatabaseHas('content_entries', ['id' => $entry->id, 'slug' => 'due-service', 'status' => 'published']);
+
+        $pageSnapshot = $scheduledPage->revisions()->firstOrFail()->snapshot;
+        $this->assertSame('الرئيسية الجديدة', $pageSnapshot['translations'][0]['title']);
+        $contentSnapshot = $entry->revisions()->firstOrFail()->snapshot;
+        $this->assertSame('خدمة محدثة', $contentSnapshot['translations'][0]['title']);
+
         $this->assertDatabaseHas('activity_logs', ['action' => 'SCHEDULED_PUBLISH', 'subject_type' => 'pages']);
         $this->assertDatabaseHas('activity_logs', ['action' => 'SCHEDULED_PUBLISH', 'subject_type' => 'content']);
     }

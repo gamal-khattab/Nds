@@ -84,23 +84,36 @@ class AdminUserController extends Controller
 
         if (array_key_exists('role_ids', $validated)) {
             abort_unless($request->user()->hasPermission('users.assign_roles'), 403);
-
-            if ($request->user()->is($user) && ! $this->includesSuperAdmin($validated['role_ids'])) {
-                throw ValidationException::withMessages([
-                    'role_ids' => ['You cannot remove your own super-admin access.'],
-                ]);
-            }
-
-            if ($user->roles()->where('slug', 'super-admin')->exists()
-                && ! $this->includesSuperAdmin($validated['role_ids'])
-                && Role::query()->where('slug', 'super-admin')->first()?->users()->count() <= 1) {
-                throw ValidationException::withMessages([
-                    'role_ids' => ['The last super-admin account cannot be demoted.'],
-                ]);
-            }
         }
 
-        DB::transaction(function () use ($user, $validated): void {
+        DB::transaction(function () use ($request, $user, $validated): void {
+            if (array_key_exists('role_ids', $validated)) {
+                // Serialize super-admin demotions so concurrent requests cannot remove the final administrator.
+                $superAdminRole = Role::query()
+                    ->where('slug', 'super-admin')
+                    ->lockForUpdate()
+                    ->first();
+                $currentlySuperAdmin = $superAdminRole
+                    ? $user->roles()->whereKey($superAdminRole->id)->exists()
+                    : false;
+                $willRemainSuperAdmin = $superAdminRole
+                    ? in_array($superAdminRole->id, $validated['role_ids'], true)
+                    : false;
+
+                if ($request->user()->is($user) && $currentlySuperAdmin && ! $willRemainSuperAdmin) {
+                    throw ValidationException::withMessages([
+                        'role_ids' => ['You cannot remove your own super-admin access.'],
+                    ]);
+                }
+
+                if ($currentlySuperAdmin && ! $willRemainSuperAdmin
+                    && $superAdminRole->users()->count() <= 1) {
+                    throw ValidationException::withMessages([
+                        'role_ids' => ['The last super-admin account cannot be demoted.'],
+                    ]);
+                }
+            }
+
             $user->fill(collect($validated)->except('role_ids')->all())->save();
             if (array_key_exists('role_ids', $validated)) {
                 $user->roles()->sync($validated['role_ids']);

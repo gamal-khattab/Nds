@@ -84,4 +84,54 @@ class AdminUserApiTest extends TestCase
 
         return $user->createToken('user-admin-test')->plainTextToken;
     }
+}    public function test_one_of_two_super_admins_can_be_demoted_but_the_last_one_cannot(): void
+    {
+        $token = $this->actorWithPermissions(['users.view', 'users.update', 'users.assign_roles']);
+        $superAdmin = Role::query()->create(['name' => 'Super Admin', 'slug' => 'super-admin']);
+        $firstAdmin = User::query()->create([
+            'name' => 'First Super Admin',
+            'email' => 'first-super-admin@example.test',
+            'password' => Hash::make('Local-Test-Password-123!'),
+        ]);
+        $lastAdmin = User::query()->create([
+            'name' => 'Last Super Admin',
+            'email' => 'last-super-admin@example.test',
+            'password' => Hash::make('Local-Test-Password-123!'),
+        ]);
+        $firstAdmin->roles()->attach($superAdmin);
+        $lastAdmin->roles()->attach($superAdmin);
+        $editor = Role::query()->create(['name' => 'Editor', 'slug' => 'editor-last-admin-test']);
+
+        $this->withToken($token)->patchJson('/api/v1/admin/users/'.$firstAdmin->id, [
+            'role_ids' => [$editor->id],
+        ])->assertOk();
+
+        $this->withToken($token)->patchJson('/api/v1/admin/users/'.$lastAdmin->id, [
+            'role_ids' => [$editor->id],
+        ])->assertUnprocessable()->assertJsonValidationErrors(['role_ids']);
+    }
+
+
+    private function actorWithPermissions(array $slugs): string
+    {
+        $user = User::query()->create([
+            'name' => 'User Administrator',
+            'email' => 'user-admin@example.test',
+            'password' => Hash::make('Local-Test-Password-123!'),
+        ]);
+        $role = Role::query()->create(['name' => 'User Admin Role', 'slug' => 'user-admin-role']);
+
+        foreach ($slugs as $slug) {
+            $permission = Permission::query()->create([
+                'name' => $slug,
+                'slug' => $slug,
+                'module' => 'users',
+            ]);
+            $role->permissions()->attach($permission);
+        }
+
+        $user->roles()->attach($role);
+
+        return $user->createToken('user-admin-test')->plainTextToken;
+    }
 }
