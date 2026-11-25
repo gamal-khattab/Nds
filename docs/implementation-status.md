@@ -41,8 +41,8 @@ Last updated: 2026-11-25
 
 - Current source branch: `main`; latest checked source commit: `543519433042a334b7e5450be90e9914d1388b7f`.
 - API run `45561348601` (API source unchanged in subsequent web-only commits): **57 tests passed, 209 assertions** on ephemeral SQLite and PostgreSQL 17. Coverage includes localized custom pages, published-page sitemap paths, safe revision restoration and home-page body delivery.
-- Web run `45561484675` is the current verification for bilingual body editing and BFF revision restore. Its final TypeScript/build/browser result is pending.
-- Docker run `45561484777` is the current image build for the source. Its final result is pending.
+- Web run `45561484675`: TypeScript check and Next.js production build passed; **19/19 Playwright browser tests passed**, including the bilingual editor and authenticated revision-restore BFF coverage.
+- Docker run `45561596639` is validating Compose and building the Laravel API and Next.js standalone images. Compose validation passed; image builds are still running.
 - Earlier Web run `45471196859` passed **17/17** browser E2E checks after correcting admin navigation selectors. A subsequent custom-page route test exposed a Next.js dynamic segment name conflict; the route was moved into the existing `[collection]` segment and the corrected current-source run is the one above.
 
 ## Verified on GitHub Actions
@@ -57,7 +57,7 @@ Last updated: 2026-11-25
 - Compose defines PostgreSQL, API, web and a dedicated scheduler, with persistent database/media/runtime volumes and health checks.
 - Migrations and seeding remain explicit operator actions; container startup does not mutate the database.
 - An operator-run backup script exports PostgreSQL and uploaded media into a timestamped archive and writes a SHA-256 checksum; off-host encryption/retention remain deployment responsibilities.
-- Nineteen Playwright E2E checks are authored: eleven public/authentication/permission checks and eight authenticated admin workflow checks. They cover bilingual page/content body submissions, media upload, redirects, market settings, activity, publishing history and authenticated revision-restore BFF forwarding. Full UI journeys for review/approval/publish/schedule/restore still need broader end-to-end coverage.
+- Nineteen Playwright E2E checks are authored and **19/19 passed** in Web CI: eleven public/authentication/permission checks and eight authenticated admin workflow checks. They cover bilingual page/content body submissions, media upload, redirects, market settings, activity, publishing history and authenticated revision-restore BFF forwarding. Full UI journeys for review/approval/publish/schedule/restore still need broader end-to-end coverage.
 
 ## Still required before production
 - Live PostgreSQL provisioning, backups, deployment, domain/TLS, environment secrets and operational monitoring.

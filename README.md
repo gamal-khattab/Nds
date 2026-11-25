@@ -63,8 +63,8 @@ For scheduled publishing locally, run `php artisan schedule:work` in the API dir
 ## Verification and deployment status
 - GitHub Actions verifies Laravel feature/unit tests on ephemeral SQLite and PostgreSQL 17, plus the Next.js TypeScript/production build and Playwright browser tests.
 - Latest verified API run: 57 tests and 209 assertions passed on both SQLite and PostgreSQL 17.
-- Playwright browser suite: 19 tests are authored; the current run verifies the new bilingual body editor and authenticated revision-restore BFF routes.
-- Docker Compose validation and API/Web image builds are tracked separately in Docker Build CI; check the latest run before treating image builds as verified.
+- Web CI: TypeScript check, Next.js production build and **19/19 Playwright browser tests passed**.
+- Docker Build CI: Compose validation passed; API and Web image builds are still running in the latest workflow.
 - No production deployment, live browser acceptance test, production domain/TLS, secrets, backups or scheduler cron has been provisioned yet.
 - The first Super Admin must be provisioned through a controlled deployment process; no default administrator or password is seeded.
 
