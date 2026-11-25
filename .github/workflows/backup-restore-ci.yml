@@ -39,19 +39,19 @@ jobs:
           API_BIND_IP=127.0.0.1
           API_PORT=8000
           EOF
-          docker compose -f infra/docker-compose.yml up -d --build postgres api
+          docker compose --env-file .env -f infra/docker-compose.yml up -d --build postgres api
 
       - name: Migrate, seed and create a media fixture
         run: |
           for attempt in $(seq 1 30); do
-            if docker compose -f infra/docker-compose.yml exec -T api php artisan about >/dev/null 2>&1; then
+            if docker compose --env-file .env -f infra/docker-compose.yml exec -T api php artisan about >/dev/null 2>&1; then
               break
             fi
             sleep 2
           done
-          docker compose -f infra/docker-compose.yml exec -T api php artisan migrate --force
-          docker compose -f infra/docker-compose.yml exec -T api php artisan db:seed --force
-          docker compose -f infra/docker-compose.yml exec -T api sh -ec 'mkdir -p storage/app/public/media && printf "nds backup restore drill fixture\n" > storage/app/public/media/restore-drill.txt'
+          docker compose --env-file .env -f infra/docker-compose.yml exec -T api php artisan migrate --force
+          docker compose --env-file .env -f infra/docker-compose.yml exec -T api php artisan db:seed --force
+          docker compose --env-file .env -f infra/docker-compose.yml exec -T api sh -ec 'mkdir -p storage/app/public/media && printf "nds backup restore drill fixture\n" > storage/app/public/media/restore-drill.txt'
 
       - name: Create and verify backup archive
         run: |
@@ -68,9 +68,9 @@ jobs:
 
       - name: Restore PostgreSQL into a separate database
         run: |
-          docker compose -f infra/docker-compose.yml exec -T postgres sh -ec 'createdb -U "$POSTGRES_USER" nds_restore'
-          docker compose -f infra/docker-compose.yml exec -T postgres sh -ec 'pg_restore --no-owner --no-privileges -U "$POSTGRES_USER" -d nds_restore' < "$RUNNER_TEMP/nds-restore/database.dump"
-          restored_migrations="$(docker compose -f infra/docker-compose.yml exec -T postgres sh -ec 'psql -U "$POSTGRES_USER" -d nds_restore -tAc "SELECT COUNT(*) FROM migrations"')"
+          docker compose --env-file .env -f infra/docker-compose.yml exec -T postgres sh -ec 'createdb -U "$POSTGRES_USER" nds_restore'
+          docker compose --env-file .env -f infra/docker-compose.yml exec -T postgres sh -ec 'pg_restore --no-owner --no-privileges -U "$POSTGRES_USER" -d nds_restore' < "$RUNNER_TEMP/nds-restore/database.dump"
+          restored_migrations="$(docker compose --env-file .env -f infra/docker-compose.yml exec -T postgres sh -ec 'psql -U "$POSTGRES_USER" -d nds_restore -tAc "SELECT COUNT(*) FROM migrations"')"
           printf 'Restored migration records: %s\n' "$restored_migrations"
           test "$(printf '%s' "$restored_migrations" | tr -d '[:space:]')" -gt 0
 
@@ -85,5 +85,5 @@ jobs:
       - name: Stop isolated containers
         if: always()
         run: |
-          docker compose -f infra/docker-compose.yml down -v --remove-orphans || true
+          docker compose --env-file .env -f infra/docker-compose.yml down -v --remove-orphans || true
           rm -f .env
