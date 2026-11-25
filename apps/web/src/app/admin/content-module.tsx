@@ -162,6 +162,8 @@ export default function ContentModule({ kind, label, permissions }: { kind: Cont
       setEnglishTitle(en?.title ?? "");
       setArabicSummary(ar?.summary ?? "");
       setEnglishSummary(en?.summary ?? "");
+      setArabicBody(typeof ar?.body?.content === "string" ? ar.body.content : "");
+      setEnglishBody(typeof en?.body?.content === "string" ? en.body.content : "");
       setRevisions([]);
       setNotice("تم إنشاء مسودة جديدة من الإصدار المحدد. المحتوى المنشور لم يتغير.");
       await refresh();
@@ -259,6 +261,10 @@ export default function ContentModule({ kind, label, permissions }: { kind: Cont
           <div className="content-translation-grid">
             <div dir="rtl"><h4>العربية</h4><label>العنوان<input value={arabicTitle} onChange={(event) => setArabicTitle(event.target.value)} /></label><label>الوصف<textarea rows={4} value={arabicSummary} onChange={(event) => setArabicSummary(event.target.value)} /></label></div>
             <div dir="ltr"><h4>English</h4><label>Title<input value={englishTitle} onChange={(event) => setEnglishTitle(event.target.value)} /></label><label>Summary<textarea rows={4} value={englishSummary} onChange={(event) => setEnglishSummary(event.target.value)} /></label></div>
+          </div>
+          <div className="content-translation-grid">
+            <div dir="rtl"><label>المحتوى التفصيلي<textarea rows={7} value={arabicBody} onChange={(event) => setArabicBody(event.target.value)} placeholder="اكتب محتوى السجل باللغة العربية..." /></label></div>
+            <div dir="ltr"><label>Detailed content<textarea rows={7} value={englishBody} onChange={(event) => setEnglishBody(event.target.value)} placeholder="Write the full content in English..." /></label></div>
           </div>
           {notice && <p className="content-notice" role="status">{notice}</p>}
           <div className="content-actions">

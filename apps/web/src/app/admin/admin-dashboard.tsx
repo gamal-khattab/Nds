@@ -409,6 +409,13 @@ export default function AdminDashboard({ userName, permissions }: { userName: st
                   <TranslationPanel locale="en" title="English" subtitle="English content" direction="ltr" valueTitle={englishTitle} valueSummary={englishSummary} onTitle={setEnglishTitle} onSummary={setEnglishSummary} />
                 </div>
                 <div className="editor-section">
+                  <div className="section-title-row"><div><h3>المحتوى التفصيلي</h3><p>أدخل محتوى الصفحة بالعربية والإنجليزية في نفس الشاشة.</p></div><span className="optional-label">PAGE BODY</span></div>
+                  <div className="translation-grid compact">
+                    <div className="seo-field" dir="rtl"><label>المحتوى — العربية</label><textarea rows={7} value={arabicBodyContent} onChange={(event) => setArabicBodyContent(event.target.value)} placeholder="اكتب محتوى الصفحة باللغة العربية..." /></div>
+                    <div className="seo-field" dir="ltr"><label>Page content — English</label><textarea rows={7} value={englishBodyContent} onChange={(event) => setEnglishBodyContent(event.target.value)} placeholder="Write the page content in English..." /></div>
+                  </div>
+                </div>
+                <div className="editor-section">
                   <div className="section-title-row"><div><h3>إعدادات الصفحة</h3><p>بيانات مستقلة لكل لغة لتحسين تجربة المستخدم ونتائج البحث.</p></div><span className="optional-label">SEO & METADATA</span></div>
                   <div className="translation-grid compact">
                     <div className="seo-field" dir="rtl"><label>عنوان SEO — العربية</label><input value={arabicSeoTitle} onChange={(event) => setArabicSeoTitle(event.target.value)} placeholder="عنوان SEO باللغة العربية" /><small>يظهر في نتائج البحث والمتصفح.</small></div>

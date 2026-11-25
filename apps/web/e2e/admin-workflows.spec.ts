@@ -34,6 +34,8 @@ test("page editor saves Arabic and English fields together through the BFF", asy
   await page.getByPlaceholder("Write a clear summary...").fill("English summary for the test page");
   await page.getByPlaceholder("Enter page title").fill("English test page");
   await page.getByPlaceholder("اكتب وصفًا واضحًا...").fill("وصف صفحة الاختبار");
+  await page.getByPlaceholder("اكتب محتوى الصفحة باللغة العربية...").fill("تفاصيل الصفحة العربية");
+  await page.getByPlaceholder("Write the page content in English...").fill("English page details");
   await page.getByRole("button", { name: /حفظ كمسودة/ }).click();
 
   await expect(page.getByText(/تم حفظ المسودة بنجاح/)).toBeVisible();
@@ -43,6 +45,8 @@ test("page editor saves Arabic and English fields together through the BFF", asy
   expect(captured.value?.translations.en.title).toBe("English test page");
   expect(captured.value?.translations.ar.summary).toBe("وصف صفحة الاختبار");
   expect(captured.value?.translations.en.summary).toBe("English summary for the test page");
+  expect(captured.value?.translations.ar.body.content).toBe("تفاصيل الصفحة العربية");
+  expect(captured.value?.translations.en.body.content).toBe("English page details");
 });
 
 test("content manager creates a bilingual service draft", async ({ page }) => {
@@ -67,15 +71,19 @@ test("content manager creates a bilingual service draft", async ({ page }) => {
   await page.getByPlaceholder("content-slug").fill("e2e-service");
   const translations = page.locator(".content-translation-grid");
   await translations.locator('[dir="rtl"] input').fill("خدمة اختبار");
-  await translations.locator('[dir="rtl"] textarea').fill("وصف الخدمة بالعربية");
+  await translations.locator('[dir="rtl"] textarea').nth(0).fill("وصف الخدمة بالعربية");
+  await translations.locator('[dir="rtl"] textarea').nth(1).fill("تفاصيل الخدمة بالعربية");
   await translations.locator('[dir="ltr"] input').fill("Test service");
-  await translations.locator('[dir="ltr"] textarea').fill("Service description in English");
+  await translations.locator('[dir="ltr"] textarea').nth(0).fill("Service description in English");
+  await translations.locator('[dir="ltr"] textarea').nth(1).fill("Detailed service content");
   await page.getByRole("button", { name: "حفظ المسودة", exact: true }).click();
 
   await expect(page.getByText("تم حفظ المسودة وتسجيل إصدار جديد.")).toBeVisible();
   expect(captured.value?.kind).toBe("service");
   expect(captured.value?.translations.ar.title).toBe("خدمة اختبار");
   expect(captured.value?.translations.en.title).toBe("Test service");
+  expect(captured.value?.translations.ar.body.content).toBe("تفاصيل الخدمة بالعربية");
+  expect(captured.value?.translations.en.body.content).toBe("Detailed service content");
 });
 
 test("media library uploads a file with bilingual alternative text", async ({ page }) => {
