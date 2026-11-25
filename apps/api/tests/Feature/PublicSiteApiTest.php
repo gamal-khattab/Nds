@@ -39,6 +39,7 @@ class PublicSiteApiTest extends TestCase
             'locale' => 'ar',
             'title' => 'حلول تقنية تصنع أثرًا',
             'summary' => 'محتوى الصفحة باللغة العربية.',
+            'body' => ['content' => 'تفاصيل الصفحة الرئيسية بالعربية.'],
             'seo_title' => 'عنوان محركات البحث بالعربية',
             'seo_description' => 'وصف محركات البحث بالعربية',
         ]);
@@ -51,6 +52,7 @@ class PublicSiteApiTest extends TestCase
         $this->getJson('/api/v1/public/site?market=sa&locale=ar')
             ->assertOk()
             ->assertJsonPath('data.hero.title', 'حلول تقنية تصنع أثرًا')
+            ->assertJsonPath('data.body_content', 'تفاصيل الصفحة الرئيسية بالعربية.')
             ->assertJsonPath('data.hero.seo_title', 'عنوان محركات البحث بالعربية')
             ->assertJsonPath('data.site_settings', [])
             ->assertJsonMissing(['title' => 'Technology that makes an impact']);

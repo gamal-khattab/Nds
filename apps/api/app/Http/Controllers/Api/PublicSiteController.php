@@ -49,6 +49,7 @@ class PublicSiteController extends Controller
                 'brand_name' => data_get($siteSettings, 'brand_name', data_get($body, 'brand_name', 'NDS Technology')),
                 'tagline' => data_get($siteSettings, 'tagline'),
                 'site_settings' => $siteSettings,
+                'body_content' => data_get($body, 'content', data_get($body, 'text')),
                 'navigation' => data_get($body, 'navigation', []),
                 'hero' => [
                     'eyebrow' => data_get($body, 'hero.eyebrow'),

@@ -102,6 +102,7 @@ export default async function LocalizedHomePage({ params }: PageProps) {
           <a className={styles.cta} href={hero.primary_cta_url}>{hero.primary_cta_label}</a>
         )}
       </section>
+      {site.body_content && <section className={styles.detailBody}>{site.body_content}</section>}
       <ContentSection id="services" title={locale === "ar" ? "خدماتنا وحلولنا" : "Services & Solutions"} items={services} market={market} locale={locale} collection="services" />
       <ContentSection id="industries" title={locale === "ar" ? "القطاعات التي نخدمها" : "Industries"} items={industries} market={market} locale={locale} collection="industries" />
       <ContentSection id="projects" title={locale === "ar" ? "مشروعات مختارة" : "Selected Projects"} items={projects} market={market} locale={locale} collection="projects" />

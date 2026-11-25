@@ -10,6 +10,7 @@ export interface PublicSiteContent {
   brand_name?: string;
   tagline?: string;
   navigation?: PublicNavigationItem[];
+  body_content?: string | null;
   hero?: {
     eyebrow?: string;
     title: string;

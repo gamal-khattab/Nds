@@ -172,8 +172,6 @@ export default function ContentModule({ kind, label, permissions }: { kind: Cont
       setEnglishSummary(en?.summary ?? "");
       setArabicBody(typeof ar?.body?.content === "string" ? ar.body.content : "");
       setEnglishBody(typeof en?.body?.content === "string" ? en.body.content : "");
-      setArabicBody(typeof ar?.body?.content === "string" ? ar.body.content : "");
-      setEnglishBody(typeof en?.body?.content === "string" ? en.body.content : "");
       setRevisions([]);
       setNotice("تم إنشاء مسودة جديدة من الإصدار المحدد. المحتوى المنشور لم يتغير.");
       await refresh();
