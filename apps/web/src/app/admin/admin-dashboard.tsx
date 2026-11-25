@@ -75,6 +75,8 @@ export default function AdminDashboard({ userName, permissions }: { userName: st
   const [englishSeoDescription, setEnglishSeoDescription] = useState("");
   const [arabicBody, setArabicBody] = useState<Record<string, unknown>>({});
   const [englishBody, setEnglishBody] = useState<Record<string, unknown>>({});
+  const [arabicBodyContent, setArabicBodyContent] = useState("");
+  const [englishBodyContent, setEnglishBodyContent] = useState("");
   const [previewLocale, setPreviewLocale] = useState<"ar" | "en">("ar");
   const [notice, setNotice] = useState("");
   const [showPreview, setShowPreview] = useState(false);
@@ -138,6 +140,8 @@ export default function AdminDashboard({ userName, permissions }: { userName: st
       setEnglishSeoDescription(english?.seo_description ?? "");
       setArabicBody(arabic?.body ?? {});
       setEnglishBody(english?.body ?? {});
+      setArabicBodyContent(typeof arabic?.body?.content === "string" ? arabic.body.content : "");
+      setEnglishBodyContent(typeof english?.body?.content === "string" ? english.body.content : "");
     } catch {
       setNotice("تعذر الاتصال بخدمة تحميل الصفحة.");
     }
@@ -160,6 +164,8 @@ export default function AdminDashboard({ userName, permissions }: { userName: st
     setEnglishSeoDescription("");
     setArabicBody({});
     setEnglishBody({});
+    setArabicBodyContent("");
+    setEnglishBodyContent("");
     setNotice("");
   }
 
@@ -185,8 +191,8 @@ export default function AdminDashboard({ userName, permissions }: { userName: st
       type: pageType,
       market_scope: marketScope,
       translations: {
-        ar: { title: arabicTitle, summary: arabicSummary, seo_title: arabicSeoTitle, seo_description: arabicSeoDescription, body: { ...arabicBody, hero: { ...((arabicBody.hero ?? {}) as Record<string, unknown>), eyebrow: "NDS TECHNOLOGY" } } },
-        en: { title: englishTitle, summary: englishSummary, seo_title: englishSeoTitle, seo_description: englishSeoDescription, body: { ...englishBody, hero: { ...((englishBody.hero ?? {}) as Record<string, unknown>), eyebrow: "NDS TECHNOLOGY" } } }
+        ar: { title: arabicTitle, summary: arabicSummary, seo_title: arabicSeoTitle, seo_description: arabicSeoDescription, body: { ...arabicBody, content: arabicBodyContent, hero: { ...((arabicBody.hero ?? {}) as Record<string, unknown>), eyebrow: "NDS TECHNOLOGY" } } },
+        en: { title: englishTitle, summary: englishSummary, seo_title: englishSeoTitle, seo_description: englishSeoDescription, body: { ...englishBody, content: englishBodyContent, hero: { ...((englishBody.hero ?? {}) as Record<string, unknown>), eyebrow: "NDS TECHNOLOGY" } } }
       }
     };
 
