@@ -285,7 +285,7 @@ test("publishing workspace schedules an approved page with an ISO timestamp", as
   await page.locator('input[type="datetime-local"]').fill("2026-12-01T10:30");
   await page.getByRole("button", { name: "جدولة", exact: true }).click();
 
-  await expect(page.locator(".publishing-detail-head").getByText("مجدول")).toBeVisible();
+  await expect(page.locator(".publishing-detail-head span.status-scheduled")).toHaveText("مجدول");
   expect(captured.value).toBeDefined();
   expect(captured.value?.publish_at).toMatch(/2026-12-01T/);
 });
