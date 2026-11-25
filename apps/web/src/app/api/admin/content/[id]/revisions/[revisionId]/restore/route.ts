@@ -8,5 +8,5 @@ export async function POST(_request: NextRequest, context: RouteContext) {
   if (!/^\d+$/.test(id) || !/^\d+$/.test(revisionId)) {
     return Response.json({ message: "Invalid content or revision id." }, { status: 400 });
   }
-  return forwardAdminApi(\`admin/content/\${id}/revisions/\${revisionId}/restore\`, "POST");
+  return forwardAdminApi("admin/content/" + id + "/revisions/" + revisionId + "/restore", "POST");
 }
