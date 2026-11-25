@@ -116,6 +116,39 @@ class AdminUserApiTest extends TestCase
         ])->assertUnprocessable()->assertJsonValidationErrors(['role_ids']);
     }
 
+
+    public function test_admin_with_role_assignment_permission_cannot_grant_super_admin_role(): void
+    {
+        $token = $this->actorWithPermissions(['users.view', 'users.create', 'users.assign_roles']);
+        $superAdmin = Role::query()->create(['name' => 'Super Admin', 'slug' => 'super-admin']);
+
+        $this->withToken($token)->postJson('/api/v1/admin/users', [
+            'name' => 'Escalated User',
+            'email' => 'escalated@example.test',
+            'password' => 'A-Very-Strong-Test-Password',
+            'role_ids' => [$superAdmin->id],
+        ])->assertForbidden();
+
+        $this->assertDatabaseMissing('users', ['email' => 'escalated@example.test']);
+    }
+
+    public function test_admin_cannot_escalate_an_existing_user_to_super_admin(): void
+    {
+        $token = $this->actorWithPermissions(['users.view', 'users.update', 'users.assign_roles']);
+        $superAdmin = Role::query()->create(['name' => 'Super Admin', 'slug' => 'super-admin']);
+        $target = User::query()->create([
+            'name' => 'Target User',
+            'email' => 'target-user@example.test',
+            'password' => Hash::make('Local-Test-Password-123!'),
+        ]);
+
+        $this->withToken($token)->patchJson('/api/v1/admin/users/'.$target->id, [
+            'role_ids' => [$superAdmin->id],
+        ])->assertForbidden();
+
+        $this->assertDatabaseMissing('role_user', ['user_id' => $target->id, 'role_id' => $superAdmin->id]);
+    }
+
     private function actorWithPermissions(array $slugs): string
     {
         $user = User::query()->create([

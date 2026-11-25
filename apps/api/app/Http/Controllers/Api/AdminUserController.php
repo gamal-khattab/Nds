@@ -56,6 +56,7 @@ class AdminUserController extends Controller
         ]);
 
         abort_unless($request->user()->hasPermission('users.assign_roles'), 403);
+        $this->ensureMayAssignSuperAdmin($request, $validated['role_ids']);
 
         $user = DB::transaction(function () use ($validated): User {
             $user = User::query()->create([
@@ -84,6 +85,7 @@ class AdminUserController extends Controller
 
         if (array_key_exists('role_ids', $validated)) {
             abort_unless($request->user()->hasPermission('users.assign_roles'), 403);
+            $this->ensureMayAssignSuperAdmin($request, $validated['role_ids']);
         }
 
         DB::transaction(function () use ($request, $user, $validated): void {
@@ -121,6 +123,19 @@ class AdminUserController extends Controller
         });
 
         return response()->json(['data' => $this->serializeUser($user->fresh('roles:id,name,slug'))]);
+    }
+
+    private function ensureMayAssignSuperAdmin(Request $request, array $roleIds): void
+    {
+        if (! $this->includesSuperAdmin($roleIds)) {
+            return;
+        }
+
+        abort_unless(
+            $request->user()->roles()->where('slug', 'super-admin')->exists(),
+            403,
+            'Only an existing super-admin can grant the super-admin role.'
+        );
     }
 
     private function includesSuperAdmin(array $roleIds): bool
