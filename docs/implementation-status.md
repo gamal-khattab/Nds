@@ -37,10 +37,10 @@ Last updated: 2026-11-25
 - Dynamic localized sitemap generation from every published page and all published service, industry, project and article detail URLs across their enabled market/locale combinations; robots policy excludes admin/API paths.
 - GitHub Actions workflows for SQLite and PostgreSQL API test suites, TypeScript/production build, Playwright browser checks and Docker image builds.
 
-## Latest verification (2026-11-24)
+## Latest verification (2026-11-25)
 
-- Current source branch: `main`; latest checked source commit: `543519433042a334b7e5450be90e9914d1388b7f`.
-- API run `45561348601` (API source unchanged in subsequent web-only commits): **57 tests passed, 209 assertions** on ephemeral SQLite and PostgreSQL 17. Coverage includes localized custom pages, published-page sitemap paths, safe revision restoration and home-page body delivery.
+- Current source branch: `main`; latest checked source commit: `2536d5c0e1f4e73b702b62833f0a6747f9214ba9`.
+- API run `45561596622`: **57 tests passed, 209 assertions** on ephemeral SQLite and PostgreSQL 17. Coverage includes localized custom pages, published-page sitemap paths, safe revision restoration and home-page body delivery.
 - Web run `45561484675`: TypeScript check and Next.js production build passed; **19/19 Playwright browser tests passed**, including the bilingual editor and authenticated revision-restore BFF coverage.
 - Docker run `45561596639` is validating Compose and building the Laravel API and Next.js standalone images. Compose validation passed; image builds are still running.
 - Earlier Web run `45471196859` passed **17/17** browser E2E checks after correcting admin navigation selectors. A subsequent custom-page route test exposed a Next.js dynamic segment name conflict; the route was moved into the existing `[collection]` segment and the corrected current-source run is the one above.
