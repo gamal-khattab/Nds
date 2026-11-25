@@ -42,7 +42,7 @@ Last updated: 2026-11-25
 - Current source branch: `main`; latest checked source commit: `2536d5c0e1f4e73b702b62833f0a6747f9214ba9`.
 - API run `45561596622`: **57 tests passed, 209 assertions** on ephemeral SQLite and PostgreSQL 17. Coverage includes localized custom pages, published-page sitemap paths, safe revision restoration and home-page body delivery.
 - Web run `45561484675`: TypeScript check and Next.js production build passed; **19/19 Playwright browser tests passed**, including the bilingual editor and authenticated revision-restore BFF coverage.
-- Docker run `45561596639` is validating Compose and building the Laravel API and Next.js standalone images. Compose validation passed; image builds are still running.
+- Docker run `45561596639`: Docker Compose configuration validation passed; Laravel API image build and Next.js standalone image build both passed.
 - Earlier Web run `45471196859` passed **17/17** browser E2E checks after correcting admin navigation selectors. A subsequent custom-page route test exposed a Next.js dynamic segment name conflict; the route was moved into the existing `[collection]` segment and the corrected current-source run is the one above.
 
 ## Verified on GitHub Actions
