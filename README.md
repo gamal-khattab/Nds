@@ -54,7 +54,7 @@ Compose builds PostgreSQL, the Laravel API (Apache), the Next.js standalone web 
 7. Seed roles and permissions (no admin user is created): `docker compose -f infra/docker-compose.yml exec api php artisan db:seed --force`.
 8. Provision the first Super Admin through the controlled process in [apps/api/README.md](apps/api/README.md).
 
-The stack exposes web on port 3000 and API on port 8000 by default. Place a production reverse proxy/load balancer with HTTPS, domain routing, request-size limits and security headers in front. Do not expose PostgreSQL publicly. Keep `.env` outside version control.
+The stack binds web on `127.0.0.1:3000` and API on `127.0.0.1:8000` by default so public traffic must pass through a reverse proxy. Set `WEB_BIND_IP` or `API_BIND_IP` only when a separately firewalled proxy/load balancer needs a different interface. Configure HTTPS, domain routing, request-size limits and HSTS at the TLS-terminating proxy. A host-level Caddy template is provided at [infra/Caddyfile.example](infra/Caddyfile.example); set `SITE_DOMAIN` and `API_DOMAIN` before using it. Do not expose PostgreSQL publicly. Keep `.env` outside version control.
 
 For local source development, follow [apps/api/README.md](apps/api/README.md) and run the Next.js dev server from `apps/web`.
 
@@ -63,7 +63,7 @@ For scheduled publishing locally, run `php artisan schedule:work` in the API dir
 ## Verification and deployment status
 - GitHub Actions verifies Laravel feature/unit tests on ephemeral SQLite and PostgreSQL 17, plus the Next.js TypeScript/production build and Playwright browser tests.
 - Latest verified API run: 57 tests and 209 assertions passed on both SQLite and PostgreSQL 17.
-- Web CI: TypeScript check, Next.js production build and **19/19 Playwright browser tests passed**.
+- Web CI: TypeScript check, Next.js production build and **19/19 Playwright browser tests passed** on the last fully verified baseline; the latest security-header regression check is included in the current source and is awaiting CI.
 - Docker Build CI: Compose validation, Laravel API image build and Next.js standalone image build all passed.
 - No production deployment, live browser acceptance test, production domain/TLS, secrets, backups or scheduler cron has been provisioned yet.
 - The first Super Admin must be provisioned through a controlled deployment process; no default administrator or password is seeded.

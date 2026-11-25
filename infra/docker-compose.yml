@@ -44,7 +44,7 @@ services:
       SANCTUM_STATEFUL_DOMAINS: ${SANCTUM_STATEFUL_DOMAINS:-localhost:3000,127.0.0.1:3000}
       SANCTUM_TOKEN_EXPIRATION: ${SANCTUM_TOKEN_EXPIRATION:-60}
     ports:
-      - "${API_PORT:-8000}:80"
+      - "${API_BIND_IP:-127.0.0.1}:${API_PORT:-8000}:80"
     volumes:
       - nds_tech_media:/var/www/html/storage/app/public
       - nds_tech_api_framework:/var/www/html/storage/framework
@@ -107,7 +107,7 @@ services:
       API_BASE_URL: http://api/api
       NEXT_PUBLIC_SITE_URL: ${NEXT_PUBLIC_SITE_URL:-http://localhost:3000}
     ports:
-      - "${WEB_PORT:-3000}:3000"
+      - "${WEB_BIND_IP:-127.0.0.1}:${WEB_PORT:-3000}:3000"
     depends_on:
       api:
         condition: service_healthy

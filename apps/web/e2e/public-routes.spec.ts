@@ -84,3 +84,13 @@ test("admin BFF rejects requests without a session cookie", async ({ request }) 
   const response = await request.get("/api/admin/pages");
   expect(response.status()).toBe(401);
 });
+
+
+test("public routes include baseline browser security headers", async ({ page }) => {
+  const response = await page.goto("/sa/en");
+  const headers = response?.headers() ?? {};
+  expect(headers["x-content-type-options"]).toBe("nosniff");
+  expect(headers["x-frame-options"]).toBe("DENY");
+  expect(headers["referrer-policy"]).toBe("strict-origin-when-cross-origin");
+  expect(headers["content-security-policy"]).toContain("frame-ancestors 'none'");
+});

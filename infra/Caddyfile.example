@@ -1,0 +1,26 @@
+# Host-level Caddy reverse-proxy template.
+# Set SITE_DOMAIN and API_DOMAIN in the Caddy service environment.
+# The Compose services bind to loopback by default; Caddy runs on the same host.
+
+{$SITE_DOMAIN} {
+    encode zstd gzip
+    header {
+        X-Content-Type-Options "nosniff"
+        X-Frame-Options "DENY"
+        Referrer-Policy "strict-origin-when-cross-origin"
+        Permissions-Policy "camera=(), microphone=(), geolocation=()"
+        Strict-Transport-Security "max-age=31536000"
+    }
+    reverse_proxy 127.0.0.1:3000
+}
+
+{$API_DOMAIN} {
+    encode zstd gzip
+    header {
+        X-Content-Type-Options "nosniff"
+        X-Frame-Options "DENY"
+        Referrer-Policy "strict-origin-when-cross-origin"
+        Strict-Transport-Security "max-age=31536000"
+    }
+    reverse_proxy 127.0.0.1:8000
+}
