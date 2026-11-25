@@ -30,7 +30,6 @@ const navigation: { key: SectionKey; label: string; icon: string; group: string 
   { key: "users", label: "المستخدمون والصلاحيات", icon: "♙", group: "إعدادات النظام" },
   { key: "publishing", label: "النشر والإصدارات", icon: "◷", group: "إعدادات النظام" },
   { key: "activity", label: "سجل النشاط", icon: "≋", group: "إعدادات النظام" },
-  { key: "settings", label: "إعدادات النظام", icon: "⚙", group: "إعدادات النظام" }
 ];
 
 const sectionDescriptions: Record<SectionKey, string> = {
@@ -48,7 +47,6 @@ const sectionDescriptions: Record<SectionKey, string> = {
   users: "أدر حسابات الفريق والأدوار ونطاقات الوصول.",
   publishing: "تابع دورة المراجعة والنشر والمواعيد والإصدارات السابقة.",
   activity: "راجع سجل الإجراءات والتعديلات التي تمت على الموقع.",
-  settings: "إعدادات الهوية والتكاملات والإشعارات وسلوك المنصة."
 };
 
 export default function AdminDashboard({ userName, permissions }: { userName: string; permissions: string[] }) {
@@ -83,7 +81,7 @@ export default function AdminDashboard({ userName, permissions }: { userName: st
 
   const filteredNavigation = useMemo(
     () => navigation.filter((item) => {
-      const requiredPermission = item.key === "overview" ? null : item.key === "leads" ? "leads.view" : item.key === "media" ? "media.view" : item.key === "users" ? "users.view" : item.key === "seo" ? "seo.view" : item.key === "markets" || item.key === "settings" ? "settings.view" : item.key === "activity" ? "activity.view" : ["services", "industries", "projects", "news"].includes(item.key) ? "content.view" : "pages.view";
+      const requiredPermission = item.key === "overview" ? null : item.key === "leads" ? "leads.view" : item.key === "media" ? "media.view" : item.key === "users" ? "users.view" : item.key === "seo" ? "seo.view" : item.key === "markets" ? "settings.view" : item.key === "activity" ? "activity.view" : ["services", "industries", "projects", "news"].includes(item.key) ? "content.view" : "pages.view";
       return (!requiredPermission || permissions.includes(requiredPermission)) && item.label.includes(search.trim());
     }),
     [search, permissions]
@@ -170,7 +168,7 @@ export default function AdminDashboard({ userName, permissions }: { userName: st
   }
 
   function selectSection(key: SectionKey) {
-    const requiredPermission = key === "overview" ? null : key === "leads" ? "leads.view" : key === "media" ? "media.view" : key === "users" ? "users.view" : key === "seo" ? "seo.view" : key === "markets" || key === "settings" ? "settings.view" : key === "activity" ? "activity.view" : ["services", "industries", "projects", "news"].includes(key) ? "content.view" : "pages.view";
+    const requiredPermission = key === "overview" ? null : key === "leads" ? "leads.view" : key === "media" ? "media.view" : key === "users" ? "users.view" : key === "seo" ? "seo.view" : key === "markets" ? "settings.view" : key === "activity" ? "activity.view" : ["services", "industries", "projects", "news"].includes(key) ? "content.view" : "pages.view";
     if (requiredPermission && !permissions.includes(requiredPermission)) return;
     setActive(key);
     setMenuOpen(false);
