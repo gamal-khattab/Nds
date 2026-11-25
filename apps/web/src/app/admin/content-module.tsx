@@ -13,7 +13,7 @@ type ContentItem = {
   market_scope: Array<"sa" | "eg">;
   source_entry_id?: number | null;
   publish_slug?: string | null;
-  translations: Array<{ locale: string; title: string; summary?: string }>;
+  translations: Array<{ locale: string; title: string; summary?: string; body?: Record<string, unknown> | null }>;
 };
 
 const statusLabels: Record<ContentStatus, string> = {
@@ -34,6 +34,8 @@ export default function ContentModule({ kind, label, permissions }: { kind: Cont
   const [englishTitle, setEnglishTitle] = useState("");
   const [arabicSummary, setArabicSummary] = useState("");
   const [englishSummary, setEnglishSummary] = useState("");
+  const [arabicBody, setArabicBody] = useState("");
+  const [englishBody, setEnglishBody] = useState("");
   const [status, setStatus] = useState<ContentStatus>("draft");
   const [scheduleAt, setScheduleAt] = useState("");
   const [loading, setLoading] = useState(true);
@@ -72,6 +74,8 @@ export default function ContentModule({ kind, label, permissions }: { kind: Cont
     setEnglishTitle("");
     setArabicSummary("");
     setEnglishSummary("");
+    setArabicBody("");
+    setEnglishBody("");
     setStatus("draft");
     setScheduleAt("");
     setNotice("");
@@ -95,6 +99,8 @@ export default function ContentModule({ kind, label, permissions }: { kind: Cont
       setEnglishTitle(en?.title ?? "");
       setArabicSummary(ar?.summary ?? "");
       setEnglishSummary(en?.summary ?? "");
+      setArabicBody(typeof ar?.body?.content === "string" ? ar.body.content : "");
+      setEnglishBody(typeof en?.body?.content === "string" ? en.body.content : "");
       setRevisionsLoading(true);
       try {
         const historyResponse = await fetch(`/api/admin/content/${id}/revisions`);
@@ -131,6 +137,8 @@ export default function ContentModule({ kind, label, permissions }: { kind: Cont
       setEnglishTitle(en?.title ?? "");
       setArabicSummary(ar?.summary ?? "");
       setEnglishSummary(en?.summary ?? "");
+      setArabicBody(typeof ar?.body?.content === "string" ? ar.body.content : "");
+      setEnglishBody(typeof en?.body?.content === "string" ? en.body.content : "");
       setRevisions([]);
       setScheduleAt("");
       setNotice("تم إنشاء نسخة مسودة مستقلة. المحتوى المنشور لم يتغير.");
@@ -164,6 +172,8 @@ export default function ContentModule({ kind, label, permissions }: { kind: Cont
       setEnglishSummary(en?.summary ?? "");
       setArabicBody(typeof ar?.body?.content === "string" ? ar.body.content : "");
       setEnglishBody(typeof en?.body?.content === "string" ? en.body.content : "");
+      setArabicBody(typeof ar?.body?.content === "string" ? ar.body.content : "");
+      setEnglishBody(typeof en?.body?.content === "string" ? en.body.content : "");
       setRevisions([]);
       setNotice("تم إنشاء مسودة جديدة من الإصدار المحدد. المحتوى المنشور لم يتغير.");
       await refresh();
@@ -190,8 +200,8 @@ export default function ContentModule({ kind, label, permissions }: { kind: Cont
           slug: slug.trim(),
           market_scope: marketScope,
           translations: {
-            ar: { title: arabicTitle, summary: arabicSummary },
-            en: { title: englishTitle, summary: englishSummary }
+            ar: { title: arabicTitle, summary: arabicSummary, body: { content: arabicBody } },
+            en: { title: englishTitle, summary: englishSummary, body: { content: englishBody } }
           }
         })
       });
