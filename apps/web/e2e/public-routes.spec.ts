@@ -94,3 +94,21 @@ test("public routes include baseline browser security headers", async ({ page })
   expect(headers["referrer-policy"]).toBe("strict-origin-when-cross-origin");
   expect(headers["content-security-policy"]).toContain("frame-ancestors 'none'");
 });
+
+
+test("users-only administrator can enter the dashboard without unrelated module permissions", async ({ page, context }) => {
+  await context.addCookies([{
+    name: "nds_admin_session",
+    value: "e2e-user-only-token",
+    domain: "127.0.0.1",
+    path: "/",
+    httpOnly: true,
+    secure: false,
+    sameSite: "Lax"
+  }]);
+  const response = await page.goto("/admin");
+  expect(response?.status()).toBe(200);
+  await expect(page.getByText("نظرة عامة على الموقع")).toBeVisible();
+  await expect(page.getByText("المستخدمون والصلاحيات", { exact: true })).toBeVisible();
+  await expect(page.getByText("صفحات الموقع", { exact: true })).toHaveCount(0);
+});

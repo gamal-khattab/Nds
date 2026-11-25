@@ -41,15 +41,18 @@ const mockApi = createServer((request, response) => {
   if (url.pathname === "/api/v1/auth/me" && request.method === "GET") {
     if (!token.startsWith("e2e-")) return json(response, 401, { message: "Unauthenticated." });
     const isSuperAdmin = token === "e2e-super-admin-token";
+    const isUserOnly = token === "e2e-user-only-token";
     const permissions = isSuperAdmin
       ? superAdminPermissions
-      : ["pages.view", "pages.create", "pages.update", "pages.submit_review", "content.view"];
+      : isUserOnly
+        ? ["users.view"]
+        : ["pages.view", "pages.create", "pages.update", "pages.submit_review", "content.view"];
     return json(response, 200, {
       data: {
-        id: isSuperAdmin ? 1 : 2,
-        name: isSuperAdmin ? "E2E Super Admin" : "E2E Content Manager",
-        email: isSuperAdmin ? "admin@example.test" : "editor@example.test",
-        roles: [isSuperAdmin ? "super-admin" : "content-manager"],
+        id: isSuperAdmin ? 1 : isUserOnly ? 3 : 2,
+        name: isSuperAdmin ? "E2E Super Admin" : isUserOnly ? "E2E User Viewer" : "E2E Content Manager",
+        email: isSuperAdmin ? "admin@example.test" : isUserOnly ? "users@example.test" : "editor@example.test",
+        roles: [isSuperAdmin ? "super-admin" : isUserOnly ? "user-viewer" : "content-manager"],
         permissions
       }
     });
