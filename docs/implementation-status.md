@@ -41,10 +41,10 @@ Last updated: 2026-11-25
 
 ## Latest verification (2026-11-25)
 
-- Current source branch: `main`; latest checked source commit before this status update: `42eef50a388f367152affff12c165cb1dea79812`.
-- API run `45599966120`: **60 tests passed, 220 assertions** on ephemeral SQLite and PostgreSQL 17. Coverage includes bilingual page/content APIs, revision restore, scheduled revision snapshots and super-admin safeguards.
-- Web run `45600249359`: TypeScript check and Next.js production build passed; **21/21 Playwright browser tests passed**, including security-header checks, users-only dashboard access, bilingual editing, media upload, redirects, settings, activity and revision BFF forwarding. The subsequent settings-navigation cleanup has a separate Web CI run in progress.
-- Docker run `45600249263`: Docker Compose configuration validation passed; Laravel API image build and Next.js standalone image build both passed. The loopback binding/Caddy configuration was included in this run.
+- Current source branch: `main`; latest checked source commit before this status update: `cb8ee927b9cd30626e4b2dc14474c8b2a8110b25`.
+- API run `45650990866`: **62 tests passed, 224 assertions** on ephemeral SQLite and PostgreSQL 17. Added regression coverage blocks unauthorized assignment of the `super-admin` role during both user creation and updates.
+- Web run `45651938032`: TypeScript check and Next.js production build passed; **23/23 Playwright browser tests passed**. Added authenticated browser coverage for the full page submit-review → approve → publish path and ISO-timestamp scheduling.
+- Docker run `45651375634`: Docker Compose configuration validation passed; Laravel API image build and Next.js standalone image build both passed. A newer source run `45651938048` is rebuilding both images after the CMS workflow changes.
 - Earlier Web run `45471196859` passed **17/17** browser E2E checks after correcting admin navigation selectors. A subsequent custom-page route test exposed a Next.js dynamic segment name conflict; the route was moved into the existing `[collection]` segment and the corrected current-source run is the one above.
 
 ## Verified on GitHub Actions
@@ -59,19 +59,19 @@ Last updated: 2026-11-25
 - Compose defines PostgreSQL, API, web and a dedicated scheduler, with persistent database/media/runtime volumes and health checks.
 - Migrations and seeding remain explicit operator actions; container startup does not mutate the database.
 - An operator-run backup script exports PostgreSQL and uploaded media into a timestamped archive and writes a SHA-256 checksum; off-host encryption/retention remain deployment responsibilities.
-- A dedicated GitHub Actions Backup Restore Drill workflow now starts isolated Compose services, creates a backup, verifies its checksum, restores PostgreSQL into a separate database and restores a media fixture; its first run is pending.
+- A dedicated GitHub Actions Backup Restore Drill run `45651798578` passed using the operator-facing `ops/restore.sh`: it started isolated Compose services, created a backup, verified its SHA-256 sidecar, restored PostgreSQL into a separate database and restored a media fixture. No production data was involved.
 - Compose's host-published web/API ports default to loopback; the Caddy template assumes Caddy runs on the same host and must be configured with real domain names before use.
-- Twenty-one Playwright E2E checks are authored and **21/21 passed** in Web CI: thirteen public/authentication/permission checks and eight authenticated admin workflow checks. They cover bilingual page/content body submissions, media upload, redirects, market settings, activity, publishing history, security headers and authenticated revision-restore BFF forwarding. Full UI journeys for review/approval/publish/schedule/restore still need broader end-to-end coverage.
+- Twenty-three Playwright E2E checks are authored and **23/23 passed** in Web CI: thirteen public/authentication/permission checks and ten authenticated admin workflow checks. They cover bilingual page/content body submissions, media upload, redirects, market settings, activity, revision BFF forwarding, page review/approval/publishing and scheduling. Full content-collection publishing journeys and permission-boundary checks across every module still need broader end-to-end coverage.
 
 ## Still required before production
 - Live PostgreSQL provisioning, backups, deployment, domain/TLS, environment secrets and operational monitoring.
 - Secure first Super Admin provisioning in the deployment environment; no default administrator or password is seeded.
 - Configure and monitor the dedicated Compose scheduler service, including timezone, process restart policy and alerting.
-- Expand browser E2E coverage to the complete review/approval/publish/schedule/restore lifecycle and permission boundaries across all modules.
+- Expand browser E2E coverage to content-collection review/approval/publish/schedule/restore and permission boundaries across all modules; page publishing and scheduling browser paths now have coverage.
 - General System Settings (integrations, notification channels, maintenance controls and global defaults) are not implemented; market/locale brand settings are implemented separately. The misleading duplicate navigation entry has been removed.
 - Advanced per-page SEO controls (custom canonical URL, index/follow directives, structured data and Open Graph authoring); current pages support localized SEO title/description and canonical route metadata.
 - Secure expiring previews for unpublished content, configurable contact-form fields/notifications, timezone-aware editorial scheduling and market-scoped role permissions remain open.
-- Run an isolated restore drill for the generated PostgreSQL + media backup bundle; the backup script is authored but has not been validated against a live container stack.
+- The backup and restore scripts passed an isolated PostgreSQL + media recovery drill. A staging restore rehearsal, encrypted off-host retention and production restore procedure still require deployment infrastructure.
 - Finish permissions-aware UI states for every administration section; unfinished sections must not be presented as live functionality.
 
 ## Deployment and data safety
