@@ -47,9 +47,9 @@ export default function PublishingModule({ permissions }: { permissions: string[
   const canArchive = permissions.includes("pages.archive");
   const canCreate = permissions.includes("pages.create");
 
-  async function loadPages() {
+  async function loadPages(clearNotice = true) {
     setLoading(true);
-    setNotice("");
+    if (clearNotice) setNotice("");
     try {
       const query = new URLSearchParams({ per_page: "100" });
       if (statusFilter !== "all") query.set("status", statusFilter);
@@ -105,7 +105,7 @@ export default function PublishingModule({ permissions }: { permissions: string[
         throw new Error(errors ?? "تعذر تنفيذ الإجراء.");
       }
       setNotice("تم تنفيذ الإجراء بنجاح.");
-      await loadPages();
+      await loadPages(false);
       if (payload.data) await loadRevisions(payload.data as PageRecord);
     } catch (error) {
       setNotice(error instanceof Error ? error.message : "تعذر تنفيذ الإجراء.");
@@ -125,7 +125,7 @@ export default function PublishingModule({ permissions }: { permissions: string[
       if (!response.ok) throw new Error(payload.message ?? "تعذرت استعادة الإصدار كمسودة.");
       const draft = payload.data as PageRecord;
       setNotice("تم إنشاء مسودة جديدة من الإصدار المحدد. النسخة المنشورة لم تتغير.");
-      await loadPages();
+      await loadPages(false);
       await loadRevisions(draft);
     } catch (error) {
       setNotice(error instanceof Error ? error.message : "تعذرت استعادة الإصدار.");
