@@ -101,7 +101,7 @@ class PublishScheduledContent extends Command
                     'content_entry_id' => $scheduled->id,
                     'version' => $version,
                     'status' => 'published',
-                    'snapshot' => $scheduled->toArray(),
+                    'snapshot' => $scheduled->load('translations')->toArray(),
                     'created_by' => null,
                     'created_at' => now(),
                 ]);
