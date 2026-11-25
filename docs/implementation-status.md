@@ -25,7 +25,8 @@ Last updated: 2026-11-25
 - Media library with protected upload/list/delete, localized alt text/captions, MIME and size checks, generated storage paths, SHA-256 checksum and image dimensions.
 - Role and permission catalog with server-side authorization policies.
 - Administrator directory, user creation, role assignment and protected role updates.
-- Super-admin protections: prevent self-removal of super-admin access and prevent demoting the last super-admin.
+- Super-admin protections: prevent self-removal of super-admin access and prevent demoting the last super-admin; demotions are serialized with a database row lock to prevent concurrent requests from removing the final administrator.
+- Dashboard access checks recognize every implemented module permission, including users, SEO, settings and activity; a duplicate System Settings navigation placeholder was removed instead of presenting market settings as a separate general-settings module.
 - Responsive dashboard modules for pages, content collections, media, leads, users/roles, bilingual navigation/footer editing, SEO redirects, market settings, activity log, and a dedicated publishing workspace with status filters, workflow actions, scheduling, page revision inspection and content-entry revision history with actor, timestamp, status and immutable JSON snapshots.
 - Page and content revision restoration is permission-protected and creates a fresh draft from the selected immutable snapshot; the currently published page/content and live URL remain unchanged until the restored draft passes review, approval and publishing.
 - Overview dashboard metrics are loaded from permission-scoped API aggregates: page/content states, leads, translation completeness, scheduled publishing queue and latest audit activity; sample KPI/activity data has been removed.
@@ -33,16 +34,17 @@ Last updated: 2026-11-25
 - Redirect manager supports protected create/list/activate/deactivate/delete actions for validated 301/302 rules. Public middleware checks active rules before rendering localized pages.
 - Market settings are independently stored per market and locale, including brand name, tagline, contact details and social links. The public API resolves the matching settings only; the localized public footer now renders configured email, phone, address and social links.
 - Administrative mutation requests are recorded with actor, route/action, affected resource context, response status and timestamp; access to the audit viewer is permission-protected.
-- Approved pages and content entries can be scheduled. A Laravel scheduler command promotes due content, preserves current published versions until replacement time, records revisions and emits audit events.
+- Approved pages and content entries can be scheduled. A Laravel scheduler command promotes due content, preserves current published versions until replacement time, records revisions including the full Arabic/English translation snapshot, and emits audit events.
 - Dynamic localized sitemap generation from every published page and all published service, industry, project and article detail URLs across their enabled market/locale combinations; robots policy excludes admin/API paths.
+- Baseline web security headers are set by Next.js (content-type, frame, referrer, permissions and a restrictive partial CSP policy). Docker Compose binds web/API published ports to loopback by default; a host-level Caddy HTTPS/reverse-proxy template is included.
 - GitHub Actions workflows for SQLite and PostgreSQL API test suites, TypeScript/production build, Playwright browser checks and Docker image builds.
 
 ## Latest verification (2026-11-25)
 
-- Current source branch: `main`; latest checked source commit: `a6ad44b25a0b74850c5e9b592940b41efa673d29`.
-- API run `45561596622`: **57 tests passed, 209 assertions** on ephemeral SQLite and PostgreSQL 17. Coverage includes localized custom pages, published-page sitemap paths, safe revision restoration and home-page body delivery.
-- Web run `45561484675`: TypeScript check and Next.js production build passed; **19/19 Playwright browser tests passed**, including the bilingual editor and authenticated revision-restore BFF coverage.
-- Docker run `45561596639`: Docker Compose configuration validation passed; Laravel API image build and Next.js standalone image build both passed.
+- Current source branch: `main`; latest checked source commit before this status update: `42eef50a388f367152affff12c165cb1dea79812`.
+- API run `45599966120`: **60 tests passed, 220 assertions** on ephemeral SQLite and PostgreSQL 17. Coverage includes bilingual page/content APIs, revision restore, scheduled revision snapshots and super-admin safeguards.
+- Web run `45600249359`: TypeScript check and Next.js production build passed; **21/21 Playwright browser tests passed**, including security-header checks, users-only dashboard access, bilingual editing, media upload, redirects, settings, activity and revision BFF forwarding. The subsequent settings-navigation cleanup has a separate Web CI run in progress.
+- Docker run `45600249263`: Docker Compose configuration validation passed; Laravel API image build and Next.js standalone image build both passed. The loopback binding/Caddy configuration was included in this run.
 - Earlier Web run `45471196859` passed **17/17** browser E2E checks after correcting admin navigation selectors. A subsequent custom-page route test exposed a Next.js dynamic segment name conflict; the route was moved into the existing `[collection]` segment and the corrected current-source run is the one above.
 
 ## Verified on GitHub Actions
@@ -57,14 +59,18 @@ Last updated: 2026-11-25
 - Compose defines PostgreSQL, API, web and a dedicated scheduler, with persistent database/media/runtime volumes and health checks.
 - Migrations and seeding remain explicit operator actions; container startup does not mutate the database.
 - An operator-run backup script exports PostgreSQL and uploaded media into a timestamped archive and writes a SHA-256 checksum; off-host encryption/retention remain deployment responsibilities.
-- Nineteen Playwright E2E checks are authored and **19/19 passed** in Web CI: eleven public/authentication/permission checks and eight authenticated admin workflow checks. They cover bilingual page/content body submissions, media upload, redirects, market settings, activity, publishing history and authenticated revision-restore BFF forwarding. Full UI journeys for review/approval/publish/schedule/restore still need broader end-to-end coverage.
+- A dedicated GitHub Actions Backup Restore Drill workflow now starts isolated Compose services, creates a backup, verifies its checksum, restores PostgreSQL into a separate database and restores a media fixture; its first run is pending.
+- Compose's host-published web/API ports default to loopback; the Caddy template assumes Caddy runs on the same host and must be configured with real domain names before use.
+- Twenty-one Playwright E2E checks are authored and **21/21 passed** in Web CI: thirteen public/authentication/permission checks and eight authenticated admin workflow checks. They cover bilingual page/content body submissions, media upload, redirects, market settings, activity, publishing history, security headers and authenticated revision-restore BFF forwarding. Full UI journeys for review/approval/publish/schedule/restore still need broader end-to-end coverage.
 
 ## Still required before production
 - Live PostgreSQL provisioning, backups, deployment, domain/TLS, environment secrets and operational monitoring.
 - Secure first Super Admin provisioning in the deployment environment; no default administrator or password is seeded.
 - Configure and monitor the dedicated Compose scheduler service, including timezone, process restart policy and alerting.
 - Expand browser E2E coverage to the complete review/approval/publish/schedule/restore lifecycle and permission boundaries across all modules.
+- General System Settings (integrations, notification channels, maintenance controls and global defaults) are not implemented; market/locale brand settings are implemented separately. The misleading duplicate navigation entry has been removed.
 - Advanced per-page SEO controls (custom canonical URL, index/follow directives, structured data and Open Graph authoring); current pages support localized SEO title/description and canonical route metadata.
+- Secure expiring previews for unpublished content, configurable contact-form fields/notifications, timezone-aware editorial scheduling and market-scoped role permissions remain open.
 - Run an isolated restore drill for the generated PostgreSQL + media backup bundle; the backup script is authored but has not been validated against a live container stack.
 - Finish permissions-aware UI states for every administration section; unfinished sections must not be presented as live functionality.
 

@@ -1,0 +1,89 @@
+name: Backup Restore Drill
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "apps/api/**"
+      - "infra/docker-compose.yml"
+      - "ops/backup.sh"
+      - ".github/workflows/backup-restore-ci.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  backup-restore:
+    name: Backup and restore PostgreSQL plus uploaded media
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Start isolated PostgreSQL and API containers
+        run: |
+          cat > .env <<'EOF'
+          APP_ENV=production
+          APP_KEY=base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=
+          LOG_LEVEL=warning
+          NEXT_PUBLIC_SITE_URL=http://localhost:3000
+          WEB_APP_ORIGIN=http://localhost:3000
+          API_PUBLIC_URL=http://localhost:8000
+          SANCTUM_STATEFUL_DOMAINS=localhost:3000,127.0.0.1:3000
+          POSTGRES_DB=nds_tech
+          POSTGRES_USER=nds
+          POSTGRES_PASSWORD=ci-only-backup-restore-password
+          WEB_BIND_IP=127.0.0.1
+          WEB_PORT=3000
+          API_BIND_IP=127.0.0.1
+          API_PORT=8000
+          EOF
+          docker compose -f infra/docker-compose.yml up -d --build postgres api
+
+      - name: Migrate, seed and create a media fixture
+        run: |
+          for attempt in $(seq 1 30); do
+            if docker compose -f infra/docker-compose.yml exec -T api php artisan about >/dev/null 2>&1; then
+              break
+            fi
+            sleep 2
+          done
+          docker compose -f infra/docker-compose.yml exec -T api php artisan migrate --force
+          docker compose -f infra/docker-compose.yml exec -T api php artisan db:seed --force
+          docker compose -f infra/docker-compose.yml exec -T api sh -ec 'mkdir -p storage/app/public/media && printf "nds backup restore drill fixture\n" > storage/app/public/media/restore-drill.txt'
+
+      - name: Create and verify backup archive
+        run: |
+          export BACKUP_DIR="$RUNNER_TEMP/nds-backups"
+          bash ops/backup.sh
+          archive="$(find "$BACKUP_DIR" -maxdepth 1 -name 'nds-tech-*.tar.gz' -print -quit)"
+          test -n "$archive"
+          (cd "$BACKUP_DIR" && sha256sum -c "$(basename "$archive").sha256")
+          mkdir -p "$RUNNER_TEMP/nds-restore"
+          tar -xzf "$archive" -C "$RUNNER_TEMP/nds-restore"
+          test -s "$RUNNER_TEMP/nds-restore/database.dump"
+          test -s "$RUNNER_TEMP/nds-restore/media.tar.gz"
+          echo "BACKUP_ARCHIVE=$archive" >> "$GITHUB_ENV"
+
+      - name: Restore PostgreSQL into a separate database
+        run: |
+          docker compose -f infra/docker-compose.yml exec -T postgres sh -ec 'createdb -U "$POSTGRES_USER" nds_restore'
+          docker compose -f infra/docker-compose.yml exec -T postgres sh -ec 'pg_restore --no-owner --no-privileges -U "$POSTGRES_USER" -d nds_restore' < "$RUNNER_TEMP/nds-restore/database.dump"
+          restored_migrations="$(docker compose -f infra/docker-compose.yml exec -T postgres sh -ec 'psql -U "$POSTGRES_USER" -d nds_restore -tAc "SELECT COUNT(*) FROM migrations"')"
+          printf 'Restored migration records: %s\n' "$restored_migrations"
+          test "$(printf '%s' "$restored_migrations" | tr -d '[:space:]')" -gt 0
+
+      - name: Restore and verify uploaded media
+        run: |
+          mkdir -p "$RUNNER_TEMP/nds-restore/media"
+          tar -xzf "$RUNNER_TEMP/nds-restore/media.tar.gz" -C "$RUNNER_TEMP/nds-restore/media"
+          test -s "$RUNNER_TEMP/nds-restore/media/media/restore-drill.txt"
+          grep -q "nds backup restore drill fixture" "$RUNNER_TEMP/nds-restore/media/media/restore-drill.txt"
+          echo "PostgreSQL and media restore drill passed."
+
+      - name: Stop isolated containers
+        if: always()
+        run: |
+          docker compose -f infra/docker-compose.yml down -v --remove-orphans || true
+          rm -f .env
