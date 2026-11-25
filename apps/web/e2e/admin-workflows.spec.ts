@@ -254,7 +254,7 @@ test("publishing workflow submits, approves and publishes a page through the adm
 });
 
 test("publishing workspace schedules an approved page with an ISO timestamp", async ({ page }) => {
-  let captured: Record<string, any> | null = null;
+  const captured: { value: Record<string, any> | undefined } = { value: undefined };
   const record = () => ({
     id: 82,
     slug: "scheduled-workflow-page",
@@ -268,8 +268,8 @@ test("publishing workspace schedules an approved page with an ISO timestamp", as
     const request = route.request();
     const url = new URL(request.url());
     if (request.method() === "POST" && url.pathname.endsWith("/schedule")) {
-      captured = request.postDataJSON();
-      await route.fulfill({ json: { data: { ...record(), status: "scheduled", published_at: captured?.publish_at } } });
+      captured.value = request.postDataJSON();
+      await route.fulfill({ json: { data: { ...record(), status: "scheduled", published_at: captured.value?.publish_at } } });
       return;
     }
     if (url.pathname.endsWith("/revisions")) {
@@ -286,8 +286,8 @@ test("publishing workspace schedules an approved page with an ISO timestamp", as
   await page.getByRole("button", { name: "جدولة", exact: true }).click();
 
   await expect(page.locator(".publishing-detail-head").getByText("مجدول")).toBeVisible();
-  expect(captured).not.toBeNull();
-  expect(captured?.publish_at).toMatch(/2026-12-01T/);
+  expect(captured.value).toBeDefined();
+  expect(captured.value?.publish_at).toMatch(/2026-12-01T/);
 });
 
 test("publishing workspace loads a page and its immutable revision snapshot", async ({ page }) => {
