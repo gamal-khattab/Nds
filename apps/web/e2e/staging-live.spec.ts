@@ -35,7 +35,7 @@ test.describe("live staging acceptance", () => {
     await expect(page.getByText("المستخدمون والصلاحيات", { exact: true })).toBeVisible();
   });
 
-  test("Content Manager is restricted from user administration", async ({ page, request }) => {
+  test("Content Manager is restricted from user administration", async ({ page }) => {
     const email = process.env.STAGING_CONTENT_MANAGER_EMAIL;
     const password = process.env.STAGING_CONTENT_MANAGER_PASSWORD;
     test.skip(!email || !password, "Provision staging Content Manager credentials in the staging GitHub Environment.");
@@ -46,8 +46,8 @@ test.describe("live staging acceptance", () => {
     await expect(page).toHaveURL(/\/admin$/);
     await expect(page.getByText("صفحات الموقع", { exact: true })).toBeVisible();
     await expect(page.getByText("المستخدمون والصلاحيات", { exact: true })).toHaveCount(0);
-    const usersResponse = await page.request.get("/api/admin/users");
-    expect(usersResponse.status()).toBe(403);
+    const usersStatus = await page.evaluate(async () => (await fetch("/api/admin/users")).status);
+    expect(usersStatus).toBe(403);
   });
   test("admin login page is served and exposes credential inputs", async ({ page }) => {
     const response = await page.goto("/admin/login");
