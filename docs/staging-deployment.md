@@ -12,6 +12,10 @@ Create a GitHub Environment named `staging` and configure:
 | `STAGING_DEPLOY_USER` | Secret | Dedicated non-root deploy user |
 | `STAGING_SSH_PRIVATE_KEY` | Secret | Private key for that deploy user |
 | `STAGING_KNOWN_HOSTS` | Secret | Pinned SSH host-key line(s), obtained and verified out of band |
+| `STAGING_SUPER_ADMIN_EMAIL` | Secret | Existing staging Super Admin account for real browser login |
+| `STAGING_SUPER_ADMIN_PASSWORD` | Secret | Password for that staging Super Admin |
+| `STAGING_CONTENT_MANAGER_EMAIL` | Secret | Existing staging Content Manager account for permission testing |
+| `STAGING_CONTENT_MANAGER_PASSWORD` | Secret | Password for that staging Content Manager |
 | `STAGING_BASE_URL` | Variable | Public HTTPS origin of the staging website |
 
 The workflow pins the deploy to a full commit SHA, uses strict SSH host-key checking, and expects a pre-provisioned checkout at `/opt/nds-tech-staging`. Do not disable host-key verification or use a shared production SSH key.
@@ -61,7 +65,7 @@ Do not launch production until all are true:
 - Backup and restore have been rehearsed against an isolated staging target, and off-host backup retention is verified.
 - TLS, DNS, security headers, logs, monitoring, alerting, rate limits and rollback procedure are reviewed.
 
-The automated live-browser suite verifies public route rendering and the admin login form. It does not log in as an administrator or replace the role-specific acceptance checklist above.
+The automated live-browser suite verifies all four public routes, signs in using the real Super Admin and Content Manager staging accounts, confirms dashboard access, and checks that the Content Manager cannot open user administration (including an expected HTTP 403 from the protected BFF endpoint). It still does not replace hands-on testing of every CMS workflow listed above.
 
 ## Rollback
 
