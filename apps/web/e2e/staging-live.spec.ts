@@ -1,5 +1,7 @@
 import { expect, test } from "@playwright/test";
 
+test.skip(!process.env.PLAYWRIGHT_BASE_URL, "Live staging acceptance runs only after a staging deployment.");
+
 const routes = [
   { path: "/sa/ar", locale: "ar", market: "sa" },
   { path: "/sa/en", locale: "en", market: "sa" },
