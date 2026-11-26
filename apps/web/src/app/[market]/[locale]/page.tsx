@@ -41,7 +41,20 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     return {
       title: result.data.hero?.seo_title || result.data.hero?.title || result.data.brand_name || "NDS Technology",
       description: result.data.hero?.seo_description || result.data.hero?.summary,
-      alternates: { canonical: `/${market}/${locale}` }
+      alternates: { canonical: `/${market}/${locale}` },
+      openGraph: {
+        type: "website",
+        siteName: result.data.brand_name || "NDS Technology",
+        locale: locale === "ar" ? "ar_AR" : "en_US",
+        url: `/${market}/${locale}`,
+        title: result.data.hero?.seo_title || result.data.hero?.title || result.data.brand_name || "NDS Technology",
+        description: result.data.hero?.seo_description || result.data.hero?.summary
+      },
+      twitter: {
+        card: "summary",
+        title: result.data.hero?.seo_title || result.data.hero?.title || "NDS Technology",
+        description: result.data.hero?.seo_description || result.data.hero?.summary
+      }
     };
   }
 

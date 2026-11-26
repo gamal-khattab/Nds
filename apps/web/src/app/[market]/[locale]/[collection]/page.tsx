@@ -69,7 +69,20 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return {
     title: resolved.page.seo_title || resolved.page.title,
     description: resolved.page.seo_description || resolved.page.summary || undefined,
-    alternates: { canonical: "/" + resolved.market + "/" + resolved.locale + "/" + resolved.page.slug }
+    alternates: { canonical: "/" + resolved.market + "/" + resolved.locale + "/" + resolved.page.slug },
+    openGraph: {
+      type: "website",
+      siteName: resolved.page.brand_name || "NDS Technology",
+      locale: resolved.locale === "ar" ? "ar_AR" : "en_US",
+      url: "/" + resolved.market + "/" + resolved.locale + "/" + resolved.page.slug,
+      title: resolved.page.seo_title || resolved.page.title,
+      description: resolved.page.seo_description || resolved.page.summary || undefined
+    },
+    twitter: {
+      card: "summary",
+      title: resolved.page.seo_title || resolved.page.title,
+      description: resolved.page.seo_description || resolved.page.summary || undefined
+    }
   };
 }
 

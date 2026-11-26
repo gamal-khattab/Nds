@@ -3,8 +3,22 @@ import { headers } from "next/headers";
 import "./globals.css";
 
 export const metadata: Metadata = {
+  ...(process.env.NEXT_PUBLIC_SITE_URL
+    ? { metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL) }
+    : {}),
   title: "NDS Technology | Digital Solutions",
-  description: "Technology, software and digital transformation solutions across Saudi Arabia and Egypt."
+  description: "Technology, software and digital transformation solutions across Saudi Arabia and Egypt.",
+  openGraph: {
+    type: "website",
+    siteName: "NDS Technology",
+    title: "NDS Technology | Digital Solutions",
+    description: "Technology, software and digital transformation solutions across Saudi Arabia and Egypt."
+  },
+  twitter: {
+    card: "summary",
+    title: "NDS Technology | Digital Solutions",
+    description: "Technology, software and digital transformation solutions across Saudi Arabia and Egypt."
+  }
 };
 
 export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
