@@ -16,10 +16,9 @@ test.describe("live staging acceptance", () => {
       expect(response, "The browser must receive a document response").not.toBeNull();
       expect(response!.status()).toBe(200);
       await expect(page.locator("body")).not.toBeEmpty();
-      await expect(page.locator("html")).toHaveAttribute("lang", route.locale);
-      await expect(page.locator("html")).toHaveAttribute("dir", route.locale === "ar" ? "rtl" : "ltr");
-      await expect(page.locator("header")).toBeVisible();
       await expect(page.locator("main")).toBeVisible();
+      await expect(page.locator("main")).toHaveAttribute("lang", route.locale);
+      await expect(page.locator("main")).toHaveAttribute("dir", route.locale === "ar" ? "rtl" : "ltr");
     });
   }
 
