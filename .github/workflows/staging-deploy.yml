@@ -1,0 +1,141 @@
+name: Staging Deploy and Acceptance
+
+on:
+  workflow_dispatch:
+    inputs:
+      deploy_sha:
+        description: "Commit SHA to deploy (defaults to the workflow commit)"
+        required: false
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: nds-tech-staging
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Deploy application to isolated staging host
+    runs-on: ubuntu-latest
+    environment: staging
+    timeout-minutes: 35
+    steps:
+      - name: Validate deployment configuration
+        env:
+          STAGING_HOST: ${{ secrets.STAGING_DEPLOY_HOST }}
+          STAGING_USER: ${{ secrets.STAGING_DEPLOY_USER }}
+          STAGING_KEY: ${{ secrets.STAGING_SSH_PRIVATE_KEY }}
+          STAGING_KNOWN_HOSTS: ${{ secrets.STAGING_KNOWN_HOSTS }}
+          DEPLOY_SHA: ${{ inputs.deploy_sha || github.sha }}
+        run: |
+          set -Eeuo pipefail
+          for name in STAGING_HOST STAGING_USER STAGING_KEY STAGING_KNOWN_HOSTS DEPLOY_SHA; do
+            if [[ -z "${!name}" ]]; then
+              echo "::error::Missing required staging setting: $name"
+              exit 1
+            fi
+          done
+          [[ "$DEPLOY_SHA" =~ ^[0-9a-f]{40}$ ]] || { echo "::error::deploy_sha must be a full 40-character SHA"; exit 1; }
+
+      - name: Configure strict SSH host verification
+        env:
+          STAGING_KEY: ${{ secrets.STAGING_SSH_PRIVATE_KEY }}
+          STAGING_KNOWN_HOSTS: ${{ secrets.STAGING_KNOWN_HOSTS }}
+        run: |
+          set -Eeuo pipefail
+          install -d -m 700 ~/.ssh
+          printf '%s\n' "$STAGING_KEY" > ~/.ssh/nds_staging
+          chmod 600 ~/.ssh/nds_staging
+          printf '%s\n' "$STAGING_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          chmod 600 ~/.ssh/known_hosts
+
+      - name: Deploy pinned commit and run server-side smoke checks
+        env:
+          STAGING_HOST: ${{ secrets.STAGING_DEPLOY_HOST }}
+          STAGING_USER: ${{ secrets.STAGING_DEPLOY_USER }}
+          DEPLOY_SHA: ${{ inputs.deploy_sha || github.sha }}
+        run: |
+          set -Eeuo pipefail
+          ssh -i ~/.ssh/nds_staging -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes "$STAGING_USER@$STAGING_HOST" "DEPLOY_SHA='$DEPLOY_SHA' bash -s" <<'REMOTE'
+          set -Eeuo pipefail
+          DEPLOY_DIR=/opt/nds-tech-staging
+          cd "$DEPLOY_DIR"
+          git fetch --prune origin
+          git cat-file -e "$DEPLOY_SHA^{commit}"
+          git checkout --detach "$DEPLOY_SHA"
+
+          compose() {
+            docker compose --env-file .env -f infra/docker-compose.yml "$@"
+          }
+
+          if compose ps --status running --services | grep -qx postgres &&
+             compose ps --status running --services | grep -qx api; then
+            BACKUP_DIR=/var/backups/nds-tech-staging bash ops/backup.sh
+          fi
+
+          compose config --quiet
+          compose up -d --build
+          compose exec -T api php artisan migrate --force
+          compose exec -T api php artisan db:seed --force
+
+          for attempt in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:8000/api/v1/health >/dev/null &&
+               curl -fsS http://127.0.0.1:3000/sa/en >/dev/null; then
+              break
+            fi
+            if [ "$attempt" -eq 30 ]; then
+              compose ps
+              compose logs --tail=120
+              exit 1
+            fi
+            sleep 5
+          done
+
+          for route in /sa/ar /sa/en /eg/ar /eg/en /admin/login; do
+            status="$(curl -sS -o /dev/null -w '%{http_code}' "http://127.0.0.1:3000$route")"
+            case "$status" in
+              200|301|302) printf 'PASS %s HTTP %s\n' "$route" "$status" ;;
+              *) printf 'FAIL %s HTTP %s\n' "$route" "$status"; exit 1 ;;
+            esac
+          done
+          curl -fsS http://127.0.0.1:8000/api/v1/health
+          printf '\nSTAGING_DEPLOY_SHA=%s\n' "$DEPLOY_SHA"
+          REMOTE
+
+  browser-acceptance:
+    name: Live browser acceptance against staging
+    needs: deploy
+    runs-on: ubuntu-latest
+    environment: staging
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.deploy_sha || github.sha }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: apps/web/package-lock.json
+      - name: Install browser test dependencies
+        working-directory: apps/web
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+      - name: Run live public-site and admin-login acceptance tests
+        working-directory: apps/web
+        env:
+          PLAYWRIGHT_BASE_URL: ${{ vars.STAGING_BASE_URL }}
+        run: |
+          test -n "$PLAYWRIGHT_BASE_URL" || { echo "::error::Set STAGING_BASE_URL in the staging GitHub Environment"; exit 1; }
+          npx playwright test e2e/staging-live.spec.ts
+      - name: Upload browser evidence on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: staging-playwright-failure
+          path: apps/web/test-results/
+          if-no-files-found: ignore
+          retention-days: 7
