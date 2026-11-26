@@ -1,0 +1,82 @@
+import { expect, test, type Page } from "@playwright/test";
+
+async function signIn(page: Page, token = "e2e-super-admin-token") {
+  await page.context().addCookies([{
+    name: "nds_admin_session",
+    value: token,
+    domain: "127.0.0.1",
+    path: "/",
+    httpOnly: true,
+    secure: false,
+    sameSite: "Lax"
+  }]);
+  await page.goto("/admin");
+  await expect(page.getByText("نظرة عامة على الموقع")).toBeVisible();
+}
+
+test("service content moves through review, approval and publication", async ({ page }) => {
+  let status = "draft";
+  const entry = () => ({
+    id: 92,
+    kind: "service",
+    slug: "e2e-publishing-service",
+    status,
+    market_scope: ["sa", "eg"],
+    translations: [
+      { locale: "ar", title: "خدمة دورة النشر", summary: "وصف الخدمة", body: { content: "تفاصيل الخدمة" } },
+      { locale: "en", title: "Publishing workflow service", summary: "Service summary", body: { content: "Service details" } }
+    ]
+  });
+
+  await page.route("**/api/admin/content**", async (route) => {
+    const request = route.request();
+    const url = new URL(request.url());
+
+    if (request.method() === "POST") {
+      const action = url.pathname.split("/").pop();
+      const transitions: Record<string, string> = {
+        "submit-review": "in_review",
+        approve: "approved",
+        publish: "published"
+      };
+      if (action && transitions[action]) status = transitions[action];
+      await route.fulfill({ json: { data: entry() } });
+      return;
+    }
+
+    if (url.pathname.endsWith("/revisions")) {
+      await route.fulfill({ json: { data: [{ id: 1, version: 1, status, snapshot: entry(), created_at: "2026-11-26T08:00:00Z" }] } });
+      return;
+    }
+
+    if (url.pathname.endsWith("/92")) {
+      await route.fulfill({ json: { data: entry() } });
+      return;
+    }
+
+    await route.fulfill({ json: { data: [entry()], current_page: 1, per_page: 50, total: 1, last_page: 1 } });
+  });
+
+  await signIn(page);
+  await page.getByText("الخدمات والحلول", { exact: true }).click();
+  await page.getByRole("button", { name: /خدمة دورة النشر/ }).click();
+
+  await page.getByRole("button", { name: "إرسال للمراجعة" }).click();
+  await expect(page.getByText("تم إرسال المحتوى للمراجعة.")).toBeVisible();
+
+  await page.getByRole("button", { name: "اعتماد", exact: true }).click();
+  await expect(page.getByText("تم اعتماد المحتوى.")).toBeVisible();
+
+  await page.getByRole("button", { name: "نشر الآن" }).click();
+  await expect(page.getByText("تم نشر المحتوى.")).toBeVisible();
+  expect(status).toBe("published");
+});
+
+test("a restricted account only sees modules allowed by its permissions", async ({ page }) => {
+  await signIn(page, "e2e-user-only-token");
+
+  await expect(page.getByText("المستخدمون والصلاحيات", { exact: true })).toBeVisible();
+  await expect(page.getByText("صفحات الموقع", { exact: true })).toHaveCount(0);
+  await expect(page.getByText("الخدمات والحلول", { exact: true })).toHaveCount(0);
+  await expect(page.getByText("مكتبة الوسائط", { exact: true })).toHaveCount(0);
+});
