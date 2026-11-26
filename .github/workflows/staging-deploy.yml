@@ -128,8 +128,18 @@ jobs:
         working-directory: apps/web
         env:
           PLAYWRIGHT_BASE_URL: ${{ vars.STAGING_BASE_URL }}
+          STAGING_SUPER_ADMIN_EMAIL: ${{ secrets.STAGING_SUPER_ADMIN_EMAIL }}
+          STAGING_SUPER_ADMIN_PASSWORD: ${{ secrets.STAGING_SUPER_ADMIN_PASSWORD }}
+          STAGING_CONTENT_MANAGER_EMAIL: ${{ secrets.STAGING_CONTENT_MANAGER_EMAIL }}
+          STAGING_CONTENT_MANAGER_PASSWORD: ${{ secrets.STAGING_CONTENT_MANAGER_PASSWORD }}
         run: |
-          test -n "$PLAYWRIGHT_BASE_URL" || { echo "::error::Set STAGING_BASE_URL in the staging GitHub Environment"; exit 1; }
+          set -Eeuo pipefail
+          for name in PLAYWRIGHT_BASE_URL STAGING_SUPER_ADMIN_EMAIL STAGING_SUPER_ADMIN_PASSWORD STAGING_CONTENT_MANAGER_EMAIL STAGING_CONTENT_MANAGER_PASSWORD; do
+            if [[ -z "${!name}" ]]; then
+              echo "::error::Missing required staging acceptance setting: $name"
+              exit 1
+            fi
+          done
           npx playwright test e2e/staging-live.spec.ts
       - name: Upload browser evidence on failure
         if: failure()
