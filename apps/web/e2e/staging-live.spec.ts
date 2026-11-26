@@ -22,6 +22,33 @@ test.describe("live staging acceptance", () => {
     });
   }
 
+  test("Super Admin can authenticate and open the real dashboard", async ({ page }) => {
+    const email = process.env.STAGING_SUPER_ADMIN_EMAIL;
+    const password = process.env.STAGING_SUPER_ADMIN_PASSWORD;
+    test.skip(!email || !password, "Provision staging Super Admin credentials in the staging GitHub Environment.");
+    await page.goto("/admin/login");
+    await page.getByLabel("البريد الإلكتروني").fill(email!);
+    await page.getByLabel("كلمة المرور").fill(password!);
+    await page.getByRole("button", { name: "تسجيل الدخول" }).click();
+    await expect(page).toHaveURL(/\/admin$/);
+    await expect(page.getByText("نظرة عامة على الموقع")).toBeVisible();
+    await expect(page.getByText("المستخدمون والصلاحيات", { exact: true })).toBeVisible();
+  });
+
+  test("Content Manager is restricted from user administration", async ({ page, request }) => {
+    const email = process.env.STAGING_CONTENT_MANAGER_EMAIL;
+    const password = process.env.STAGING_CONTENT_MANAGER_PASSWORD;
+    test.skip(!email || !password, "Provision staging Content Manager credentials in the staging GitHub Environment.");
+    await page.goto("/admin/login");
+    await page.getByLabel("البريد الإلكتروني").fill(email!);
+    await page.getByLabel("كلمة المرور").fill(password!);
+    await page.getByRole("button", { name: "تسجيل الدخول" }).click();
+    await expect(page).toHaveURL(/\/admin$/);
+    await expect(page.getByText("صفحات الموقع", { exact: true })).toBeVisible();
+    await expect(page.getByText("المستخدمون والصلاحيات", { exact: true })).toHaveCount(0);
+    const usersResponse = await page.request.get("/api/admin/users");
+    expect(usersResponse.status()).toBe(403);
+  });
   test("admin login page is served and exposes credential inputs", async ({ page }) => {
     const response = await page.goto("/admin/login");
     expect(response).not.toBeNull();
