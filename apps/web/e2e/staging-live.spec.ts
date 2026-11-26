@@ -1,6 +1,5 @@
 import { expect, test } from "@playwright/test";
 
-test.skip(!process.env.PLAYWRIGHT_BASE_URL, "Live staging acceptance runs only after a staging deployment.");
 
 const routes = [
   { path: "/sa/ar", locale: "ar", market: "sa" },
@@ -10,6 +9,7 @@ const routes = [
 ] as const;
 
 test.describe("live staging acceptance", () => {
+  test.skip(!process.env.PLAYWRIGHT_BASE_URL, "Live staging acceptance runs only after a staging deployment.");
   for (const route of routes) {
     test(`renders the published ${route.market.toUpperCase()} / ${route.locale.toUpperCase()} homepage`, async ({ page }) => {
       const response = await page.goto(route.path);
