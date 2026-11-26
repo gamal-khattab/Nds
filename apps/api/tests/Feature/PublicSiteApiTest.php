@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\ContentEntry;
 use App\Models\Page;
+use App\Models\SiteSetting;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -197,6 +198,40 @@ class PublicSiteApiTest extends TestCase
             ->assertOk()
             ->assertJsonFragment(['path' => '/sa/ar/about-us'])
             ->assertJsonFragment(['path' => '/sa/en/about-us']);
+    }
+
+
+    public function test_homepage_resolves_all_four_market_locale_combinations_without_cross_leakage(): void
+    {
+        $page = Page::query()->create([
+            'slug' => 'home',
+            'type' => 'home',
+            'status' => 'published',
+            'market_scope' => ['sa', 'eg'],
+            'published_at' => now(),
+        ]);
+        $page->translations()->create(['locale' => 'ar', 'title' => 'الرئيسية العربية', 'summary' => 'ملخص عربي']);
+        $page->translations()->create(['locale' => 'en', 'title' => 'English homepage', 'summary' => 'English summary']);
+
+        foreach ([
+            ['market' => 'sa', 'locale' => 'ar', 'brand' => 'NDS Saudi Arabic', 'title' => 'الرئيسية العربية'],
+            ['market' => 'sa', 'locale' => 'en', 'brand' => 'NDS Saudi English', 'title' => 'English homepage'],
+            ['market' => 'eg', 'locale' => 'ar', 'brand' => 'NDS Egypt Arabic', 'title' => 'الرئيسية العربية'],
+            ['market' => 'eg', 'locale' => 'en', 'brand' => 'NDS Egypt English', 'title' => 'English homepage'],
+        ] as $case) {
+            SiteSetting::query()->create([
+                'market' => $case['market'],
+                'locale' => $case['locale'],
+                'settings' => ['brand_name' => $case['brand']],
+            ]);
+
+            $this->getJson('/api/v1/public/site?market='.$case['market'].'&locale='.$case['locale'])
+                ->assertOk()
+                ->assertJsonPath('data.hero.title', $case['title'])
+                ->assertJsonPath('data.brand_name', $case['brand'])
+                ->assertJsonPath('meta.market', $case['market'])
+                ->assertJsonPath('meta.locale', $case['locale']);
+        }
     }
 
 }

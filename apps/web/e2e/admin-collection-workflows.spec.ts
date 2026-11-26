@@ -80,3 +80,36 @@ test("a restricted account only sees modules allowed by its permissions", async 
   await expect(page.getByText("الخدمات والحلول", { exact: true })).toHaveCount(0);
   await expect(page.getByText("مكتبة الوسائط", { exact: true })).toHaveCount(0);
 });
+
+
+test("dashboard roles are enforced by the API, not only by hidden navigation", async ({ page }) => {
+  const addSession = async (token: string) => {
+    await page.context().clearCookies();
+    await page.context().addCookies([{
+      name: "nds_admin_session",
+      value: token,
+      domain: "127.0.0.1",
+      path: "/",
+      httpOnly: true,
+      secure: false,
+      sameSite: "Lax"
+    }]);
+    await page.goto("/admin");
+    await expect(page.getByText("نظرة عامة على الموقع")).toBeVisible();
+  };
+
+  await addSession("e2e-super-admin-token");
+  expect((await page.request.get("/api/admin/pages")).status()).toBe(200);
+  expect((await page.request.get("/api/admin/content")).status()).toBe(200);
+  expect((await page.request.get("/api/admin/users")).status()).toBe(200);
+
+  await addSession("e2e-content-manager-token");
+  expect((await page.request.get("/api/admin/pages")).status()).toBe(200);
+  expect((await page.request.get("/api/admin/content")).status()).toBe(200);
+  expect((await page.request.get("/api/admin/users")).status()).toBe(403);
+
+  await addSession("e2e-user-only-token");
+  expect((await page.request.get("/api/admin/users")).status()).toBe(200);
+  expect((await page.request.get("/api/admin/pages")).status()).toBe(403);
+  expect((await page.request.get("/api/admin/content")).status()).toBe(403);
+});

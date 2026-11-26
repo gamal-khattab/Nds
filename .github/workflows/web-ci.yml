@@ -20,8 +20,9 @@ concurrency:
 
 jobs:
   verify:
-    name: TypeScript and production build
+    name: TypeScript, production build and browser E2E
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     defaults:
       run:
         working-directory: apps/web
@@ -38,7 +39,14 @@ jobs:
         run: npx tsc --noEmit
       - name: Build Next.js
         run: npm run build
+      - name: Cache Playwright Chromium
+        id: playwright-cache
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: ${{ runner.os }}-playwright-chromium-${{ hashFiles('apps/web/package.json') }}
       - name: Install Playwright browser
-        run: npx playwright install --with-deps chromium
+        if: steps.playwright-cache.outputs.cache-hit != 'true'
+        run: npx playwright install chromium
       - name: Run browser end-to-end tests
         run: npm run test:e2e

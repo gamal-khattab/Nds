@@ -45,4 +45,32 @@ class AdminDashboardApiTest extends TestCase
             ->assertJsonPath('data.leads', null)
             ->assertJsonPath('data.media', null);
     }
+
+    public function test_users_only_role_receives_only_user_dashboard_metrics(): void
+    {
+        $user = User::query()->create([
+            'name' => 'Users Only Viewer',
+            'email' => 'users-only-dashboard@example.test',
+            'password' => Hash::make('Local-Test-Password-123!'),
+        ]);
+        $role = Role::query()->create(['name' => 'Users Only Role', 'slug' => 'users-only-dashboard-role']);
+        $permission = Permission::query()->create([
+            'name' => 'users.view',
+            'slug' => 'users.view',
+            'module' => 'users',
+        ]);
+        $role->permissions()->attach($permission);
+        $user->roles()->attach($role);
+
+        $this->withToken($user->createToken('users-only-dashboard')->plainTextToken)
+            ->getJson('/api/v1/admin/dashboard/overview')
+            ->assertOk()
+            ->assertJsonPath('data.pages', null)
+            ->assertJsonPath('data.content', null)
+            ->assertJsonPath('data.leads', null)
+            ->assertJsonPath('data.media', null)
+            ->assertJsonPath('data.users.total', 1)
+            ->assertJsonPath('data.activity', []);
+    }
+
 }

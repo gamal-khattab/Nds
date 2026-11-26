@@ -18,6 +18,35 @@ const mockApi = createServer((request, response) => {
   const url = new URL(request.url ?? "/", "http://127.0.0.1:8999");
   const token = (request.headers.authorization ?? "").replace(/^Bearer\s+/i, "");
 
+
+  if (url.pathname === "/api/v1/public/site" && request.method === "GET") {
+    const market = url.searchParams.get("market");
+    const locale = url.searchParams.get("locale");
+    if (!["sa", "eg"].includes(market) || !["ar", "en"].includes(locale)) {
+      return json(response, 422, { message: "Unsupported market or locale." });
+    }
+    const marketName = market === "sa" ? "Saudi Arabia" : "Egypt";
+    const localizedTitle = locale === "ar"
+      ? (market === "sa" ? "حلولنا في السعودية" : "حلولنا في مصر")
+      : (market === "sa" ? "Our solutions in Saudi Arabia" : "Our solutions in Egypt");
+    return json(response, 200, {
+      data: {
+        brand_name: market === "sa" ? "NDS Saudi" : "NDS Egypt",
+        tagline: marketName,
+        navigation: [],
+        hero: {
+          title: localizedTitle,
+          summary: locale === "ar" ? "محتوى عربي خاص بالسوق المحدد." : "English content for the selected market.",
+          seo_title: localizedTitle,
+          seo_description: locale === "ar" ? "وصف عربي." : "English description."
+        },
+        site_settings: {},
+        footer_text: locale === "ar" ? "© إن دي إس" : "© NDS"
+      },
+      meta: { market, locale }
+    });
+  }
+
   if (url.pathname.startsWith("/api/v1/public/pages/") && request.method === "GET") {
     const slug = decodeURIComponent(url.pathname.split("/").pop() ?? "");
     if (slug !== "about-us") return json(response, 404, { message: "Page not found." });
@@ -56,6 +85,30 @@ const mockApi = createServer((request, response) => {
         permissions
       }
     });
+  }
+
+
+  if (request.method === "GET" && url.pathname.startsWith("/api/v1/admin/")) {
+    if (!token.startsWith("e2e-")) return json(response, 401, { message: "Unauthenticated." });
+    const isSuperAdmin = token === "e2e-super-admin-token";
+    const isUserOnly = token === "e2e-user-only-token";
+    const permissions = isSuperAdmin
+      ? superAdminPermissions
+      : isUserOnly
+        ? ["users.view"]
+        : ["pages.view", "pages.create", "pages.update", "pages.submit_review", "content.view"];
+    const modulePermissions = [
+      { path: "/api/v1/admin/pages", permission: "pages.view" },
+      { path: "/api/v1/admin/content", permission: "content.view" },
+      { path: "/api/v1/admin/users", permission: "users.view" }
+    ];
+    const required = modulePermissions.find((item) => url.pathname.startsWith(item.path))?.permission;
+    if (required && !permissions.includes(required)) {
+      return json(response, 403, { message: "Forbidden." });
+    }
+    if (required) {
+      return json(response, 200, { data: [], current_page: 1, per_page: 50, total: 0, last_page: 1 });
+    }
   }
 
   const pageRestoreMatch = url.pathname.match(/^\/api\/v1\/admin\/pages\/(\d+)\/revisions\/(\d+)\/restore$/);

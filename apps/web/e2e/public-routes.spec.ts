@@ -14,6 +14,15 @@ for (const route of localizedRoutes) {
     await expect(main).toHaveAttribute("lang", route.locale);
     await expect(main).toHaveAttribute("dir", route.direction);
     await expect(main).toBeVisible();
+    const marketName = route.path.startsWith("/sa/") ? "NDS Saudi" : "NDS Egypt";
+    const otherMarketName = route.path.startsWith("/sa/") ? "NDS Egypt" : "NDS Saudi";
+    const expectedTitle = route.locale === "ar"
+      ? (route.path.startsWith("/sa/") ? "حلولنا في السعودية" : "حلولنا في مصر")
+      : (route.path.startsWith("/sa/") ? "Our solutions in Saudi Arabia" : "Our solutions in Egypt");
+    await expect(main.getByRole("heading", { level: 1, name: expectedTitle })).toBeVisible();
+    await expect(main.locator("header a").first()).toContainText(marketName);
+    await expect(main).not.toContainText(otherMarketName);
+    await expect(main).not.toContainText(route.locale === "ar" ? "Our solutions" : "حلولنا في");
   });
 }
 

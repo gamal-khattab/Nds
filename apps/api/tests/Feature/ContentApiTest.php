@@ -195,4 +195,43 @@ class ContentApiTest extends TestCase
 
         return $user->createToken('content-test')->plainTextToken;
     }
+
+    public function test_public_content_matrix_returns_the_requested_locale_for_both_markets(): void
+    {
+        $entry = ContentEntry::query()->create([
+            'kind' => 'service',
+            'slug' => 'market-aware-service',
+            'status' => 'published',
+            'market_scope' => ['sa', 'eg'],
+            'published_at' => now(),
+        ]);
+        $entry->translations()->create(['locale' => 'ar', 'title' => 'خدمة إقليمية', 'summary' => 'وصف عربي']);
+        $entry->translations()->create(['locale' => 'en', 'title' => 'Regional service', 'summary' => 'English summary']);
+
+        foreach ([
+            ['market' => 'sa', 'locale' => 'ar', 'title' => 'خدمة إقليمية'],
+            ['market' => 'sa', 'locale' => 'en', 'title' => 'Regional service'],
+            ['market' => 'eg', 'locale' => 'ar', 'title' => 'خدمة إقليمية'],
+            ['market' => 'eg', 'locale' => 'en', 'title' => 'Regional service'],
+        ] as $case) {
+            $this->getJson('/api/v1/public/services/market-aware-service?market='.$case['market'].'&locale='.$case['locale'])
+                ->assertOk()
+                ->assertJsonPath('data.title', $case['title'])
+                ->assertJsonPath('meta.market', $case['market'])
+                ->assertJsonPath('meta.locale', $case['locale']);
+        }
+
+        $saOnly = ContentEntry::query()->create([
+            'kind' => 'service',
+            'slug' => 'sa-only-service',
+            'status' => 'published',
+            'market_scope' => ['sa'],
+            'published_at' => now(),
+        ]);
+        $saOnly->translations()->create(['locale' => 'ar', 'title' => 'خدمة سعودية فقط', 'summary' => 'سعودية']);
+        $saOnly->translations()->create(['locale' => 'en', 'title' => 'Saudi-only service', 'summary' => 'Saudi']);
+
+        $this->getJson('/api/v1/public/services/sa-only-service?market=eg&locale=ar')->assertNotFound();
+    }
+
 }
