@@ -1,4 +1,4 @@
-import { getApiV1Url } from "@/lib/admin-session";
+import { getApiV1Url, getClientIpHeaders } from "@/lib/admin-session";
 
 export async function POST(request: Request) {
   const endpoint = getApiV1Url("public/contact");
@@ -14,7 +14,7 @@ export async function POST(request: Request) {
   try {
     const response = await fetch(endpoint, {
       method: "POST",
-      headers: { Accept: "application/json", "Content-Type": "application/json" },
+      headers: { Accept: "application/json", "Content-Type": "application/json", ...getClientIpHeaders(request) },
       body: JSON.stringify(body),
       cache: "no-store"
     });

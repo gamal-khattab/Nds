@@ -23,6 +23,13 @@ export function getApiV1Url(path: string): string | null {
   return `${base}/api/v1/${normalizedPath}`;
 }
 
+/** Passes the visitor address to the API so rate limits apply per client. */
+export function getClientIpHeaders(request: Request): Record<string, string> {
+  // The last entry is the one appended by our own reverse proxy; earlier ones are client-controlled.
+  const clientIp = request.headers.get("x-forwarded-for")?.split(",").pop()?.trim();
+  return clientIp ? { "X-Forwarded-For": clientIp } : {};
+}
+
 export async function getAdminSession(): Promise<AdminSessionUser | null> {
   const token = (await cookies()).get(ADMIN_SESSION_COOKIE)?.value;
   const endpoint = getApiV1Url("auth/me");

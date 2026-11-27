@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { ADMIN_SESSION_COOKIE, getApiV1Url } from "@/lib/admin-session";
+import { ADMIN_SESSION_COOKIE, getApiV1Url, getClientIpHeaders } from "@/lib/admin-session";
 
 export async function POST(request: NextRequest) {
   const endpoint = getApiV1Url("auth/login");
@@ -26,7 +26,7 @@ export async function POST(request: NextRequest) {
   try {
     const response = await fetch(endpoint, {
       method: "POST",
-      headers: { Accept: "application/json", "Content-Type": "application/json" },
+      headers: { Accept: "application/json", "Content-Type": "application/json", ...getClientIpHeaders(request) },
       body: JSON.stringify({ ...credentials, device_name: "nds-admin-web" }),
       cache: "no-store"
     });
