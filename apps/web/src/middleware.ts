@@ -43,7 +43,8 @@ export async function middleware(request: NextRequest) {
       url.searchParams.set("path", redirectPath);
       const response = await fetch(url, {
         headers: { Accept: "application/json" },
-        cache: "no-store"
+        cache: "no-store",
+        signal: AbortSignal.timeout(2000)
       });
 
       if (response.ok) {

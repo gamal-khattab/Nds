@@ -3,8 +3,10 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Support\DraftLink;
 use App\Models\Page;
 use App\Models\PageRevision;
+use Closure;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -191,6 +193,7 @@ class AdminPageController extends Controller
 
         $publishedPage = DB::transaction(function () use ($page, $request): Page {
             $draft = Page::query()->lockForUpdate()->findOrFail($page->id);
+            $this->assertStatus($draft, 'approved');
 
             if ($draft->source_page_id) {
                 $source = Page::query()->lockForUpdate()->findOrFail($draft->source_page_id);
@@ -255,48 +258,48 @@ class AdminPageController extends Controller
     {
         Gate::authorize('archive', $page);
 
-        if ($page->status === 'archived') {
-            throw new ConflictHttpException('This page is already archived.');
-        }
-
-        $page->update(['status' => 'archived', 'updated_by' => $request->user()->id]);
-        $this->createRevision($page, $request->user()->id);
-
-        return response()->json(['data' => $page->fresh('translations')]);
+        return $this->moveTo($request, $page, ['draft', 'in_review', 'approved', 'scheduled', 'published'], fn () => ['status' => 'archived']);
     }
 
     public function returnToDraft(Request $request, Page $page): JsonResponse
     {
         Gate::authorize('approve', $page);
-        if (! in_array($page->status, ['in_review', 'approved'], true)) {
-            throw new ConflictHttpException('Only pages in review or approved can be returned to draft.');
-        }
 
-        return $this->moveTo($request, $page, ['status' => 'draft']);
+        return $this->moveTo($request, $page, ['in_review', 'approved'], fn (Page $current) => ['status' => 'draft']
+            + DraftLink::attributes($current, 'type', 'source_page_id'));
     }
 
     public function unschedule(Request $request, Page $page): JsonResponse
     {
         Gate::authorize('publish', $page);
-        $this->assertStatus($page, 'scheduled');
 
-        return $this->moveTo($request, $page, ['status' => 'approved', 'published_at' => null]);
+        return $this->moveTo($request, $page, ['scheduled'], fn () => ['status' => 'approved', 'published_at' => null]);
     }
 
     public function unarchive(Request $request, Page $page): JsonResponse
     {
         Gate::authorize('archive', $page);
-        $this->assertStatus($page, 'archived');
 
-        return $this->moveTo($request, $page, ['status' => 'draft', 'published_at' => null, 'source_page_id' => null, 'publish_slug' => null]);
+        return $this->moveTo($request, $page, ['archived'], fn (Page $current) => ['status' => 'draft', 'published_at' => null]
+            + DraftLink::attributes($current, 'type', 'source_page_id'));
     }
 
-    private function moveTo(Request $request, Page $page, array $attributes): JsonResponse
+    /** Rechecks the status under a row lock so a concurrent publish cannot be overwritten. */
+    private function moveTo(Request $request, Page $page, array $from, Closure $attributes): JsonResponse
     {
-        $page->update($attributes + ['updated_by' => $request->user()->id]);
-        $this->createRevision($page, $request->user()->id);
+        $moved = DB::transaction(function () use ($request, $page, $from, $attributes): Page {
+            $current = Page::query()->lockForUpdate()->findOrFail($page->id);
+            if (! in_array($current->status, $from, true)) {
+                throw new ConflictHttpException("This action is not available while the status is '{$current->status}'.");
+            }
 
-        return response()->json(['data' => $page->fresh('translations')]);
+            $current->update($attributes($current) + ['updated_by' => $request->user()->id]);
+            $this->createRevision($current, $request->user()->id);
+
+            return $current->fresh('translations');
+        });
+
+        return response()->json(['data' => $moved]);
     }
 
     public function revisions(Page $page): JsonResponse

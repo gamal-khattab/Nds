@@ -3,8 +3,10 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Support\DraftLink;
 use App\Models\ContentEntry;
 use App\Models\ContentEntryRevision;
+use Closure;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -204,6 +206,7 @@ class AdminContentController extends Controller
 
         $publishedEntry = DB::transaction(function () use ($entry, $request): ContentEntry {
             $draft = ContentEntry::query()->lockForUpdate()->findOrFail($entry->id);
+            $this->assertStatus($draft, 'approved');
             if ($draft->source_entry_id) {
                 $source = ContentEntry::query()->lockForUpdate()->findOrFail($draft->source_entry_id);
                 if ($source->status !== 'published' || $source->slug !== $draft->publish_slug) {
@@ -265,45 +268,49 @@ class AdminContentController extends Controller
     public function archive(Request $request, ContentEntry $entry): JsonResponse
     {
         Gate::authorize('archive', $entry);
-        if ($entry->status === 'archived') {
-            throw new ConflictHttpException('This content is already archived.');
-        }
 
-        return $this->moveTo($request, $entry, ['status' => 'archived']);
+        return $this->moveTo($request, $entry, ['draft', 'in_review', 'approved', 'scheduled', 'published'], fn () => ['status' => 'archived']);
     }
 
     public function returnToDraft(Request $request, ContentEntry $entry): JsonResponse
     {
         Gate::authorize('approve', $entry);
-        if (! in_array($entry->status, ['in_review', 'approved'], true)) {
-            throw new ConflictHttpException('Only content in review or approved can be returned to draft.');
-        }
 
-        return $this->moveTo($request, $entry, ['status' => 'draft']);
+        return $this->moveTo($request, $entry, ['in_review', 'approved'], fn (ContentEntry $current) => ['status' => 'draft']
+            + DraftLink::attributes($current, 'kind', 'source_entry_id'));
     }
 
     public function unschedule(Request $request, ContentEntry $entry): JsonResponse
     {
         Gate::authorize('publish', $entry);
-        $this->assertStatus($entry, 'scheduled');
 
-        return $this->moveTo($request, $entry, ['status' => 'approved', 'published_at' => null]);
+        return $this->moveTo($request, $entry, ['scheduled'], fn () => ['status' => 'approved', 'published_at' => null]);
     }
 
     public function unarchive(Request $request, ContentEntry $entry): JsonResponse
     {
         Gate::authorize('archive', $entry);
-        $this->assertStatus($entry, 'archived');
 
-        return $this->moveTo($request, $entry, ['status' => 'draft', 'published_at' => null, 'source_entry_id' => null, 'publish_slug' => null]);
+        return $this->moveTo($request, $entry, ['archived'], fn (ContentEntry $current) => ['status' => 'draft', 'published_at' => null]
+            + DraftLink::attributes($current, 'kind', 'source_entry_id'));
     }
 
-    private function moveTo(Request $request, ContentEntry $entry, array $attributes): JsonResponse
+    /** Rechecks the status under a row lock so a concurrent publish cannot be overwritten. */
+    private function moveTo(Request $request, ContentEntry $entry, array $from, Closure $attributes): JsonResponse
     {
-        $entry->update($attributes + ['updated_by' => $request->user()->id]);
-        $this->createRevision($entry, $request->user()->id);
+        $moved = DB::transaction(function () use ($request, $entry, $from, $attributes): ContentEntry {
+            $current = ContentEntry::query()->lockForUpdate()->findOrFail($entry->id);
+            if (! in_array($current->status, $from, true)) {
+                throw new ConflictHttpException("This action is not available while the status is '{$current->status}'.");
+            }
 
-        return response()->json(['data' => $entry->fresh('translations')]);
+            $current->update($attributes($current) + ['updated_by' => $request->user()->id]);
+            $this->createRevision($current, $request->user()->id);
+
+            return $current->fresh('translations');
+        });
+
+        return response()->json(['data' => $moved]);
     }
 
     public function restoreRevision(Request $request, ContentEntry $entry, ContentEntryRevision $revision): JsonResponse

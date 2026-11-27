@@ -112,6 +112,14 @@ class RedirectApiTest extends TestCase
             'destination' => '/sa/en/same',
             'status_code' => 301,
         ])->assertUnprocessable()->assertJsonValidationErrors(['destination']);
+
+        foreach (['/sa/en/same/', '/sa/en/same#team'] as $destination) {
+            $this->postJson('/api/v1/admin/redirects', [
+                'source_path' => '/sa/en/same',
+                'destination' => $destination,
+                'status_code' => 301,
+            ])->assertUnprocessable()->assertJsonValidationErrors(['destination']);
+        }
     }
 
     public function test_redirect_destination_rejects_unsafe_protocols_and_open_redirects(): void

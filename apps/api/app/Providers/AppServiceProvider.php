@@ -35,10 +35,20 @@ class AppServiceProvider extends ServiceProvider
             $email = is_string($email) ? mb_strtolower(trim($email)) : '';
 
             return [
-                Limit::perMinute(5)->by('login-account:'.sha1($email).'|'.$request->ip()),
-                Limit::perMinute(20)->by('login-ip:'.$request->ip()),
+                Limit::perMinute(5)->by('login-account:'.sha1($email).'|'.$this->clientKey($request)),
+                Limit::perMinute(20)->by('login-ip:'.$this->clientKey($request)),
             ];
         });
-        RateLimiter::for('contact', fn (Request $request) => Limit::perMinute(5)->by('contact:'.$request->ip()));
+        RateLimiter::for('contact', fn (Request $request) => Limit::perMinute(5)->by('contact:'.$this->clientKey($request)));
+    }
+
+    /** An IPv6 client controls a whole /64, so the limit applies to that prefix. */
+    private function clientKey(Request $request): string
+    {
+        $ip = (string) $request->ip();
+
+        return filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_IPV6)
+            ? substr(bin2hex(inet_pton($ip)), 0, 16)
+            : $ip;
     }
 }

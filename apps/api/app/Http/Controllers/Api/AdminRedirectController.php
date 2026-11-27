@@ -37,7 +37,7 @@ class AdminRedirectController extends Controller
         $validated['created_by'] = $request->user()->id;
         $validated['updated_by'] = $request->user()->id;
 
-        if ($validated['source_path'] === $validated['destination']) {
+        if ($this->pointsToItself($validated['source_path'], $validated['destination'])) {
             throw ValidationException::withMessages(['destination' => ['A redirect cannot point to itself.']]);
         }
 
@@ -53,7 +53,7 @@ class AdminRedirectController extends Controller
         $source = $validated['source_path'] ?? $redirect->source_path;
         $destination = $validated['destination'] ?? $redirect->destination;
 
-        if ($source === $destination) {
+        if ($this->pointsToItself($source, $destination)) {
             throw ValidationException::withMessages(['destination' => ['A redirect cannot point to itself.']]);
         }
 
@@ -69,6 +69,11 @@ class AdminRedirectController extends Controller
         $redirect->delete();
 
         return response()->json(['message' => 'Redirect rule deleted.']);
+    }
+
+    private function pointsToItself(string $source, string $destination): bool
+    {
+        return RedirectPath::normalize(explode('#', $destination, 2)[0]) === $source;
     }
 
     private function validateRule(Request $request, ?RedirectRule $redirect = null): array

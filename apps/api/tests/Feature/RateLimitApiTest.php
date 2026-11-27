@@ -57,6 +57,16 @@ class RateLimitApiTest extends TestCase
         $this->contact('203.0.113.99', '198.51.100.7')->assertTooManyRequests();
     }
 
+    public function test_ipv6_addresses_in_one_prefix_share_a_limit(): void
+    {
+        for ($attempt = 1; $attempt <= 5; $attempt++) {
+            $this->contact("2001:db8:1:1::{$attempt}")->assertCreated();
+        }
+
+        $this->contact('2001:db8:1:1::99')->assertTooManyRequests();
+        $this->contact('2001:db8:1:2::1')->assertCreated();
+    }
+
     private function login(string $clientIp, string $email = 'admin@example.test'): TestResponse
     {
         return $this->withServerVariables(['REMOTE_ADDR' => '172.18.0.5'])

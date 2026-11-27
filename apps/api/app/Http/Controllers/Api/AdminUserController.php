@@ -98,8 +98,9 @@ class AdminUserController extends Controller
         }
 
         DB::transaction(function () use ($request, $user, $validated, $disable): void {
-            if (array_key_exists('role_ids', $validated)) {
-                // Serialize super-admin demotions so concurrent requests cannot remove the final administrator.
+            $changesRoles = array_key_exists('role_ids', $validated);
+            if ($changesRoles || $disable) {
+                // Serialize demotions and disabling so concurrent requests cannot remove the final administrator.
                 $superAdminRole = Role::query()
                     ->where('slug', 'super-admin')
                     ->lockForUpdate()
@@ -107,9 +108,9 @@ class AdminUserController extends Controller
                 $currentlySuperAdmin = $superAdminRole
                     ? $user->roles()->whereKey($superAdminRole->id)->exists()
                     : false;
-                $willRemainSuperAdmin = $superAdminRole
+                $willRemainSuperAdmin = $superAdminRole && $changesRoles
                     ? in_array($superAdminRole->id, $validated['role_ids'], true)
-                    : false;
+                    : $currentlySuperAdmin;
 
                 if ($request->user()->is($user) && $currentlySuperAdmin && ! $willRemainSuperAdmin) {
                     throw ValidationException::withMessages([
@@ -117,10 +118,10 @@ class AdminUserController extends Controller
                     ]);
                 }
 
-                if ($currentlySuperAdmin && ! $willRemainSuperAdmin
+                if ($currentlySuperAdmin && (! $willRemainSuperAdmin || $disable)
                     && $superAdminRole->users()->whereNull('disabled_at')->whereKeyNot($user->id)->count() === 0) {
                     throw ValidationException::withMessages([
-                        'role_ids' => ['The last super-admin account cannot be demoted.'],
+                        $disable ? 'is_active' : 'role_ids' => ['The last super-admin account cannot be demoted or disabled.'],
                     ]);
                 }
             }

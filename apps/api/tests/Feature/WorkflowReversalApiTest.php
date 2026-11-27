@@ -50,6 +50,39 @@ class WorkflowReversalApiTest extends TestCase
         $this->postJson($url.'/unarchive')->assertOk()->assertJsonPath('data.status', 'draft');
     }
 
+    public function test_unarchived_draft_still_replaces_the_live_version(): void
+    {
+        $this->seed();
+        $token = $this->superAdmin()->createToken('test')->plainTextToken;
+        $live = ContentEntry::query()->create([
+            'kind' => 'service', 'slug' => 'erp', 'status' => 'published', 'market_scope' => ['sa'], 'published_at' => now(),
+        ]);
+        $draftId = $this->withToken($token)->postJson('/api/v1/admin/content/'.$live->id.'/create-draft')
+            ->assertCreated()->json('data.id');
+
+        $this->postJson('/api/v1/admin/content/'.$draftId.'/archive')->assertOk();
+        $this->postJson('/api/v1/admin/content/'.$draftId.'/unarchive')->assertOk()
+            ->assertJsonPath('data.publish_slug', 'erp')
+            ->assertJsonPath('data.source_entry_id', $live->id);
+    }
+
+    public function test_unarchiving_a_replaced_version_targets_the_original_url(): void
+    {
+        $this->seed();
+        $token = $this->superAdmin()->createToken('test')->plainTextToken;
+        $old = ContentEntry::query()->create([
+            'kind' => 'service', 'slug' => 'placeholder', 'status' => 'archived', 'market_scope' => ['sa'],
+        ]);
+        $old->update(['slug' => 'archived-'.$old->id.'-erp']);
+        $live = ContentEntry::query()->create([
+            'kind' => 'service', 'slug' => 'erp', 'status' => 'published', 'market_scope' => ['sa'], 'published_at' => now(),
+        ]);
+
+        $this->withToken($token)->postJson('/api/v1/admin/content/'.$old->id.'/unarchive')->assertOk()
+            ->assertJsonPath('data.publish_slug', 'erp')
+            ->assertJsonPath('data.source_entry_id', $live->id);
+    }
+
     public function test_reverse_actions_require_permission(): void
     {
         $user = $this->user('nobody@example.test');
