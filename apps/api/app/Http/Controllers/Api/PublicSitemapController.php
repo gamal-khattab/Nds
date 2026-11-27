@@ -55,6 +55,10 @@ class PublicSitemapController extends Controller
             foreach ($entry->market_scope ?? [] as $market) {
                 foreach ($entry->translations as $translation) {
                     $items->push([
+                        'path' => '/'.$market.'/'.$translation->locale.'/'.$collection,
+                        'last_modified' => null,
+                    ]);
+                    $items->push([
                         'path' => '/'.$market.'/'.$translation->locale.'/'.$collection.'/'.$entry->slug,
                         'last_modified' => $entry->updated_at?->toAtomString(),
                     ]);

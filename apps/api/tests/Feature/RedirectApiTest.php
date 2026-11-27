@@ -38,6 +38,41 @@ class RedirectApiTest extends TestCase
             ->assertNotFound();
     }
 
+    public function test_legacy_arabic_and_query_permalinks_can_be_redirected(): void
+    {
+        $user = User::query()->create([
+            'name' => 'SEO Manager',
+            'email' => 'seo-legacy@example.test',
+            'password' => Hash::make('Local-Test-Password-123!'),
+        ]);
+        $role = Role::query()->create(['name' => 'SEO Manager', 'slug' => 'seo-manager-legacy']);
+        $permission = Permission::query()->create(['name' => 'Manage redirects', 'slug' => 'seo.manage', 'module' => 'seo']);
+        $role->permissions()->attach($permission);
+        $user->roles()->attach($role);
+        $token = $user->createToken('seo-test')->plainTextToken;
+
+        foreach (['/%D9%85%D9%86-%D9%86%D8%AD%D9%86/', '/?p=123'] as $source) {
+            $this->withToken($token)->postJson('/api/v1/admin/redirects', [
+                'source_path' => $source,
+                'destination' => '/sa/ar/about-us',
+                'status_code' => 301,
+                'is_active' => true,
+            ])->assertCreated();
+        }
+
+        foreach (['/من-نحن', '/?p=123'] as $path) {
+            $this->getJson('/api/v1/public/redirect?path='.rawurlencode($path))
+                ->assertOk()
+                ->assertJsonPath('data.destination', '/sa/ar/about-us');
+        }
+
+        $this->withToken($token)->postJson('/api/v1/admin/redirects', [
+            'source_path' => '/%2F%2Fevil.example',
+            'destination' => '/sa/ar/about-us',
+            'status_code' => 301,
+        ])->assertUnprocessable()->assertJsonValidationErrors(['source_path']);
+    }
+
     public function test_redirect_management_requires_server_side_permission(): void
     {
         $user = User::query()->create([

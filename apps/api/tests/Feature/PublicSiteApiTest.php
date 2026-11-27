@@ -129,7 +129,7 @@ class PublicSiteApiTest extends TestCase
 
         $response = $this->getJson('/api/v1/public/sitemap')
             ->assertOk()
-            ->assertJsonCount(4, 'data');
+            ->assertJsonCount(8, 'data');
 
         foreach ([
             '/sa/ar/services/digital-transformation',
@@ -139,6 +139,7 @@ class PublicSiteApiTest extends TestCase
         ] as $path) {
             $response->assertJsonFragment(['path' => $path]);
         }
+        $response->assertJsonFragment(['path' => '/sa/ar/services']);
 
         $response->assertJsonMissing(['path' => '/sa/ar/articles/draft-article']);
     }

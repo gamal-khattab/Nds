@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\RedirectRule;
+use App\Support\RedirectPath;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -72,12 +73,17 @@ class AdminRedirectController extends Controller
 
     private function validateRule(Request $request, ?RedirectRule $redirect = null): array
     {
+        $source = $request->input('source_path');
+        if (is_string($source)) {
+            $request->merge(['source_path' => RedirectPath::normalize($source)]);
+        }
+
         return $request->validate([
             'source_path' => [
                 $redirect ? 'sometimes' : 'required',
                 'string',
                 'max:2048',
-                'regex:/^\/(?!\/)[A-Za-z0-9_\/.\-]*$/',
+                'regex:'.RedirectPath::PATTERN,
                 'not_regex:/\.\./',
                 Rule::unique('redirect_rules', 'source_path')->ignore($redirect?->id),
             ],
