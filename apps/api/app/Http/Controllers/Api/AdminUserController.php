@@ -75,6 +75,7 @@ class AdminUserController extends Controller
     public function update(Request $request, User $user): JsonResponse
     {
         abort_unless($request->user()->hasPermission('users.update'), 403);
+        $this->ensureMayManage($request, $user);
         $validated = $request->validate([
             'name' => ['sometimes', 'required', 'string', 'max:120'],
             'email' => ['sometimes', 'required', 'email', 'max:255', Rule::unique('users', 'email')->ignore($user->id)],
@@ -120,9 +121,40 @@ class AdminUserController extends Controller
             if (array_key_exists('role_ids', $validated)) {
                 $user->roles()->sync($validated['role_ids']);
             }
+            if (array_key_exists('password', $validated)) {
+                $this->revokeTokens($request, $user);
+            }
         });
 
         return response()->json(['data' => $this->serializeUser($user->fresh('roles:id,name,slug'))]);
+    }
+
+    private function ensureMayManage(Request $request, User $target): void
+    {
+        if (! $this->isSuperAdmin($target)) {
+            return;
+        }
+
+        abort_unless(
+            $this->isSuperAdmin($request->user()),
+            403,
+            'Only an existing super-admin can modify a super-admin account.'
+        );
+    }
+
+    private function isSuperAdmin(User $user): bool
+    {
+        return $user->roles()->where('slug', 'super-admin')->exists();
+    }
+
+    private function revokeTokens(Request $request, User $user): void
+    {
+        $query = $user->tokens();
+        if ($request->user()->is($user)) {
+            $query->whereKeyNot($request->user()->currentAccessToken()->getKey());
+        }
+
+        $query->delete();
     }
 
     private function ensureMayAssignSuperAdmin(Request $request, array $roleIds): void
@@ -132,7 +164,7 @@ class AdminUserController extends Controller
         }
 
         abort_unless(
-            $request->user()->roles()->where('slug', 'super-admin')->exists(),
+            $this->isSuperAdmin($request->user()),
             403,
             'Only an existing super-admin can grant the super-admin role.'
         );

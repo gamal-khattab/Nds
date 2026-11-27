@@ -36,9 +36,9 @@ Route::prefix('v1')->group(function (): void {
         ->whereIn('collection', ['services', 'industries', 'projects', 'articles']);
     Route::get('/public/{collection}', [PublicContentController::class, 'index'])
         ->whereIn('collection', ['services', 'industries', 'projects', 'articles']);
-    Route::middleware('throttle:5,1')->post('/public/contact', [PublicContactController::class, 'store']);
+    Route::middleware('throttle:contact')->post('/public/contact', [PublicContactController::class, 'store']);
 
-    Route::middleware('throttle:5,1')->post('/auth/login', [AuthController::class, 'login']);
+    Route::middleware('throttle:login')->post('/auth/login', [AuthController::class, 'login']);
     Route::middleware('auth:sanctum')->group(function (): void {
         Route::get('/auth/me', [AuthController::class, 'me']);
         Route::post('/auth/logout', [AuthController::class, 'logout']);

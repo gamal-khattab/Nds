@@ -19,7 +19,11 @@ return Application::configure(basePath: dirname(__DIR__))
         $schedule->command('nds:publish-scheduled')->everyMinute()->withoutOverlapping();
     })
     ->withMiddleware(function (Middleware $middleware): void {
-        //
+        // Only proxies on private networks (the web container and the host reverse proxy) may report the client IP.
+        $middleware->trustProxies(
+            at: ['127.0.0.1', '::1', '10.0.0.0/8', '172.16.0.0/12', '192.168.0.0/16'],
+            headers: Request::HEADER_X_FORWARDED_FOR,
+        );
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(

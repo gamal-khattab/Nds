@@ -10,7 +10,10 @@ use App\Policies\ContactLeadPolicy;
 use App\Policies\ContentEntryPolicy;
 use App\Policies\MediaAssetPolicy;
 use App\Policies\PagePolicy;
+use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -26,5 +29,16 @@ class AppServiceProvider extends ServiceProvider
         Gate::policy(ContactLead::class, ContactLeadPolicy::class);
         Gate::policy(ContentEntry::class, ContentEntryPolicy::class);
         Gate::policy(MediaAsset::class, MediaAssetPolicy::class);
+
+        RateLimiter::for('login', function (Request $request): array {
+            $email = $request->input('email');
+            $email = is_string($email) ? mb_strtolower(trim($email)) : '';
+
+            return [
+                Limit::perMinute(5)->by('login-account:'.sha1($email).'|'.$request->ip()),
+                Limit::perMinute(20)->by('login-ip:'.$request->ip()),
+            ];
+        });
+        RateLimiter::for('contact', fn (Request $request) => Limit::perMinute(5)->by('contact:'.$request->ip()));
     }
 }
