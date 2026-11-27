@@ -144,7 +144,7 @@ function ContentSection({ id, title, items, market, locale, collection }: { id: 
 
   return (
     <section className={styles.contentSection} id={id}>
-      <div className={styles.contentSectionHead}><h2>{title}</h2><span>{String(items.length).padStart(2, "0")}</span></div>
+      <div className={styles.contentSectionHead}><h2><a href={`/${market}/${locale}/${collection}`}>{title}</a></h2><span>{String(items.length).padStart(2, "0")}</span></div>
       <div className={styles.contentGrid}>
         {items.map((item) => (
           <article className={styles.contentCard} key={item.id}>

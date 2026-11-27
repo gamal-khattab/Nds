@@ -35,7 +35,7 @@ test("published CMS page resolves its slug and localized SEO metadata", async ({
   await expect(page.getByRole("heading", { level: 1, name: "من نحن — صفحة اختبار" })).toBeVisible();
   await expect(page.getByText("محتوى الصفحة المخصص من نظام إدارة المحتوى.")).toBeVisible();
   await expect(page).toHaveTitle("من نحن | NDS Technology");
-  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", "/sa/ar/about-us");
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", /\/sa\/ar\/about-us$/);
 });
 
 test("unknown market routes return a not-found page", async ({ page }) => {
@@ -120,4 +120,33 @@ test("users-only administrator can enter the dashboard without unrelated module 
   await expect(page.getByText("نظرة عامة على الموقع")).toBeVisible();
   await expect(page.getByText("المستخدمون والصلاحيات", { exact: true })).toBeVisible();
   await expect(page.getByText("صفحات الموقع", { exact: true })).toHaveCount(0);
+});
+
+for (const route of localizedRoutes) {
+  test(`${route.path} does not scroll sideways on a phone`, async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto(route.path);
+    await expect(page.locator("form")).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+  });
+}
+
+test("collection listing pages show published entries", async ({ page }) => {
+  const response = await page.goto("/sa/en/services");
+  expect(response?.status()).toBe(200);
+  await expect(page.getByRole("heading", { level: 1, name: "Services & Solutions" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "E2E ERP service" })).toHaveAttribute("href", "/sa/en/services/erp");
+});
+
+test("legacy URLs outside the market routes are redirected", async ({ request }) => {
+  for (const source of ["/old-company-page", "/?p=123"]) {
+    const response = await request.get(source, { maxRedirects: 0 });
+    expect(response.status()).toBe(301);
+    expect(response.headers().location).toMatch(/\/sa\/ar\/about-us$/);
+  }
+});
+
+test("sitemap and robots are generated at runtime", async ({ request }) => {
+  expect(await (await request.get("/sitemap.xml")).text()).toContain("<loc>http://127.0.0.1:3100/sa/ar</loc>");
+  expect(await (await request.get("/robots.txt")).text()).toContain("Sitemap: http://127.0.0.1:3100/sitemap.xml");
 });

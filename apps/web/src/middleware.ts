@@ -13,35 +13,51 @@ function getRedirectEndpoint(): string | null {
   return base + "/api/v1/public/redirect";
 }
 
+/** Public paths that may carry a redirect rule, including legacy WordPress URLs. */
+function getRedirectPath(request: NextRequest): string | null {
+  const { pathname, searchParams } = request.nextUrl;
+  if (/^\/(?:admin|api)(?:\/|$)/.test(pathname) || pathname === "/robots.txt" || pathname === "/sitemap.xml") {
+    return null;
+  }
+
+  if (pathname === "/") {
+    for (const key of ["p", "page_id"]) {
+      const id = searchParams.get(key);
+      if (id && /^\d+$/.test(id)) return `/?${key}=${id}`;
+    }
+  }
+
+  return pathname;
+}
+
 export async function middleware(request: NextRequest) {
   const segments = request.nextUrl.pathname.split("/");
   const market = segments[1];
   const locale = segments[2];
 
-  if (supportedMarkets.has(market) && supportedLocales.has(locale)) {
-    const endpoint = getRedirectEndpoint();
-    if (endpoint) {
-      try {
-        const url = new URL(endpoint);
-        url.searchParams.set("path", request.nextUrl.pathname);
-        const response = await fetch(url, {
-          headers: { Accept: "application/json" },
-          cache: "no-store"
-        });
+  const redirectPath = getRedirectPath(request);
+  const endpoint = redirectPath ? getRedirectEndpoint() : null;
+  if (redirectPath && endpoint) {
+    try {
+      const url = new URL(endpoint);
+      url.searchParams.set("path", redirectPath);
+      const response = await fetch(url, {
+        headers: { Accept: "application/json" },
+        cache: "no-store"
+      });
 
-        if (response.ok) {
-          const payload = await response.json() as {
-            data?: { destination?: string; status_code?: number };
-          };
-          const destination = payload.data?.destination;
-          const status = payload.data?.status_code === 302 ? 302 : 301;
-          if (destination) {
-            return NextResponse.redirect(new URL(destination, request.url), status);
-          }
+      if (response.ok) {
+        const payload = await response.json() as {
+          data?: { destination?: string; status_code?: number };
+        };
+        const destination = payload.data?.destination;
+        const status = payload.data?.status_code === 302 ? 302 : 301;
+        if (destination) {
+          return NextResponse.redirect(new URL(destination, request.url), status);
         }
-      } catch {
-        // Keep the website available if the redirect service is temporarily unavailable.
       }
+    } catch {
+      // Keep the website available if the redirect service is temporarily unavailable.
     }
   }
 

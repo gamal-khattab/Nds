@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { getPublicContent, getPublicSite } from "@/lib/content-api";
 import styles from "../page.module.css";
 
 type Market = "sa" | "eg";
@@ -54,15 +55,56 @@ async function loadPage(market: Market, locale: Locale, slug: string): Promise<P
   }
 }
 
+const collections = {
+  services: { ar: "خدماتنا وحلولنا", en: "Services & Solutions" },
+  industries: { ar: "القطاعات التي نخدمها", en: "Industries" },
+  projects: { ar: "مشروعات مختارة", en: "Selected Projects" },
+  articles: { ar: "الأخبار والرؤى", en: "News & Insights" }
+};
+type Collection = keyof typeof collections;
+
+function validCollection(value: string): value is Collection {
+  return Object.prototype.hasOwnProperty.call(collections, value);
+}
+
 async function resolve(params: Props["params"]) {
   const { market, locale, collection } = await params;
   if (!validMarket(market) || !validLocale(locale)) return null;
-  if (["services", "industries", "projects", "articles"].includes(collection)) return null;
+  if (validCollection(collection)) return null;
   const page = await loadPage(market, locale, collection);
   return page ? { market, locale, page } : null;
 }
 
+async function resolveListing(params: Props["params"]) {
+  const { market, locale, collection } = await params;
+  if (!validMarket(market) || !validLocale(locale) || !validCollection(collection)) return null;
+  const [items, site] = await Promise.all([
+    getPublicContent(collection, market, locale),
+    getPublicSite(market, locale)
+  ]);
+  return {
+    market,
+    locale,
+    collection,
+    items,
+    site: site.kind === "ready" ? site.data : null,
+    title: collections[collection][locale]
+  };
+}
+
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const listing = await resolveListing(params);
+  if (listing) {
+    const path = "/" + listing.market + "/" + listing.locale + "/" + listing.collection;
+    const title = listing.title + " | " + (listing.site?.brand_name || "NDS Technology");
+    return {
+      title,
+      alternates: { canonical: path },
+      openGraph: { type: "website", url: path, title, locale: listing.locale === "ar" ? "ar_AR" : "en_US" },
+      ...(listing.items.length === 0 ? { robots: { index: false, follow: true } } : {})
+    };
+  }
+
   const resolved = await resolve(params);
   if (!resolved) return { title: "NDS Technology", robots: { index: false, follow: false } };
 
@@ -87,6 +129,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function LocalizedContentPage({ params }: Props) {
+  const listing = await resolveListing(params);
+  if (listing) return <CollectionListing {...listing} />;
+
   const resolved = await resolve(params);
   if (!resolved) notFound();
 
@@ -131,6 +176,38 @@ export default async function LocalizedContentPage({ params }: Props) {
           {page.site_settings?.contact_phone && <a href={"tel:" + page.site_settings.contact_phone} dir="ltr">{page.site_settings.contact_phone}</a>}
         </div>
       </footer>
+    </main>
+  );
+}
+
+function CollectionListing({ market, locale, collection, items, site, title }: NonNullable<Awaited<ReturnType<typeof resolveListing>>>) {
+  const home = "/" + market + "/" + locale;
+
+  return (
+    <main className={styles.site} lang={locale} dir={locale === "ar" ? "rtl" : "ltr"}>
+      <header className={styles.header}>
+        <a className={styles.logo} href={home}>{site?.brand_name || "NDS"}<span>.</span></a>
+        <nav className={styles.nav} aria-label={locale === "ar" ? "التنقل الرئيسي" : "Main navigation"}>
+          {(site?.navigation ?? []).map((item) => <a href={item.href} key={item.href}>{item.label}</a>)}
+          <a href={home}>{locale === "ar" ? "الرئيسية" : "Home"}</a>
+        </nav>
+      </header>
+      <section className={styles.contentSection}>
+        <div className={styles.contentSectionHead}><h1>{title}</h1></div>
+        {items.length === 0 ? (
+          <p className={styles.summary}>{locale === "ar" ? "لا يوجد محتوى منشور حاليًا." : "There is no published content yet."}</p>
+        ) : (
+          <div className={styles.contentGrid}>
+            {items.map((item) => (
+              <article className={styles.contentCard} key={item.id}>
+                <h3><a href={home + "/" + collection + "/" + item.slug}>{item.title}</a></h3>
+                {item.summary && <p>{item.summary}</p>}
+              </article>
+            ))}
+          </div>
+        )}
+      </section>
+      <footer className={styles.footer}>{site?.footer_text || "© " + new Date().getFullYear() + " NDS Technology"}</footer>
     </main>
   );
 }

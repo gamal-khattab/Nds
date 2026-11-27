@@ -1,5 +1,8 @@
 import type { MetadataRoute } from "next";
 
+// The site URL and published content are only known at runtime, not while the image is built.
+export const dynamic = "force-dynamic";
+
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const base = process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/+$/, "");
   const apiBase = process.env.API_BASE_URL ?? process.env.NEXT_PUBLIC_API_BASE_URL;

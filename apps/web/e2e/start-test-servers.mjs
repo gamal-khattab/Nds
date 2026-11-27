@@ -164,7 +164,20 @@ const mockApi = createServer((request, response) => {
     return json(response, 200, { data: [], current_page: 1, per_page: 50, total: 0, last_page: 1 });
   }
 
+  if (url.pathname === "/api/v1/public/services") {
+    return json(response, 200, {
+      data: [{ id: 1, slug: "erp", kind: "service", featured: false, title: "E2E ERP service", summary: "Service summary." }]
+    });
+  }
+
+  if (url.pathname === "/api/v1/public/sitemap") {
+    return json(response, 200, { data: [{ path: "/sa/ar", last_modified: null }] });
+  }
+
   if (url.pathname === "/api/v1/public/redirect") {
+    if (["/old-company-page", "/?p=123"].includes(url.searchParams.get("path"))) {
+      return json(response, 200, { data: { destination: "/sa/ar/about-us", status_code: 301 } });
+    }
     return json(response, 404, { message: "No redirect." });
   }
 
@@ -183,7 +196,8 @@ const next = spawn(process.execPath, [
   env: {
     ...process.env,
     API_BASE_URL: "http://127.0.0.1:8999/api",
-    NEXT_PUBLIC_API_BASE_URL: "http://127.0.0.1:8999/api"
+    NEXT_PUBLIC_API_BASE_URL: "http://127.0.0.1:8999/api",
+    NEXT_PUBLIC_SITE_URL: "http://127.0.0.1:3100"
   }
 });
 
