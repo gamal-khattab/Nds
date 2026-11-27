@@ -1,0 +1,33 @@
+name: Generate composer.lock
+
+on:
+  push:
+    branches: [fix/security-and-launch-blockers]
+    paths:
+      - ".github/workflows/generate-composer-lock.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  lock:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/api
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.3"
+          tools: composer:v2
+          extensions: bcmath, ctype, curl, dom, fileinfo, gd, intl, mbstring, pdo_pgsql, pdo_sqlite, tokenizer, xml, zip
+          coverage: none
+      - run: composer update --no-install --no-interaction --no-progress
+      - run: composer audit --locked || true
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add composer.lock
+          git commit -m "build(api): add composer.lock"
+          git push
