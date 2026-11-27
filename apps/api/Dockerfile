@@ -16,7 +16,7 @@ RUN sed -ri 's!/var/www/html!/var/www/html/public!g' /etc/apache2/sites-availabl
 RUN printf 'upload_max_filesize=12M\npost_max_size=14M\nmemory_limit=256M\nmax_execution_time=60\nopcache.enable=1\n' > /usr/local/etc/php/conf.d/zz-app.ini
 
 WORKDIR /var/www/html
-COPY composer.json ./
+COPY composer.json composer.lock ./
 RUN composer install --no-dev --no-interaction --prefer-dist --no-progress --no-scripts
 COPY . .
 RUN composer dump-autoload --no-dev --optimize --no-scripts \
