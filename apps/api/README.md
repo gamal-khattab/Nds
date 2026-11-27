@@ -36,19 +36,20 @@ Set `NEXT_PUBLIC_API_BASE_URL=http://localhost:8000/api` in the web app environm
 - `POST /api/v1/auth/logout` — revoke the current token.
 - `GET /api/v1/admin/users` and `GET /api/v1/admin/roles` — permission-protected user and role directory.
 - `POST /api/v1/admin/users` — create an administrator with a temporary password (minimum 14 characters) and assigned role IDs.
-- `PATCH /api/v1/admin/users/{id}` — update an administrator and/or synchronize assigned roles. The last super-admin cannot be demoted; a super-admin cannot remove their own super-admin access.
+- `PATCH /api/v1/admin/users/{id}` — update an administrator and/or synchronize assigned roles. `is_active: false` disables an account and revokes its tokens. Only a super-admin can modify a super-admin account. The last super-admin cannot be demoted; a super-admin cannot remove their own super-admin access.
 - `GET /api/v1/admin/pages` and `POST /api/v1/admin/pages` — permission-protected page listing and draft creation.
 - `GET/PATCH /api/v1/admin/pages/{id}` — read/update draft pages.
 - `POST /api/v1/admin/pages/{id}/submit-review|approve|publish|archive` — controlled workflow transitions.
+- `POST /api/v1/admin/{pages|content}/{id}/archive|unarchive|return-to-draft|unschedule` — reverse workflow transitions.
 - `GET /api/v1/admin/pages/{id}/revisions` — immutable page revision history.
 - `POST /api/v1/admin/pages/{id}/revisions/{revision}/restore` — create a new draft from a page revision without changing the live page.
 - `GET /api/v1/admin/content/{id}/revisions` and `POST /api/v1/admin/content/{id}/revisions/{revision}/restore` — inspect and safely restore content-entry revisions as drafts.
 
-The database seeder creates the initial role and permission catalogue but no administrator account. Create privileged users through a controlled local provisioning process, then assign a role. Do not expose the token response to browser local storage; the Next.js server-side/BFF integration must protect it before enabling the admin UI in production.
+The database seeder creates the initial role and permission catalogue but no administrator account. Create the first super-admin with `php artisan nds:create-super-admin you@example.com` (under Compose: `docker compose -f infra/docker-compose.yml exec api php artisan nds:create-super-admin you@example.com`). Do not expose the token response to browser local storage; the Next.js server-side/BFF integration must protect it before enabling the admin UI in production.
 
 ## User and role administration
 
-Run `php artisan db:seed` after migrations to create the standard roles and permission catalog. The seeder does not create a login account. Provision the first super-admin through a controlled trusted environment, assign the `super-admin` role, and then use the authenticated user administration API. Never publish bootstrap credentials or seed a known administrator password.
+Run `php artisan db:seed` after migrations to create the standard roles and permission catalog. The seeder does not create a login account. Provision the first super-admin from a trusted terminal with `php artisan nds:create-super-admin`, and then use the authenticated user administration API. Never publish bootstrap credentials or seed a known administrator password.
 
 ## Important boundaries
 

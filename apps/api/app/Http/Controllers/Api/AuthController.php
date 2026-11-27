@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Models\ActivityLog;
 use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -21,11 +22,15 @@ class AuthController extends Controller
 
         $user = User::query()->where('email', $credentials['email'])->first();
 
-        if (! $user || ! Hash::check($credentials['password'], $user->password)) {
+        if (! $user || ! Hash::check($credentials['password'], $user->password) || $user->disabled_at) {
+            $this->logAuthentication($request, 'LOGIN_FAILED', $user, $credentials['email']);
+
             throw ValidationException::withMessages([
                 'email' => ['The supplied credentials are invalid.'],
             ]);
         }
+
+        $this->logAuthentication($request, 'LOGIN', $user, $credentials['email']);
 
         $token = $user->createToken($credentials['device_name'] ?? 'nds-admin')->plainTextToken;
 
@@ -66,5 +71,18 @@ class AuthController extends Controller
         $request->user()->currentAccessToken()?->delete();
 
         return response()->json(['message' => 'Signed out successfully.']);
+    }
+
+    private function logAuthentication(Request $request, string $action, ?User $user, string $email): void
+    {
+        ActivityLog::query()->create([
+            'actor_id' => $action === 'LOGIN' ? $user?->id : null,
+            'action' => $action,
+            'subject_type' => 'users',
+            'subject_id' => $user ? (string) $user->id : null,
+            'description' => mb_substr($action.' '.$email, 0, 500),
+            'metadata' => ['ip' => $request->ip()],
+            'created_at' => now(),
+        ]);
     }
 }

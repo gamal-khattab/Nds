@@ -6,6 +6,7 @@ use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Request;
 use Illuminate\Console\Scheduling\Schedule;
 use App\Console\Commands\PublishScheduledContent;
+use App\Console\Commands\CreateSuperAdmin;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -14,7 +15,7 @@ return Application::configure(basePath: dirname(__DIR__))
         commands: __DIR__.'/../routes/console.php',
         health: '/up',
     )
-    ->withCommands([PublishScheduledContent::class])
+    ->withCommands([PublishScheduledContent::class, CreateSuperAdmin::class])
     ->withSchedule(function (Schedule $schedule): void {
         $schedule->command('nds:publish-scheduled')->everyMinute()->withoutOverlapping();
     })

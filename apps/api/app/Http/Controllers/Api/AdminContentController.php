@@ -262,6 +262,50 @@ class AdminContentController extends Controller
     }
 
 
+    public function archive(Request $request, ContentEntry $entry): JsonResponse
+    {
+        Gate::authorize('archive', $entry);
+        if ($entry->status === 'archived') {
+            throw new ConflictHttpException('This content is already archived.');
+        }
+
+        return $this->moveTo($request, $entry, ['status' => 'archived']);
+    }
+
+    public function returnToDraft(Request $request, ContentEntry $entry): JsonResponse
+    {
+        Gate::authorize('approve', $entry);
+        if (! in_array($entry->status, ['in_review', 'approved'], true)) {
+            throw new ConflictHttpException('Only content in review or approved can be returned to draft.');
+        }
+
+        return $this->moveTo($request, $entry, ['status' => 'draft']);
+    }
+
+    public function unschedule(Request $request, ContentEntry $entry): JsonResponse
+    {
+        Gate::authorize('publish', $entry);
+        $this->assertStatus($entry, 'scheduled');
+
+        return $this->moveTo($request, $entry, ['status' => 'approved', 'published_at' => null]);
+    }
+
+    public function unarchive(Request $request, ContentEntry $entry): JsonResponse
+    {
+        Gate::authorize('archive', $entry);
+        $this->assertStatus($entry, 'archived');
+
+        return $this->moveTo($request, $entry, ['status' => 'draft', 'published_at' => null, 'source_entry_id' => null, 'publish_slug' => null]);
+    }
+
+    private function moveTo(Request $request, ContentEntry $entry, array $attributes): JsonResponse
+    {
+        $entry->update($attributes + ['updated_by' => $request->user()->id]);
+        $this->createRevision($entry, $request->user()->id);
+
+        return response()->json(['data' => $entry->fresh('translations')]);
+    }
+
     public function restoreRevision(Request $request, ContentEntry $entry, ContentEntryRevision $revision): JsonResponse
     {
         Gate::authorize('view', $entry);

@@ -85,7 +85,7 @@ export default function PublishingModule({ permissions }: { permissions: string[
 
   useEffect(() => { void loadPages(); }, [statusFilter]);
 
-  async function perform(action: "submit-review" | "approve" | "publish" | "archive" | "schedule") {
+  async function perform(action: "submit-review" | "approve" | "publish" | "archive" | "schedule" | "return-to-draft" | "unschedule" | "unarchive") {
     if (!selected) return;
     if (action === "schedule" && !publishAt) {
       setNotice("حدد موعد النشر أولًا.");
@@ -173,6 +173,9 @@ export default function PublishingModule({ permissions }: { permissions: string[
             {selected.status === "in_review" && canApprove && <button className="outline-button" disabled={busy} onClick={() => void perform("approve")}>اعتماد المحتوى</button>}
             {selected.status === "approved" && canPublish && <button className="gold-button" disabled={busy} onClick={() => void perform("publish")}>نشر الآن</button>}
             {selected.status === "approved" && canPublish && <div className="publishing-schedule"><label>جدولة النشر<input type="datetime-local" value={publishAt} onChange={(event) => setPublishAt(event.target.value)} /></label><button className="outline-button" disabled={busy || !publishAt} onClick={() => void perform("schedule")}>جدولة</button></div>}
+            {(selected.status === "in_review" || selected.status === "approved") && canApprove && <button className="outline-button" disabled={busy} onClick={() => void perform("return-to-draft")}>إرجاع إلى مسودة</button>}
+            {selected.status === "scheduled" && canPublish && <button className="outline-button" disabled={busy} onClick={() => void perform("unschedule")}>إلغاء الجدولة</button>}
+            {selected.status === "archived" && canArchive && <button className="outline-button" disabled={busy} onClick={() => void perform("unarchive")}>استرجاع كمسودة</button>}
             {selected.status !== "archived" && canArchive && <button className="danger-button" disabled={busy} onClick={() => void perform("archive")}>أرشفة</button>}
           </div>
           <div className="publishing-revisions-head"><h4>سجل الإصدارات</h4><span>{revisions.length} إصدار</span></div>

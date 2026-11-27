@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import styles from "./users-module.module.css";
 
 type Role = { id: number; name: string; slug: string; permissions?: Array<{ id: number; name: string; slug: string; module: string }> };
-type User = { id: number; name: string; email: string; roles: Array<{ id: number; name: string; slug: string }>; created_at: string };
+type User = { id: number; name: string; email: string; roles: Array<{ id: number; name: string; slug: string }>; created_at: string; disabled_at?: string | null };
 
 export default function UsersModule({ permissions }: { permissions: string[] }) {
   const [users, setUsers] = useState<User[]>([]);
@@ -85,6 +85,23 @@ export default function UsersModule({ permissions }: { permissions: string[] }) 
     await load();
   }
 
+  async function toggleActive(user: User) {
+    setNotice("");
+    const response = await fetch(`/api/admin/users/${user.id}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json", Accept: "application/json" },
+      body: JSON.stringify({ is_active: Boolean(user.disabled_at) })
+    });
+    const payload = await response.json();
+    if (!response.ok) {
+      const details = payload.errors ? Object.values(payload.errors as Record<string, string[]>).flat().join(" · ") : payload.message;
+      setNotice(details ?? "تعذر تحديث حالة الحساب.");
+      return;
+    }
+    setNotice(user.disabled_at ? "تم تفعيل الحساب." : "تم تعطيل الحساب وإنهاء جلساته.");
+    await load();
+  }
+
   const visibleUsers = users.filter((user) => `${user.name} ${user.email}`.toLowerCase().includes(query.toLowerCase()));
 
   return <section className={styles.module} dir="rtl">
@@ -105,10 +122,10 @@ export default function UsersModule({ permissions }: { permissions: string[] }) 
     </form>}
     <div className={styles.listCard}>
       <div className={styles.listHeader}><div><h3>حسابات الفريق</h3><p>إسناد الأدوار يتم عبر صلاحيات الخادم.</p></div><input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="بحث بالاسم أو البريد..." /></div>
-      {loading ? <p className={styles.empty}>جارٍ تحميل الحسابات...</p> : error ? <p className={styles.error}>{error}</p> : visibleUsers.length === 0 ? <p className={styles.empty}>لا توجد حسابات مطابقة.</p> : <div className={styles.tableWrap}><table><thead><tr><th>المستخدم</th><th>البريد الإلكتروني</th><th>الأدوار</th><th>تاريخ الإضافة</th></tr></thead><tbody>{visibleUsers.map((user) => <tr key={user.id}><td><strong>{user.name}</strong></td><td dir="ltr">{user.email}</td><td><div className={styles.roleTags}>{user.roles.map((role) => <span key={role.id}>{role.name}</span>)}</div>{permissions.includes("users.assign_roles") && <details className={styles.roleEdit}><summary>تعديل الأدوار</summary><div>{roles.map((role) => <label key={role.id}><input type="checkbox" checked={user.roles.some((current) => current.id === role.id)} onChange={(e) => {
+      {loading ? <p className={styles.empty}>جارٍ تحميل الحسابات...</p> : error ? <p className={styles.error}>{error}</p> : visibleUsers.length === 0 ? <p className={styles.empty}>لا توجد حسابات مطابقة.</p> : <div className={styles.tableWrap}><table><thead><tr><th>المستخدم</th><th>البريد الإلكتروني</th><th>الأدوار</th><th>تاريخ الإضافة</th><th>الحالة</th></tr></thead><tbody>{visibleUsers.map((user) => <tr key={user.id}><td><strong>{user.name}</strong></td><td dir="ltr">{user.email}</td><td><div className={styles.roleTags}>{user.roles.map((role) => <span key={role.id}>{role.name}</span>)}</div>{permissions.includes("users.assign_roles") && <details className={styles.roleEdit}><summary>تعديل الأدوار</summary><div>{roles.map((role) => <label key={role.id}><input type="checkbox" checked={user.roles.some((current) => current.id === role.id)} onChange={(e) => {
                       const next = e.target.checked ? [...user.roles.map((current) => current.id), role.id] : user.roles.filter((current) => current.id !== role.id).map((current) => current.id);
                       void changeRoles(user, next);
-                    }} /><span>{role.name}</span></label>)}</div></details>}</td><td>{new Date(user.created_at).toLocaleDateString("ar-EG")}</td></tr>)}</tbody></table></div>}
+                    }} /><span>{role.name}</span></label>)}</div></details>}</td><td>{new Date(user.created_at).toLocaleDateString("ar-EG")}</td><td>{user.disabled_at ? "معطل" : "نشط"}{permissions.includes("users.update") && <> · <button type="button" onClick={() => void toggleActive(user)}>{user.disabled_at ? "تفعيل" : "تعطيل"}</button></>}</td></tr>)}</tbody></table></div>}
     </div>
   </section>;
 }

@@ -265,6 +265,40 @@ class AdminPageController extends Controller
         return response()->json(['data' => $page->fresh('translations')]);
     }
 
+    public function returnToDraft(Request $request, Page $page): JsonResponse
+    {
+        Gate::authorize('approve', $page);
+        if (! in_array($page->status, ['in_review', 'approved'], true)) {
+            throw new ConflictHttpException('Only pages in review or approved can be returned to draft.');
+        }
+
+        return $this->moveTo($request, $page, ['status' => 'draft']);
+    }
+
+    public function unschedule(Request $request, Page $page): JsonResponse
+    {
+        Gate::authorize('publish', $page);
+        $this->assertStatus($page, 'scheduled');
+
+        return $this->moveTo($request, $page, ['status' => 'approved', 'published_at' => null]);
+    }
+
+    public function unarchive(Request $request, Page $page): JsonResponse
+    {
+        Gate::authorize('archive', $page);
+        $this->assertStatus($page, 'archived');
+
+        return $this->moveTo($request, $page, ['status' => 'draft', 'published_at' => null, 'source_page_id' => null, 'publish_slug' => null]);
+    }
+
+    private function moveTo(Request $request, Page $page, array $attributes): JsonResponse
+    {
+        $page->update($attributes + ['updated_by' => $request->user()->id]);
+        $this->createRevision($page, $request->user()->id);
+
+        return response()->json(['data' => $page->fresh('translations')]);
+    }
+
     public function revisions(Page $page): JsonResponse
     {
         Gate::authorize('viewRevisions', $page);

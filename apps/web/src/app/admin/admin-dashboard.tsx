@@ -350,7 +350,6 @@ export default function AdminDashboard({ userName, permissions }: { userName: st
               <p className="nav-group-title">{group}</p>
               {items.map((item) => <button key={item.key} className={`nav-item ${active === item.key ? "active" : ""}`} onClick={() => selectSection(item.key)}>
                 <span className="nav-icon">{item.icon}</span><span>{item.label}</span>
-                {item.key === "leads" && <i className="nav-count">8</i>}
               </button>)}
             </div>;
           })}

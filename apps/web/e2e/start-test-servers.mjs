@@ -3,7 +3,7 @@ import { createServer } from "node:http";
 
 const superAdminPermissions = [
   "pages.view", "pages.create", "pages.update", "pages.submit_review", "pages.approve", "pages.publish", "pages.archive",
-  "content.view", "content.create", "content.update", "content.submit_review", "content.approve", "content.publish",
+  "content.view", "content.create", "content.update", "content.submit_review", "content.approve", "content.publish", "content.archive",
   "media.view", "media.upload", "media.delete", "leads.view", "leads.manage",
   "users.view", "users.create", "users.update", "users.assign_roles",
   "seo.view", "seo.manage", "settings.view", "settings.manage", "activity.view"

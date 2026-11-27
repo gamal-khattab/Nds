@@ -41,4 +41,9 @@ class ContentEntryPolicy
     {
         return $user->hasPermission('content.publish');
     }
+
+    public function archive(User $user, ContentEntry $entry): bool
+    {
+        return $user->hasPermission('content.archive');
+    }
 }

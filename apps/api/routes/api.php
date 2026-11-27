@@ -65,6 +65,9 @@ Route::prefix('v1')->group(function (): void {
             Route::post('/pages/{page}/publish', [AdminPageController::class, 'publish']);
             Route::post('/pages/{page}/schedule', [AdminPageController::class, 'schedule']);
             Route::post('/pages/{page}/archive', [AdminPageController::class, 'archive']);
+            Route::post('/pages/{page}/unarchive', [AdminPageController::class, 'unarchive']);
+            Route::post('/pages/{page}/return-to-draft', [AdminPageController::class, 'returnToDraft']);
+            Route::post('/pages/{page}/unschedule', [AdminPageController::class, 'unschedule']);
             Route::get('/pages/{page}/revisions', [AdminPageController::class, 'revisions']);
             Route::post('/pages/{page}/revisions/{revision}/restore', [AdminPageController::class, 'restoreRevision']);
 
@@ -79,6 +82,10 @@ Route::prefix('v1')->group(function (): void {
             Route::post('/content/{entry}/approve', [AdminContentController::class, 'approve']);
             Route::post('/content/{entry}/publish', [AdminContentController::class, 'publish']);
             Route::post('/content/{entry}/schedule', [AdminContentController::class, 'schedule']);
+            Route::post('/content/{entry}/archive', [AdminContentController::class, 'archive']);
+            Route::post('/content/{entry}/unarchive', [AdminContentController::class, 'unarchive']);
+            Route::post('/content/{entry}/return-to-draft', [AdminContentController::class, 'returnToDraft']);
+            Route::post('/content/{entry}/unschedule', [AdminContentController::class, 'unschedule']);
 
             Route::get('/media', [AdminMediaController::class, 'index']);
             Route::post('/media', [AdminMediaController::class, 'store']);

@@ -24,6 +24,7 @@ class DatabaseSeeder extends Seeder
             'content.submit_review' => ['Submit content for review', 'publishing'],
             'content.approve' => ['Approve content entries', 'publishing'],
             'content.publish' => ['Publish content entries', 'publishing'],
+            'content.archive' => ['Archive content entries', 'content'],
             'media.view' => ['View media library', 'media'],
             'media.upload' => ['Upload media assets', 'media'],
             'media.delete' => ['Delete media assets', 'media'],

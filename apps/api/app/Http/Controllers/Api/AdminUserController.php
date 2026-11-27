@@ -19,7 +19,7 @@ class AdminUserController extends Controller
 
         $users = User::query()
             ->with('roles:id,name,slug')
-            ->select(['id', 'name', 'email', 'created_at', 'updated_at'])
+            ->select(['id', 'name', 'email', 'disabled_at', 'created_at', 'updated_at'])
             ->when($request->string('q')->trim()->isNotEmpty(), function ($query) use ($request): void {
                 $term = '%'.mb_strtolower($request->string('q')->trim()->toString()).'%';
                 $query->where(fn ($nested) => $nested
@@ -82,14 +82,22 @@ class AdminUserController extends Controller
             'password' => ['sometimes', 'required', 'string', 'min:14', 'max:128'],
             'role_ids' => ['sometimes', 'array', 'min:1'],
             'role_ids.*' => ['integer', 'distinct', 'exists:roles,id'],
+            'is_active' => ['sometimes', 'boolean'],
         ]);
+
+        $disable = array_key_exists('is_active', $validated) && ! $request->boolean('is_active');
+        if ($disable && $request->user()->is($user)) {
+            throw ValidationException::withMessages([
+                'is_active' => ['You cannot disable your own account.'],
+            ]);
+        }
 
         if (array_key_exists('role_ids', $validated)) {
             abort_unless($request->user()->hasPermission('users.assign_roles'), 403);
             $this->ensureMayAssignSuperAdmin($request, $validated['role_ids']);
         }
 
-        DB::transaction(function () use ($request, $user, $validated): void {
+        DB::transaction(function () use ($request, $user, $validated, $disable): void {
             if (array_key_exists('role_ids', $validated)) {
                 // Serialize super-admin demotions so concurrent requests cannot remove the final administrator.
                 $superAdminRole = Role::query()
@@ -110,18 +118,22 @@ class AdminUserController extends Controller
                 }
 
                 if ($currentlySuperAdmin && ! $willRemainSuperAdmin
-                    && $superAdminRole->users()->count() <= 1) {
+                    && $superAdminRole->users()->whereNull('disabled_at')->whereKeyNot($user->id)->count() === 0) {
                     throw ValidationException::withMessages([
                         'role_ids' => ['The last super-admin account cannot be demoted.'],
                     ]);
                 }
             }
 
-            $user->fill(collect($validated)->except('role_ids')->all())->save();
+            $user->fill(collect($validated)->except(['role_ids', 'is_active'])->all());
+            if (array_key_exists('is_active', $validated)) {
+                $user->disabled_at = $disable ? ($user->disabled_at ?? now()) : null;
+            }
+            $user->save();
             if (array_key_exists('role_ids', $validated)) {
                 $user->roles()->sync($validated['role_ids']);
             }
-            if (array_key_exists('password', $validated)) {
+            if ($disable || array_key_exists('password', $validated)) {
                 $this->revokeTokens($request, $user);
             }
         });
@@ -181,6 +193,7 @@ class AdminUserController extends Controller
             'id' => $user->id,
             'name' => $user->name,
             'email' => $user->email,
+            'disabled_at' => $user->disabled_at,
             'roles' => $user->roles->map(fn (Role $role) => [
                 'id' => $role->id,
                 'name' => $role->name,

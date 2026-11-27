@@ -48,6 +48,7 @@ export default function ContentModule({ kind, label, permissions }: { kind: Cont
   const canUpdate = permissions.includes("content.update");
   const canSubmit = permissions.includes("content.submit_review");
   const canApprove = permissions.includes("content.approve");
+  const canArchive = permissions.includes("content.archive");
   const canPublish = permissions.includes("content.publish");
 
   useEffect(() => { void refresh(); }, [kind]);
@@ -222,7 +223,7 @@ export default function ContentModule({ kind, label, permissions }: { kind: Cont
     }
   }
 
-  async function workflow(action: "submit-review" | "approve" | "publish" | "schedule") {
+  async function workflow(action: "submit-review" | "approve" | "publish" | "schedule" | "return-to-draft" | "unschedule" | "archive" | "unarchive") {
     if (!entryId) return;
     setSaving(true);
     setNotice("");
@@ -234,7 +235,7 @@ export default function ContentModule({ kind, label, permissions }: { kind: Cont
         throw new Error(detail ?? "تعذر تنفيذ الإجراء.");
       }
       setStatus(payload.data.status);
-      setNotice(({ "submit-review": "تم إرسال المحتوى للمراجعة.", approve: "تم اعتماد المحتوى.", publish: "تم نشر المحتوى.", schedule: "تمت جدولة نشر المحتوى." })[action]);
+      setNotice(({ "submit-review": "تم إرسال المحتوى للمراجعة.", approve: "تم اعتماد المحتوى.", publish: "تم نشر المحتوى.", schedule: "تمت جدولة نشر المحتوى.", "return-to-draft": "تمت إعادة المحتوى إلى مسودة.", unschedule: "تم إلغاء جدولة النشر.", archive: "تمت أرشفة المحتوى.", unarchive: "تم استرجاع المحتوى كمسودة." })[action]);
       await refresh();
     } catch (error) {
       setNotice(error instanceof Error ? error.message : "تعذر تنفيذ الإجراء.");
@@ -279,6 +280,10 @@ export default function ContentModule({ kind, label, permissions }: { kind: Cont
             <button className="gold-button" onClick={save} disabled={saving || !canCreate && !entryId || Boolean(entryId && (!canUpdate || status !== "draft"))}>{saving ? "جارٍ الحفظ..." : "حفظ المسودة"}</button>
             {entryId && status === "draft" && canSubmit && <button className="outline-button" onClick={() => workflow("submit-review")} disabled={saving}>إرسال للمراجعة</button>}
             {entryId && status === "in_review" && canApprove && <button className="outline-button" onClick={() => workflow("approve")} disabled={saving}>اعتماد</button>}
+            {entryId && (status === "in_review" || status === "approved") && canApprove && <button className="outline-button" onClick={() => workflow("return-to-draft")} disabled={saving}>إرجاع إلى مسودة</button>}
+            {entryId && status === "scheduled" && canPublish && <button className="outline-button" onClick={() => workflow("unschedule")} disabled={saving}>إلغاء الجدولة</button>}
+            {entryId && status !== "archived" && canArchive && <button className="outline-button" onClick={() => workflow("archive")} disabled={saving}>أرشفة</button>}
+            {entryId && status === "archived" && canArchive && <button className="outline-button" onClick={() => workflow("unarchive")} disabled={saving}>استرجاع كمسودة</button>}
             {entryId && status === "published" && canCreate && <button className="outline-button" onClick={createDraftFromPublished} disabled={saving}>إنشاء نسخة مسودة</button>}
             {entryId && status === "approved" && canPublish && <><button className="outline-button" onClick={() => workflow("publish")} disabled={saving}>نشر الآن</button><input className="schedule-datetime" type="datetime-local" value={scheduleAt} onChange={(event) => setScheduleAt(event.target.value)} aria-label="موعد نشر المحتوى" /><button className="outline-button" onClick={() => workflow("schedule")} disabled={saving || !scheduleAt}>جدولة</button></>}
           </div>
