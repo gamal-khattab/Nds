@@ -34,6 +34,13 @@ const navigation: { key: SectionKey; label: string; icon: string; group: string 
   { key: "security", label: "أمان الحساب", icon: "◈", group: "إعدادات النظام" },
 ];
 
+const workflowSteps = [
+  { status: "draft", label: "مسودة", hint: "التحرير متاح" },
+  { status: "in_review", label: "قيد المراجعة", hint: "بانتظار الاعتماد" },
+  { status: "approved", label: "معتمد", hint: "موافقة المراجع" },
+  { status: "published", label: "منشور", hint: "متاح للزوار" }
+];
+
 const sectionDescriptions: Record<SectionKey, string> = {
   overview: "تابع أداء الموقع والمحتوى والنشر من مساحة عمل واحدة.",
   pages: "أنشئ صفحات الموقع وحرّر المحتوى العربي والإنجليزي في شاشة واحدة.",
@@ -338,7 +345,6 @@ export default function AdminDashboard({ userName, permissions }: { userName: st
         <div className="workspace-switcher">
           <div className="workspace-avatar">N</div>
           <div><strong>الموقع الرئيسي</strong><small>Saudi Arabia · Egypt</small></div>
-          <span className="switch-chevron">⌄</span>
         </div>
         <div className="sidebar-search">
           <span>⌕</span>
@@ -359,7 +365,6 @@ export default function AdminDashboard({ userName, permissions }: { userName: st
           {filteredNavigation.length === 0 && <p className="no-results">لا توجد نتائج مطابقة.</p>}
         </nav>
         <div className="sidebar-bottom">
-          <div className="help-card"><span className="help-icon">✦</span><strong>هل تحتاج إلى مساعدة؟</strong><p>دليل الاستخدام ومركز الدعم.</p><button onClick={() => setNotice("سيتم ربط مركز المساعدة في مرحلة التكامل.")}>فتح مركز المساعدة <span>←</span></button></div>
           <div className="admin-profile"><div className="profile-avatar">ND</div><div><strong>{userName}</strong><small>Authorized account</small></div></div>
         </div>
       </aside>
@@ -372,7 +377,6 @@ export default function AdminDashboard({ userName, permissions }: { userName: st
           </div>
           <div className="topbar-actions">
             <div className="environment-pill"><i /> جلسة موثقة</div>
-            <button className="icon-button" aria-label="الإشعارات" onClick={() => setNotice("لا توجد إشعارات جديدة في العرض التجريبي.")}>♧<i className="notification-dot" /></button>
             <button className="icon-button" aria-label="فتح الموقع" onClick={() => window.open("/", "_blank", "noopener,noreferrer")}>↗</button>
             <div className="topbar-divider" />
             <div className="topbar-user"><div className="profile-avatar small">ND</div><span>{userName}</span><button className="logout-button" onClick={signOut}>تسجيل الخروج</button></div>
@@ -433,16 +437,15 @@ export default function AdminDashboard({ userName, permissions }: { userName: st
                 <div className="editor-footer"><div className="save-hint"><span>ⓘ</span> يتم حفظ المسودة عبر API وتسجيل إصدار في قاعدة البيانات.</div><div className="footer-actions"><button className="text-button" onClick={() => { setShowPreview(true); setPreviewLocale("ar"); }}>معاينة المحتوى</button>{savedPageId && pageStatus === "published" && permissions.includes("pages.create") && <button className="outline-button" onClick={createDraftFromPublished} disabled={saving}>إنشاء نسخة مسودة</button>}<button className="gold-button" onClick={saveDraft} disabled={saving || marketScope.length === 0 || pageStatus !== "draft"}>{saving ? "جارٍ الحفظ..." : "حفظ كمسودة"} <span>→</span></button>{savedPageId && pageStatus === "draft" && permissions.includes("pages.submit_review") && <button className="outline-button" onClick={() => runWorkflowAction("submit-review")} disabled={saving}>إرسال للمراجعة</button>}{savedPageId && pageStatus === "in_review" && permissions.includes("pages.approve") && <button className="outline-button" onClick={() => runWorkflowAction("approve")} disabled={saving}>اعتماد الصفحة</button>}{savedPageId && pageStatus === "approved" && permissions.includes("pages.publish") && <><button className="outline-button" onClick={() => runWorkflowAction("publish")} disabled={saving}>نشر الصفحة الآن</button><input className="schedule-datetime" type="datetime-local" value={scheduleAt} onChange={(event) => setScheduleAt(event.target.value)} aria-label="موعد النشر المجدول" /><button className="outline-button" onClick={schedulePage} disabled={saving || !scheduleAt}>جدولة النشر</button></>}</div></div>
               </div>
               <aside className="editor-aside">
-                <div className="side-card"><div className="side-card-title"><h3>حالة الترجمة</h3><span className="live-dot">● LIVE</span></div><TranslationStatus locale="ar" title={arabicTitle} summary={arabicSummary} /><TranslationStatus locale="en" title={englishTitle} summary={englishSummary} /><div className="translation-note">يتم تقييم اكتمال كل لغة بشكل مستقل. لن يتم نشر ترجمة ناقصة عند تفعيل قواعد النشر.</div></div>
+                <div className="side-card"><div className="side-card-title"><h3>حالة الترجمة</h3><span className="live-dot">● LIVE</span></div><TranslationStatus locale="ar" title={arabicTitle} summary={arabicSummary} /><TranslationStatus locale="en" title={englishTitle} summary={englishSummary} /><div className="translation-note">يتم تقييم اكتمال كل لغة بشكل مستقل. لا يمكن نشر الصفحة قبل اكتمال العنوان والوصف باللغتين.</div></div>
                 <div className="side-card"><h3>نطاق النشر</h3><label className="check-row"><input type="checkbox" checked={marketScope.includes("sa")} onChange={(event) => setMarketScope((current) => event.target.checked ? [...current, "sa"] : current.filter((market) => market !== "sa"))} /> <span><strong>السعودية</strong><small>Saudi Arabia</small></span></label><label className="check-row"><input type="checkbox" checked={marketScope.includes("eg")} onChange={(event) => setMarketScope((current) => event.target.checked ? [...current, "eg"] : current.filter((market) => market !== "eg"))} /> <span><strong>مصر</strong><small>Egypt</small></span></label><div className="side-divider" /><div className="field-label">نوع الصفحة</div><select value={pageType} onChange={(event) => setPageType(event.target.value)}><option value="landing">صفحة هبوط</option><option value="page">صفحة قياسية</option><option value="about">من نحن</option></select></div>
-                <div className="side-card"><h3>سير العمل</h3><div className="workflow-step current"><i>1</i><span><strong>مسودة</strong><small>التحرير متاح</small></span><b>الحالة الحالية</b></div><div className="workflow-step"><i>2</i><span><strong>قيد المراجعة</strong><small>بانتظار الإرسال</small></span></div><div className="workflow-step"><i>3</i><span><strong>معتمد</strong><small>موافقة المراجع</small></span></div><div className="workflow-step"><i>4</i><span><strong>منشور</strong><small>متاح للزوار</small></span></div></div>
-              </aside>
+                <div className="side-card"><h3>سير العمل</h3>{workflowSteps.map((step, index) => <div className={`workflow-step ${pageStatus === step.status ? "current" : ""}`} key={step.status}><i>{index + 1}</i><span><strong>{step.label}</strong><small>{step.hint}</small></span>{pageStatus === step.status && <b>الحالة الحالية</b>}</div>)}</div></aside>
             </div>
             </>
-          ) : active === "leads" ? <LeadsModule canManage={permissions.includes("leads.manage")} /> : active === "services" ? <ContentModule kind="service" label={activeLabel} permissions={permissions} /> : active === "industries" ? <ContentModule kind="industry" label={activeLabel} permissions={permissions} /> : active === "projects" ? <ContentModule kind="project" label={activeLabel} permissions={permissions} /> : active === "news" ? <ContentModule kind="article" label={activeLabel} permissions={permissions} /> : active === "media" ? <MediaModule permissions={permissions} /> : active === "users" ? <UsersModule permissions={permissions} /> : active === "navigation" ? <NavigationModule permissions={permissions} /> : active === "seo" ? <RedirectsModule permissions={permissions} /> : active === "markets" ? <MarketSettingsModule permissions={permissions} /> : active === "activity" ? <ActivityModule /> : active === "security" ? <SecurityModule /> : active === "publishing" ? <PublishingModule permissions={permissions} /> : <ModulePlaceholder section={active} onNavigate={selectSection} />}
+          ) : active === "leads" ? <LeadsModule canManage={permissions.includes("leads.manage")} /> : active === "services" ? <ContentModule kind="service" label={activeLabel} permissions={permissions} /> : active === "industries" ? <ContentModule kind="industry" label={activeLabel} permissions={permissions} /> : active === "projects" ? <ContentModule kind="project" label={activeLabel} permissions={permissions} /> : active === "news" ? <ContentModule kind="article" label={activeLabel} permissions={permissions} /> : active === "media" ? <MediaModule permissions={permissions} /> : active === "users" ? <UsersModule permissions={permissions} /> : active === "navigation" ? <NavigationModule permissions={permissions} /> : active === "seo" ? <RedirectsModule permissions={permissions} /> : active === "markets" ? <MarketSettingsModule permissions={permissions} /> : active === "activity" ? <ActivityModule /> : active === "security" ? <SecurityModule /> : active === "publishing" ? <PublishingModule permissions={permissions} /> : null}
 
           {showPreview && <div className="preview-overlay" role="dialog" aria-modal="true" aria-label="معاينة المحتوى"><div className="preview-modal"><div className="preview-modal-head"><div><span className="step-tag">LIVE PREVIEW</span><h2>معاينة المحتوى</h2></div><button onClick={() => setShowPreview(false)} aria-label="إغلاق المعاينة">×</button></div><div className="preview-switch"><button className={previewLocale === "ar" ? "selected" : ""} onClick={() => setPreviewLocale("ar")}>العربية</button><button className={previewLocale === "en" ? "selected" : ""} onClick={() => setPreviewLocale("en")}>English</button></div><div className="preview-page" dir={previewLocale === "ar" ? "rtl" : "ltr"}><div className="preview-brand">NDS<span>.</span></div><span className="preview-eyebrow">NDS TECHNOLOGY</span><h1>{previewLocale === "ar" ? arabicTitle : englishTitle}</h1><p>{previewLocale === "ar" ? arabicSummary : englishSummary}</p></div><p className="preview-disclaimer">معاينة محلية للمدخلات الحالية — لا تمثل صفحة منشورة.</p></div></div>}
-          <footer className="admin-footer"><span>© 2026 NDS Technology. All rights reserved.</span><span>ADMIN WORKSPACE <b>•</b> UI FOUNDATION v0.1</span></footer>
+          <footer className="admin-footer"><span>© 2026 NDS Technology. All rights reserved.</span><span>ADMIN WORKSPACE</span></footer>
         </div>
       </section>
     </main>
@@ -519,15 +522,10 @@ function StatCard({ icon, label, value, change, tone }: { icon: string; label: s
 }
 
 function TranslationPanel({ locale, title, subtitle, direction, valueTitle, valueSummary, onTitle, onSummary }: { locale: string; title: string; subtitle: string; direction: "rtl" | "ltr"; valueTitle: string; valueSummary: string; onTitle: (value: string) => void; onSummary: (value: string) => void }) {
-  return <section className="translation-panel" dir={direction}><div className="translation-panel-head"><div className="locale-badge">{locale === "ar" ? "ع" : "EN"}</div><div><h3>{title}</h3><small>{subtitle}</small></div><span className="complete-chip"><i /> مكتمل مبدئيًا</span></div><label>عنوان الصفحة <span>*</span><input value={valueTitle} onChange={(event) => onTitle(event.target.value)} placeholder={locale === "ar" ? "أدخل عنوان الصفحة" : "Enter page title"} /></label><label>الوصف المختصر <span>*</span><textarea value={valueSummary} onChange={(event) => onSummary(event.target.value)} rows={4} placeholder={locale === "ar" ? "اكتب وصفًا واضحًا..." : "Write a clear summary..."} /></label><div className="character-count">{valueTitle.length} / 70 {locale === "ar" ? "حرفًا" : "characters"}</div></section>;
+  return <section className="translation-panel" dir={direction}><div className="translation-panel-head"><div className="locale-badge">{locale === "ar" ? "ع" : "EN"}</div><div><h3>{title}</h3><small>{subtitle}</small></div>{valueTitle.trim() && valueSummary.trim() ? <span className="complete-chip"><i /> مكتمل</span> : null}</div><label>عنوان الصفحة <span>*</span><input value={valueTitle} onChange={(event) => onTitle(event.target.value)} placeholder={locale === "ar" ? "أدخل عنوان الصفحة" : "Enter page title"} /></label><label>الوصف المختصر <span>*</span><textarea value={valueSummary} onChange={(event) => onSummary(event.target.value)} rows={4} placeholder={locale === "ar" ? "اكتب وصفًا واضحًا..." : "Write a clear summary..."} /></label><div className="character-count">{valueTitle.length} / 70 {locale === "ar" ? "حرفًا" : "characters"}</div></section>;
 }
 
 function TranslationStatus({ locale, title, summary }: { locale: string; title: string; summary: string }) {
   const complete = Boolean(title.trim() && summary.trim());
-  return <div className="translation-status"><div className="status-top"><span>{locale === "ar" ? "العربية" : "English"}</span><strong>{complete ? "مكتمل مبدئيًا" : "ناقص"}</strong></div><div className="progress-track"><i style={{ width: complete ? "100%" : "25%" }} /></div><small>{complete ? "العنوان والوصف متوفران" : "أضف العنوان والوصف لاستكمال الترجمة"}</small></div>;
-}
-
-function ModulePlaceholder({ section, onNavigate }: { section: SectionKey; onNavigate: (key: SectionKey) => void }) {
-  const label = navigation.find((item) => item.key === section)?.label ?? "الموديول";
-  return <div className="module-placeholder"><div className="placeholder-icon">✦</div><span className="step-tag">MODULE FOUNDATION</span><h2>{label}</h2><p>{sectionDescriptions[section]}</p><div className="placeholder-callout"><strong>تم تجهيز نقطة الدخول لهذا الموديول.</strong><span>سيتم بناء وظائف الإدارة وربطها بواجهات Laravel API وقاعدة البيانات ضمن المراحل التالية. لا توجد بيانات تشغيلية أو عمليات حفظ مفعّلة في هذه المرحلة.</span></div><button className="gold-button" onClick={() => onNavigate("pages")}>الانتقال إلى محرر المحتوى <span>←</span></button></div>;
+  return <div className="translation-status"><div className="status-top"><span>{locale === "ar" ? "العربية" : "English"}</span><strong>{complete ? "مكتمل" : "ناقص"}</strong></div><div className="progress-track"><i style={{ width: complete ? "100%" : "25%" }} /></div><small>{complete ? "العنوان والوصف متوفران" : "أضف العنوان والوصف لاستكمال الترجمة"}</small></div>;
 }

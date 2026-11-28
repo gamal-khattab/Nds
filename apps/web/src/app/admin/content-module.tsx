@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import FeaturedImageField, { type FeaturedImage } from "./featured-image-field";
 
 type ContentKind = "service" | "industry" | "project" | "article";
 type ContentStatus = "draft" | "in_review" | "approved" | "scheduled" | "published" | "archived";
@@ -13,6 +14,7 @@ type ContentItem = {
   market_scope: Array<"sa" | "eg">;
   source_entry_id?: number | null;
   publish_slug?: string | null;
+  featured_image?: FeaturedImage | null;
   translations: Array<{ locale: string; title: string; summary?: string; body?: Record<string, unknown> | null }>;
 };
 
@@ -37,6 +39,7 @@ export default function ContentModule({ kind, label, permissions }: { kind: Cont
   const [arabicBody, setArabicBody] = useState("");
   const [englishBody, setEnglishBody] = useState("");
   const [status, setStatus] = useState<ContentStatus>("draft");
+  const [image, setImage] = useState<FeaturedImage | null>(null);
   const [scheduleAt, setScheduleAt] = useState("");
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -78,6 +81,7 @@ export default function ContentModule({ kind, label, permissions }: { kind: Cont
     setArabicBody("");
     setEnglishBody("");
     setStatus("draft");
+    setImage(null);
     setScheduleAt("");
     setNotice("");
     setRevisions([]);
@@ -96,6 +100,7 @@ export default function ContentModule({ kind, label, permissions }: { kind: Cont
       setSlug(entry.slug);
       setMarketScope(entry.market_scope);
       setStatus(entry.status);
+      setImage(entry.featured_image ?? null);
       setArabicTitle(ar?.title ?? "");
       setEnglishTitle(en?.title ?? "");
       setArabicSummary(ar?.summary ?? "");
@@ -134,6 +139,7 @@ export default function ContentModule({ kind, label, permissions }: { kind: Cont
       setSlug(draft.slug);
       setMarketScope(draft.market_scope);
       setStatus("draft");
+      setImage(draft.featured_image ?? null);
       setArabicTitle(ar?.title ?? "");
       setEnglishTitle(en?.title ?? "");
       setArabicSummary(ar?.summary ?? "");
@@ -167,6 +173,7 @@ export default function ContentModule({ kind, label, permissions }: { kind: Cont
       setSlug(draft.slug);
       setMarketScope(draft.market_scope);
       setStatus("draft");
+      setImage(draft.featured_image ?? null);
       setArabicTitle(ar?.title ?? "");
       setEnglishTitle(en?.title ?? "");
       setArabicSummary(ar?.summary ?? "");
@@ -198,6 +205,7 @@ export default function ContentModule({ kind, label, permissions }: { kind: Cont
           kind,
           slug: slug.trim(),
           market_scope: marketScope,
+          featured_media_id: image?.id ?? null,
           translations: {
             ar: { title: arabicTitle, summary: arabicSummary, body: { content: arabicBody } },
             en: { title: englishTitle, summary: englishSummary, body: { content: englishBody } }
@@ -275,6 +283,7 @@ export default function ContentModule({ kind, label, permissions }: { kind: Cont
             <div dir="rtl"><label>المحتوى التفصيلي<textarea rows={7} value={arabicBody} onChange={(event) => setArabicBody(event.target.value)} placeholder="اكتب محتوى السجل باللغة العربية..." /></label></div>
             <div dir="ltr"><label>Detailed content<textarea rows={7} value={englishBody} onChange={(event) => setEnglishBody(event.target.value)} placeholder="Write the full content in English..." /></label></div>
           </div>
+          <FeaturedImageField key={entryId ?? "new"} value={image} onChange={setImage} editable={status === "draft" && (entryId ? canUpdate : canCreate)} canBrowse={permissions.includes("media.view")} />
           {notice && <p className="content-notice" role="status">{notice}</p>}
           <div className="content-actions">
             <button className="gold-button" onClick={save} disabled={saving || !canCreate && !entryId || Boolean(entryId && (!canUpdate || status !== "draft"))}>{saving ? "جارٍ الحفظ..." : "حفظ المسودة"}</button>

@@ -46,10 +46,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       locale: resolved.locale === "ar" ? "ar_AR" : "en_US",
       url: `/${resolved.market}/${resolved.locale}/${resolved.collection}/${resolved.item.slug}`,
       title: resolved.item.seo_title || resolved.item.title,
-      description: resolved.item.seo_description || resolved.item.summary || undefined
+      description: resolved.item.seo_description || resolved.item.summary || undefined,
+      ...(resolved.item.image ? { images: [{ url: resolved.item.image.url, alt: resolved.item.image.alt }] } : {})
     },
     twitter: {
-      card: "summary",
+      card: resolved.item.image ? "summary_large_image" : "summary",
+      ...(resolved.item.image ? { images: [resolved.item.image.url] } : {}),
       title: resolved.item.seo_title || resolved.item.title,
       description: resolved.item.seo_description || resolved.item.summary || undefined
     }
@@ -84,6 +86,7 @@ export default async function PublicContentDetailPage({ params }: Props) {
         <p className={styles.eyebrow}>{item.kind.toUpperCase()} · {market.toUpperCase()}</p>
         <h1>{item.title}</h1>
         {item.summary && <p className={styles.summary}>{item.summary}</p>}
+        {item.image && <img className={styles.detailImage} src={item.image.url} alt={item.image.alt} width={item.image.width ?? undefined} height={item.image.height ?? undefined} />}
         {bodyText && <div className={styles.detailBody}>{bodyText}</div>}
       </article>
       <footer className={styles.footer}>© {new Date().getFullYear()} NDS Technology</footer>

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Models\ContentEntry;
 use App\Models\MediaAsset;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -12,11 +13,17 @@ use Illuminate\Validation\ValidationException;
 
 class AdminMediaController extends Controller
 {
-    public function index(): JsonResponse
+    public function index(Request $request): JsonResponse
     {
         Gate::authorize('viewAny', MediaAsset::class);
+        $filters = $request->validate(['type' => ['sometimes', 'string', 'in:image']]);
 
-        $assets = MediaAsset::query()->with('translations')->latest()->paginate(30);
+        $assets = MediaAsset::query()
+            ->when(isset($filters['type']), fn ($query) => $query->whereIn('mime_type', MediaAsset::IMAGE_MIME_TYPES))
+            ->with('translations')
+            ->latest()
+            ->latest('id')
+            ->paginate(30);
         $assets->getCollection()->transform(fn (MediaAsset $asset) => $this->serializeAsset($asset));
 
         return response()->json($assets);
@@ -82,6 +89,9 @@ class AdminMediaController extends Controller
     public function destroy(MediaAsset $asset): JsonResponse
     {
         Gate::authorize('delete', $asset);
+
+        $inUse = ContentEntry::query()->where('featured_media_id', $asset->id)->where('status', '!=', 'archived')->count();
+        abort_if($inUse > 0, 409, "This image is used by {$inUse} content item(s). Replace it there before deleting it.");
 
         Storage::disk($asset->disk)->delete($asset->path);
         $asset->delete();

@@ -24,6 +24,7 @@ The administration platform includes:
 - Bilingual navigation and footer editor.
 - Page SEO title/description fields, redirect management, localized sitemap for published home and content-detail URLs, and robots policy.
 - Media library with protected upload, localized metadata and deletion.
+- Featured images for services, industries, projects and articles. An image used by content that is not archived cannot be deleted. Image links use `API_PUBLIC_URL`, so it must be reachable by visitors.
 - Contact leads inbox and status management.
 - User directory, role assignment and server-side permission enforcement.
 - Market-specific and locale-specific site settings.

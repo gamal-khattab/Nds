@@ -148,3 +148,5 @@
 .proposalBanner a { padding: 14px 22px; border-radius: 5px; background: #d4af37; color: #0a2342; font-weight: 700; }
 @media (max-width: 680px) { .proposalBanner { padding: 40px 22px; } }
 .gateway { min-height: 100vh; }
+.cardImage { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 6px; margin-bottom: 14px; }
+.detailImage { display: block; width: 100%; height: auto; max-height: 520px; object-fit: cover; border-radius: 10px; margin-top: 34px; }

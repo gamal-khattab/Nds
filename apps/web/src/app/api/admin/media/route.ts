@@ -1,8 +1,9 @@
 import { NextRequest } from "next/server";
 import { forwardAdminApi, forwardAdminUpload } from "@/lib/admin-session";
 
-export async function GET() {
-  return forwardAdminApi("admin/media");
+export async function GET(request: NextRequest) {
+  const query = request.nextUrl.searchParams.toString();
+  return forwardAdminApi(`admin/media${query ? `?${query}` : ""}`);
 }
 
 export async function POST(request: NextRequest) {

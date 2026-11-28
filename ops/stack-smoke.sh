@@ -72,6 +72,17 @@ url="$(python3 -c 'import json,sys; d=json.load(sys.stdin); print(d.get("data",d
 [ -n "$url" ] || { echo "Upload response has no file URL." >&2; echo "$upload" >&2; exit 1; }
 curl -fsS -o /dev/null "$url"
 
+step "A featured image appears on the published service page"
+media_id="$(python3 -c 'import json,sys; print(json.load(sys.stdin)["data"]["id"])' <<<"$upload")"
+service="$(admin -d "{\"kind\":\"service\",\"slug\":\"smoke-service\",\"market_scope\":[\"sa\"],\"featured_media_id\":$media_id,\"translations\":{
+  \"ar\":{\"title\":\"خدمة اختبار\",\"summary\":\"ملخص\"},
+  \"en\":{\"title\":\"Smoke service\",\"summary\":\"Summary\"}}}" "$WEB/api/admin/content")"
+service_id="$(python3 -c 'import json,sys; print(json.load(sys.stdin)["data"]["id"])' <<<"$service")"
+for action in submit-review approve publish; do
+  admin -X POST "$WEB/api/admin/content/$service_id/$action" >/dev/null
+done
+expect "$(curl -fsS "$WEB/sa/en/services/smoke-service")" "src=\"$url\""
+
 step "Two-step verification protects the next sign-in"
 secret="$(admin -d "{\"password\":\"$PASSWORD\"}" "$WEB/api/auth/mfa/setup" \
   | python3 -c 'import json,sys; print(json.load(sys.stdin)["data"]["secret"])')"

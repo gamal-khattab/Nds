@@ -200,6 +200,7 @@ function CollectionListing({ market, locale, collection, items, site, title }: N
           <div className={styles.contentGrid}>
             {items.map((item) => (
               <article className={styles.contentCard} key={item.id}>
+                {item.image && <img className={styles.cardImage} src={item.image.url} alt={item.image.alt} loading="lazy" />}
                 <h3><a href={home + "/" + collection + "/" + item.slug}>{item.title}</a></h3>
                 {item.summary && <p>{item.summary}</p>}
               </article>

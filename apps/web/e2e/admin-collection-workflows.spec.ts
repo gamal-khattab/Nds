@@ -113,3 +113,30 @@ test("dashboard roles are enforced by the API, not only by hidden navigation", a
   expect((await page.request.get("/api/admin/pages")).status()).toBe(403);
   expect((await page.request.get("/api/admin/content")).status()).toBe(403);
 });
+
+test("a featured image is picked from the library and saved with the draft", async ({ page }) => {
+  let saved: Record<string, unknown> | null = null;
+
+  await page.route("**/api/admin/media**", async (route) => {
+    await route.fulfill({ json: { data: [{ id: 5, url: "/e2e-cover.png", original_name: "e2e-cover.png" }], last_page: 1 } });
+  });
+  await page.route("**/api/admin/content**", async (route) => {
+    const request = route.request();
+    if (request.method() === "POST") {
+      saved = request.postDataJSON();
+      await route.fulfill({ status: 201, json: { data: { id: 93, status: "draft" } } });
+      return;
+    }
+    await route.fulfill({ json: { data: [], current_page: 1, per_page: 50, total: 0, last_page: 1 } });
+  });
+
+  await signIn(page);
+  await page.getByRole("button", { name: /الخدمات والحلول/ }).click();
+  await page.locator(".content-slug input").fill("e2e-image-service");
+  await page.getByRole("button", { name: "اختيار من مكتبة الوسائط" }).click();
+  await page.getByTitle("e2e-cover.png").click();
+  await expect(page.getByAltText("الصورة الرئيسية المختارة")).toBeVisible();
+  await page.getByRole("button", { name: "حفظ المسودة" }).click();
+
+  await expect.poll(() => saved?.featured_media_id).toBe(5);
+});

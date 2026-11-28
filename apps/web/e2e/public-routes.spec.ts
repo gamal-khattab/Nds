@@ -193,3 +193,8 @@ test("proposal request walks three steps and submits one inquiry", async ({ page
   expect(submitted).toMatchObject({ market: "eg", locale: "en", service_interest: "ERP systems", consent: true });
   expect(String(submitted.message)).toContain("Sector: Manufacturing");
 });
+
+test("published content shows its featured image with alt text", async ({ page }) => {
+  await page.goto("/sa/en/services");
+  await expect(page.getByRole("img", { name: "E2E cover" })).toHaveAttribute("src", "/e2e-cover.png");
+});

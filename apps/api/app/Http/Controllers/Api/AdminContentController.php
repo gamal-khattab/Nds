@@ -7,6 +7,7 @@ use App\Support\DraftLink;
 use App\Support\MarketVisibility;
 use App\Models\ContentEntry;
 use App\Models\ContentEntryRevision;
+use App\Models\MediaAsset;
 use Closure;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
@@ -64,6 +65,7 @@ class AdminContentController extends Controller
                 'status' => 'draft',
                 'market_scope' => $validated['market_scope'],
                 'featured' => $validated['featured'] ?? false,
+                'featured_media_id' => $validated['featured_media_id'] ?? null,
                 'sort_order' => $validated['sort_order'] ?? 0,
                 'created_by' => $request->user()->id,
                 'updated_by' => $request->user()->id,
@@ -74,7 +76,7 @@ class AdminContentController extends Controller
             return $entry->load('translations');
         });
 
-        return response()->json(['data' => $entry], 201);
+        return response()->json(['data' => $this->present($entry)], 201);
     }
 
     public function show(ContentEntry $entry): JsonResponse
@@ -84,7 +86,7 @@ class AdminContentController extends Controller
         $entry->load(['translations', 'revisions']);
         $entry->setRelation('revisions', $this->visibleRevisions(request(), $entry->revisions));
 
-        return response()->json(['data' => $entry]);
+        return response()->json(['data' => $this->present($entry)]);
     }
 
     public function revisions(ContentEntry $entry): JsonResponse
@@ -112,6 +114,8 @@ class AdminContentController extends Controller
                 'slug' => $validated['slug'] ?? $entry->slug,
                 'market_scope' => $validated['market_scope'] ?? $entry->market_scope,
                 'featured' => $validated['featured'] ?? $entry->featured,
+                // An explicit null removes the image.
+                'featured_media_id' => array_key_exists('featured_media_id', $validated) ? $validated['featured_media_id'] : $entry->featured_media_id,
                 'sort_order' => $validated['sort_order'] ?? $entry->sort_order,
                 'updated_by' => $request->user()->id,
             ])->save();
@@ -124,7 +128,7 @@ class AdminContentController extends Controller
             return $entry->load('translations');
         });
 
-        return response()->json(['data' => $entry]);
+        return response()->json(['data' => $this->present($entry)]);
     }
 
     public function createDraft(Request $request, ContentEntry $entry): JsonResponse
@@ -148,6 +152,7 @@ class AdminContentController extends Controller
                 'status' => 'draft',
                 'market_scope' => $source->market_scope,
                 'featured' => $source->featured,
+                'featured_media_id' => $source->featured_media_id,
                 'sort_order' => $source->sort_order,
                 'source_entry_id' => $source->id,
                 'publish_slug' => $source->slug,
@@ -171,7 +176,7 @@ class AdminContentController extends Controller
             return $draft->load('translations');
         });
 
-        return response()->json(['data' => $draft], 201);
+        return response()->json(['data' => $this->present($draft)], 201);
     }
 
     public function submitForReview(Request $request, ContentEntry $entry): JsonResponse
@@ -355,6 +360,7 @@ class AdminContentController extends Controller
                 'status' => 'draft',
                 'market_scope' => $snapshot['market_scope'] ?? $source->market_scope,
                 'featured' => $snapshot['featured'] ?? $source->featured,
+                'featured_media_id' => $this->restorableMediaId($snapshot, $source),
                 'sort_order' => $snapshot['sort_order'] ?? $source->sort_order,
                 'source_entry_id' => $source->id,
                 'publish_slug' => $source->slug,
@@ -387,7 +393,7 @@ class AdminContentController extends Controller
             return $draft->load('translations');
         });
 
-        return response()->json(['data' => $draft], 201);
+        return response()->json(['data' => $this->present($draft)], 201);
     }
 
     private function validateEntry(Request $request, bool $creating, ?ContentEntry $entry = null): array
@@ -415,6 +421,12 @@ class AdminContentController extends Controller
             'market_scope' => [$creating ? 'required' : 'sometimes', 'array', 'min:1'],
             'market_scope.*' => ['required', 'string', 'in:sa,eg', 'distinct'],
             'featured' => ['sometimes', 'boolean'],
+            'featured_media_id' => [
+                'sometimes',
+                'nullable',
+                'integer',
+                Rule::exists('media_assets', 'id')->where(fn ($query) => $query->whereIn('mime_type', MediaAsset::IMAGE_MIME_TYPES)),
+            ],
             'sort_order' => ['sometimes', 'integer', 'min:0', 'max:100000'],
             'translations' => [$creating ? 'required' : 'sometimes', 'array', 'min:1'],
             'translations.*' => ['array'],
@@ -450,6 +462,22 @@ class AdminContentController extends Controller
                 ]
             );
         }
+    }
+
+    /** Adds the image preview to a response without letting it into revision snapshots. */
+    private function present(ContentEntry $entry): array
+    {
+        return $entry->toArray() + ['featured_image' => $entry->featuredMedia()->first()?->publicImage()];
+    }
+
+    /** Older snapshots have no image key; a deleted image cannot come back. */
+    private function restorableMediaId(array $snapshot, ContentEntry $source): ?int
+    {
+        if (! array_key_exists('featured_media_id', $snapshot)) {
+            return $source->featured_media_id;
+        }
+
+        return MediaAsset::query()->whereKey($snapshot['featured_media_id'])->value('id');
     }
 
     private function createRevision(ContentEntry $entry, int $userId): void

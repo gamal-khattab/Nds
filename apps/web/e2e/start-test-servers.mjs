@@ -185,7 +185,7 @@ const mockApi = createServer((request, response) => {
 
   if (url.pathname === "/api/v1/public/services") {
     return json(response, 200, {
-      data: [{ id: 1, slug: "erp", kind: "service", featured: false, title: "E2E ERP service", summary: "Service summary." }]
+      data: [{ id: 1, slug: "erp", kind: "service", featured: false, title: "E2E ERP service", summary: "Service summary.", image: { id: 5, url: "/e2e-cover.png", alt: "E2E cover", width: 1200, height: 675 } }]
     });
   }
 

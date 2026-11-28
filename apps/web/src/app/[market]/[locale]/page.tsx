@@ -168,6 +168,7 @@ function ContentSection({ id, title, items, market, locale, collection }: { id: 
       <div className={styles.contentGrid}>
         {items.map((item) => (
           <article className={styles.contentCard} key={item.id}>
+            {item.image && <img className={styles.cardImage} src={item.image.url} alt={item.image.alt} loading="lazy" />}
             <span>{item.featured ? "FEATURED" : item.kind.toUpperCase()}</span>
             <h3><a href={`/${market}/${locale}/${collection}/${item.slug}`}>{item.title}</a></h3>
             {item.summary && <p>{item.summary}</p>}

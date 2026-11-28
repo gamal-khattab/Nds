@@ -33,7 +33,7 @@ class PublicContentController extends Controller
             ->where('status', 'published')
             ->whereJsonContains('market_scope', $validated['market'])
             ->where(fn ($query) => $query->whereNull('published_at')->orWhere('published_at', '<=', now()))
-            ->with(['translations' => fn ($query) => $query->where('locale', $validated['locale'])])
+            ->with(['translations' => fn ($query) => $query->where('locale', $validated['locale']), 'featuredMedia.translations'])
             ->first();
 
         $translation = $entry?->translations->first();
@@ -51,6 +51,7 @@ class PublicContentController extends Controller
                 'slug' => $entry->slug,
                 'kind' => $entry->kind,
                 'featured' => $entry->featured,
+                'image' => $entry->featuredMedia?->publicImage($validated['locale']),
                 'title' => $translation->title,
                 'summary' => $translation->summary,
                 'body' => $translation->body,
@@ -87,13 +88,13 @@ class PublicContentController extends Controller
             ->where('status', 'published')
             ->whereJsonContains('market_scope', $validated['market'])
             ->where(fn ($query) => $query->whereNull('published_at')->orWhere('published_at', '<=', now()))
-            ->with(['translations' => fn ($query) => $query->where('locale', $validated['locale'])])
+            ->with(['translations' => fn ($query) => $query->where('locale', $validated['locale']), 'featuredMedia.translations'])
             ->orderBy('sort_order')
             ->latest('published_at')
             ->get()
             ->filter(fn (ContentEntry $entry) => $entry->translations->isNotEmpty())
             ->values()
-            ->map(function (ContentEntry $entry): array {
+            ->map(function (ContentEntry $entry) use ($validated): array {
                 $translation = $entry->translations->first();
 
                 return [
@@ -101,6 +102,7 @@ class PublicContentController extends Controller
                     'slug' => $entry->slug,
                     'kind' => $entry->kind,
                     'featured' => $entry->featured,
+                    'image' => $entry->featuredMedia?->publicImage($validated['locale']),
                     'title' => $translation->title,
                     'summary' => $translation->summary,
                     'body' => $translation->body,

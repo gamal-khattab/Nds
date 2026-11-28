@@ -14,6 +14,7 @@ class ContentEntry extends Model
         'status',
         'market_scope',
         'featured',
+        'featured_media_id',
         'sort_order',
         'published_at',
         'created_by',
@@ -27,6 +28,7 @@ class ContentEntry extends Model
         return [
             'market_scope' => 'array',
             'featured' => 'boolean',
+            'featured_media_id' => 'integer',
             'published_at' => 'datetime',
         ];
     }
@@ -34,6 +36,11 @@ class ContentEntry extends Model
     public function sourceEntry(): BelongsTo
     {
         return $this->belongsTo(self::class, 'source_entry_id');
+    }
+
+    public function featuredMedia(): BelongsTo
+    {
+        return $this->belongsTo(MediaAsset::class, 'featured_media_id');
     }
 
     public function translations(): HasMany

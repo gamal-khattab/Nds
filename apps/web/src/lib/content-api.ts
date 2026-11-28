@@ -88,11 +88,19 @@ export async function getPublicSite(
   }
 }
 
+export interface PublicImage {
+  url: string;
+  alt: string;
+  width?: number | null;
+  height?: number | null;
+}
+
 export interface PublicContentItem {
   id: number;
   slug: string;
   kind: string;
   featured: boolean;
+  image?: PublicImage | null;
   title: string;
   summary?: string | null;
   body?: Record<string, unknown> | null;
