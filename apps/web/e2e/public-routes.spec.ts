@@ -198,3 +198,11 @@ test("published content shows its featured image with alt text", async ({ page }
   await page.goto("/sa/en/services");
   await expect(page.getByRole("img", { name: "E2E cover" })).toHaveAttribute("src", "/e2e-cover.png");
 });
+
+test("an industry page renders only its filled sections and links to a proposal", async ({ page }) => {
+  await page.goto("/sa/en/industries/e2e-factories");
+  await expect(page.getByRole("heading", { name: "Sector challenges" })).toBeVisible();
+  await expect(page.getByRole("listitem")).toHaveText(["Stock gaps", "Late reports", "Receive order", "Ship order"]);
+  await expect(page.getByRole("heading", { name: "Relevant systems and modules" })).toHaveCount(0);
+  await expect(page.getByRole("link", { name: "Request a proposal" })).toHaveAttribute("href", "/sa/en/request-proposal");
+});

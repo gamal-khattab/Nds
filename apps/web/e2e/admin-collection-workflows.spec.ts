@@ -135,8 +135,10 @@ test("a featured image is picked from the library and saved with the draft", asy
   await page.locator(".content-slug input").fill("e2e-image-service");
   await page.getByRole("button", { name: "اختيار من مكتبة الوسائط" }).click();
   await page.getByTitle("e2e-cover.png").click();
+  await page.getByLabel("What is included — one item per line").fill("Setup\nTraining");
   await expect(page.getByAltText("الصورة الرئيسية المختارة")).toBeVisible();
   await page.getByRole("button", { name: "حفظ المسودة" }).click();
 
   await expect.poll(() => saved?.featured_media_id).toBe(5);
+  expect(saved).toMatchObject({ translations: { en: { body: { features: "Setup\nTraining" } } } });
 });

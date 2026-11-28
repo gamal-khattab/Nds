@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { getPublicContentItem, type LocaleCode, type MarketCode } from "@/lib/content-api";
+import { getPublicContent, getPublicContentItem, type LocaleCode, type MarketCode } from "@/lib/content-api";
+import { contentSections, sectionLines, sectionText, type SectionKind } from "@/lib/content-sections";
 import styles from "../../page.module.css";
 
 type Props = {
@@ -9,6 +10,13 @@ type Props = {
 
 const collections = ["services", "industries", "projects", "articles"] as const;
 type Collection = (typeof collections)[number];
+
+const relatedTitles: Record<Collection, { ar: string; en: string }> = {
+  services: { ar: "خدمات أخرى", en: "Other services" },
+  industries: { ar: "قطاعات أخرى", en: "Other industries" },
+  projects: { ar: "مشروعات أخرى", en: "Other projects" },
+  articles: { ar: "مقالات أخرى", en: "More articles" }
+};
 
 function validMarket(value: string): value is MarketCode {
   return value === "sa" || value === "eg";
@@ -67,6 +75,12 @@ export default async function PublicContentDetailPage({ params }: Props) {
   const item = await getPublicContentItem(collection, slug, market, locale);
   if (!item) notFound();
 
+  const sections = (contentSections[item.kind as SectionKind] ?? [])
+    .map((section) => ({ ...section, text: sectionText(item.body, section.key) }))
+    .filter((section) => section.text);
+  const related = (await getPublicContent(collection, market, locale))
+    .filter((other) => other.slug !== item.slug)
+    .slice(0, 3);
   const direction = locale === "ar" ? "rtl" : "ltr";
   const bodyText = typeof item.body?.content === "string"
     ? item.body.content
@@ -88,7 +102,38 @@ export default async function PublicContentDetailPage({ params }: Props) {
         {item.summary && <p className={styles.summary}>{item.summary}</p>}
         {item.image && <img className={styles.detailImage} src={item.image.url} alt={item.image.alt} width={item.image.width ?? undefined} height={item.image.height ?? undefined} />}
         {bodyText && <div className={styles.detailBody}>{bodyText}</div>}
+        {sections.map((section) => {
+          const List = section.type === "steps" ? "ol" : "ul";
+          return (
+            <section className={styles.detailSection} key={section.key}>
+              <h2>{section[locale]}</h2>
+              {section.type === "text"
+                ? <p>{section.text}</p>
+                : <List className={section.type === "steps" ? styles.detailSteps : styles.detailList}>
+                    {sectionLines(section.text).map((line, index) => <li key={index}>{line}</li>)}
+                  </List>}
+            </section>
+          );
+        })}
       </article>
+      {related.length > 0 && (
+        <section className={styles.contentSection}>
+          <div className={styles.contentSectionHead}><h2>{relatedTitles[collection][locale]}</h2></div>
+          <div className={styles.contentGrid}>
+            {related.map((other) => (
+              <article className={styles.contentCard} key={other.id}>
+                {other.image && <img className={styles.cardImage} src={other.image.url} alt={other.image.alt} loading="lazy" />}
+                <h3><a href={`/${market}/${locale}/${collection}/${other.slug}`}>{other.title}</a></h3>
+                {other.summary && <p>{other.summary}</p>}
+              </article>
+            ))}
+          </div>
+        </section>
+      )}
+      <section className={styles.proposalBanner}>
+        <h2>{locale === "ar" ? "لديك احتياج مشابه؟" : "Have a similar need?"}</h2>
+        <a href={`/${market}/${locale}/request-proposal`}>{locale === "ar" ? "اطلب عرض سعر" : "Request a proposal"}</a>
+      </section>
       <footer className={styles.footer}>© {new Date().getFullYear()} NDS Technology</footer>
     </main>
   );

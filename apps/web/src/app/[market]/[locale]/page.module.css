@@ -150,3 +150,9 @@
 .gateway { min-height: 100vh; }
 .cardImage { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 6px; margin-bottom: 14px; }
 .detailImage { display: block; width: 100%; height: auto; max-height: 520px; object-fit: cover; border-radius: 10px; margin-top: 34px; }
+.detailSection { max-width: 760px; margin-top: 44px; border-top: 1px solid #e5eaf0; padding-top: 26px; }
+.detailSection h2 { margin: 0 0 14px; color: #0a2342; font-size: clamp(20px, 3vw, 28px); line-height: 1.4; }
+.detailSection p { margin: 0; color: #344b63; font-size: 15px; line-height: 2; white-space: pre-wrap; }
+.detailList, .detailSteps { margin: 0; padding-inline-start: 22px; color: #344b63; font-size: 15px; line-height: 2; }
+.detailList li::marker { color: #d4af37; }
+.detailSteps li::marker { color: #164e8f; font-weight: 800; }

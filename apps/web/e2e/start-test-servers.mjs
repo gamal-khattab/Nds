@@ -189,6 +189,15 @@ const mockApi = createServer((request, response) => {
     });
   }
 
+  if (url.pathname === "/api/v1/public/industries/e2e-factories") {
+    return json(response, 200, {
+      data: {
+        id: 2, slug: "e2e-factories", kind: "industry", featured: false, title: "E2E factories", summary: "Industry summary.",
+        body: { content: "Intro.", challenges: "Stock gaps\n\nLate reports", scenario: "Receive order\nShip order", modules: "   " }
+      }
+    });
+  }
+
   if (url.pathname === "/api/v1/public/sitemap") {
     return json(response, 200, { data: [{ path: "/sa/ar", last_modified: null }] });
   }

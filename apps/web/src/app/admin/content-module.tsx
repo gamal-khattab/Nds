@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import FeaturedImageField, { type FeaturedImage } from "./featured-image-field";
+import { contentSections } from "@/lib/content-sections";
 
 type ContentKind = "service" | "industry" | "project" | "article";
 type ContentStatus = "draft" | "in_review" | "approved" | "scheduled" | "published" | "archived";
@@ -27,6 +28,11 @@ const statusLabels: Record<ContentStatus, string> = {
   archived: "مؤرشف"
 };
 
+function bodyValue(body: Record<string, unknown>, key: string): string {
+  const value = body[key];
+  return typeof value === "string" ? value : "";
+}
+
 export default function ContentModule({ kind, label, permissions }: { kind: ContentKind; label: string; permissions: string[] }) {
   const [items, setItems] = useState<ContentItem[]>([]);
   const [entryId, setEntryId] = useState<number | null>(null);
@@ -36,8 +42,8 @@ export default function ContentModule({ kind, label, permissions }: { kind: Cont
   const [englishTitle, setEnglishTitle] = useState("");
   const [arabicSummary, setArabicSummary] = useState("");
   const [englishSummary, setEnglishSummary] = useState("");
-  const [arabicBody, setArabicBody] = useState("");
-  const [englishBody, setEnglishBody] = useState("");
+  const [arabicBody, setArabicBody] = useState<Record<string, unknown>>({});
+  const [englishBody, setEnglishBody] = useState<Record<string, unknown>>({});
   const [status, setStatus] = useState<ContentStatus>("draft");
   const [image, setImage] = useState<FeaturedImage | null>(null);
   const [scheduleAt, setScheduleAt] = useState("");
@@ -78,8 +84,8 @@ export default function ContentModule({ kind, label, permissions }: { kind: Cont
     setEnglishTitle("");
     setArabicSummary("");
     setEnglishSummary("");
-    setArabicBody("");
-    setEnglishBody("");
+    setArabicBody({});
+    setEnglishBody({});
     setStatus("draft");
     setImage(null);
     setScheduleAt("");
@@ -105,8 +111,8 @@ export default function ContentModule({ kind, label, permissions }: { kind: Cont
       setEnglishTitle(en?.title ?? "");
       setArabicSummary(ar?.summary ?? "");
       setEnglishSummary(en?.summary ?? "");
-      setArabicBody(typeof ar?.body?.content === "string" ? ar.body.content : "");
-      setEnglishBody(typeof en?.body?.content === "string" ? en.body.content : "");
+      setArabicBody(ar?.body ?? {});
+      setEnglishBody(en?.body ?? {});
       setRevisionsLoading(true);
       try {
         const historyResponse = await fetch(`/api/admin/content/${id}/revisions`);
@@ -144,8 +150,8 @@ export default function ContentModule({ kind, label, permissions }: { kind: Cont
       setEnglishTitle(en?.title ?? "");
       setArabicSummary(ar?.summary ?? "");
       setEnglishSummary(en?.summary ?? "");
-      setArabicBody(typeof ar?.body?.content === "string" ? ar.body.content : "");
-      setEnglishBody(typeof en?.body?.content === "string" ? en.body.content : "");
+      setArabicBody(ar?.body ?? {});
+      setEnglishBody(en?.body ?? {});
       setRevisions([]);
       setScheduleAt("");
       setNotice("تم إنشاء نسخة مسودة مستقلة. المحتوى المنشور لم يتغير.");
@@ -178,8 +184,8 @@ export default function ContentModule({ kind, label, permissions }: { kind: Cont
       setEnglishTitle(en?.title ?? "");
       setArabicSummary(ar?.summary ?? "");
       setEnglishSummary(en?.summary ?? "");
-      setArabicBody(typeof ar?.body?.content === "string" ? ar.body.content : "");
-      setEnglishBody(typeof en?.body?.content === "string" ? en.body.content : "");
+      setArabicBody(ar?.body ?? {});
+      setEnglishBody(en?.body ?? {});
       setRevisions([]);
       setNotice("تم إنشاء مسودة جديدة من الإصدار المحدد. المحتوى المنشور لم يتغير.");
       await refresh();
@@ -207,8 +213,8 @@ export default function ContentModule({ kind, label, permissions }: { kind: Cont
           market_scope: marketScope,
           featured_media_id: image?.id ?? null,
           translations: {
-            ar: { title: arabicTitle, summary: arabicSummary, body: { content: arabicBody } },
-            en: { title: englishTitle, summary: englishSummary, body: { content: englishBody } }
+            ar: { title: arabicTitle, summary: arabicSummary, body: arabicBody },
+            en: { title: englishTitle, summary: englishSummary, body: englishBody }
           }
         })
       });
@@ -280,9 +286,15 @@ export default function ContentModule({ kind, label, permissions }: { kind: Cont
             <div dir="ltr"><h4>English</h4><label>Title<input value={englishTitle} onChange={(event) => setEnglishTitle(event.target.value)} /></label><label>Summary<textarea rows={4} value={englishSummary} onChange={(event) => setEnglishSummary(event.target.value)} /></label></div>
           </div>
           <div className="content-translation-grid">
-            <div dir="rtl"><label>المحتوى التفصيلي<textarea rows={7} value={arabicBody} onChange={(event) => setArabicBody(event.target.value)} placeholder="اكتب محتوى السجل باللغة العربية..." /></label></div>
-            <div dir="ltr"><label>Detailed content<textarea rows={7} value={englishBody} onChange={(event) => setEnglishBody(event.target.value)} placeholder="Write the full content in English..." /></label></div>
+            <div dir="rtl"><label>المحتوى التفصيلي<textarea rows={7} value={bodyValue(arabicBody, "content")} onChange={(event) => setArabicBody((current) => ({ ...current, content: event.target.value }))} placeholder="اكتب محتوى السجل باللغة العربية..." /></label></div>
+            <div dir="ltr"><label>Detailed content<textarea rows={7} value={bodyValue(englishBody, "content")} onChange={(event) => setEnglishBody((current) => ({ ...current, content: event.target.value }))} placeholder="Write the full content in English..." /></label></div>
           </div>
+          {contentSections[kind].map((section) => (
+            <div className="content-translation-grid" key={section.key}>
+              <div dir="rtl"><label>{section.ar}{section.type !== "text" && " — عنصر في كل سطر"}<textarea rows={3} value={bodyValue(arabicBody, section.key)} onChange={(event) => setArabicBody((current) => ({ ...current, [section.key]: event.target.value }))} /></label></div>
+              <div dir="ltr"><label>{section.en}{section.type !== "text" && " — one item per line"}<textarea rows={3} value={bodyValue(englishBody, section.key)} onChange={(event) => setEnglishBody((current) => ({ ...current, [section.key]: event.target.value }))} /></label></div>
+            </div>
+          ))}
           <FeaturedImageField key={entryId ?? "new"} value={image} onChange={setImage} editable={status === "draft" && (entryId ? canUpdate : canCreate)} canBrowse={permissions.includes("media.view")} />
           {notice && <p className="content-notice" role="status">{notice}</p>}
           <div className="content-actions">
