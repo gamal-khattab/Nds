@@ -150,3 +150,46 @@ test("sitemap and robots are generated at runtime", async ({ request }) => {
   expect(await (await request.get("/sitemap.xml")).text()).toContain("<loc>http://127.0.0.1:3100/sa/ar</loc>");
   expect(await (await request.get("/robots.txt")).text()).toContain("Sitemap: http://127.0.0.1:3100/sitemap.xml");
 });
+
+test("gateway page links to every market and language", async ({ page }) => {
+  await page.goto("/");
+  for (const path of ["/sa/ar", "/sa/en", "/eg/ar", "/eg/en"]) {
+    await expect(page.locator(`main a[href="${path}"]`)).toBeVisible();
+  }
+});
+
+test("ERP demo switches modules and declares its data as fictional", async ({ page }) => {
+  await page.goto("/sa/en");
+  const demo = page.locator("#erp-demo");
+  await expect(demo).toContainText("Static, fictional demo data");
+  await expect(demo.getByRole("heading", { level: 3, name: "Finance" })).toBeVisible();
+  await demo.getByRole("button", { name: "Inventory" }).click();
+  await expect(demo.getByRole("heading", { level: 3, name: "Inventory" })).toBeVisible();
+  await expect(demo.getByRole("button", { name: "Inventory" })).toHaveAttribute("aria-pressed", "true");
+  await expect(demo).toContainText("215,300 SAR");
+});
+
+test("proposal request walks three steps and submits one inquiry", async ({ page }) => {
+  let submitted: Record<string, unknown> = {};
+  await page.route("**/api/contact", async (route) => {
+    submitted = route.request().postDataJSON();
+    await route.fulfill({ status: 201, contentType: "application/json", body: JSON.stringify({ reference: 1 }) });
+  });
+
+  await page.goto("/eg/en/request-proposal");
+  await expect(page.locator('link[hreflang="ar-SA"]')).toHaveAttribute("href", /\/sa\/ar\/request-proposal$/);
+  await page.getByLabel("Solution").selectOption("ERP systems");
+  await page.getByRole("button", { name: "Next" }).click();
+  await page.getByLabel("Sector").selectOption("Manufacturing");
+  await page.getByLabel("Company size").selectOption("11–50");
+  await page.getByRole("button", { name: "Next" }).click();
+  await page.getByLabel("Full name").fill("Test Visitor");
+  await page.getByLabel("Email address").fill("visitor@example.test");
+  await page.getByLabel("Project details").fill("We need help planning an ERP rollout.");
+  await page.getByRole("checkbox").check();
+  await page.getByRole("button", { name: "Send request" }).click();
+
+  await expect(page.getByRole("status")).toContainText("Your request has been received");
+  expect(submitted).toMatchObject({ market: "eg", locale: "en", service_interest: "ERP systems", consent: true });
+  expect(String(submitted.message)).toContain("Sector: Manufacturing");
+});

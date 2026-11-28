@@ -13,38 +13,7 @@ html, body { margin: 0; min-height: 100%; }
 body {
   background: var(--surface);
   color: var(--ink);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: "Manrope Variable", "Alexandria Variable", Arial, Helvetica, sans-serif;
 }
 a { color: inherit; text-decoration: none; }
-.page-shell { max-width: 1240px; margin: 0 auto; padding: 0 48px; }
-.topbar {
-  height: 88px; display: flex; align-items: center; justify-content: space-between;
-  border-bottom: 1px solid #dfe5ec;
-}
-.brand { color: var(--navy); font-size: 29px; font-weight: 800; letter-spacing: -1.5px; }
-.brand span { color: var(--gold); }
-.nav-meta { color: var(--muted); font-size: 13px; letter-spacing: .08em; }
-.hero { padding: 112px 0 126px; max-width: 820px; }
-.eyebrow { color: var(--blue); font-size: 12px; font-weight: 700; letter-spacing: .2em; }
-.hero h1 { color: var(--navy); font-size: clamp(48px, 7vw, 82px); line-height: 1.04; letter-spacing: -.055em; margin: 24px 0; }
-.intro { max-width: 610px; color: var(--muted); font-size: 18px; line-height: 1.8; }
-.hero-actions { display: flex; align-items: center; gap: 24px; margin-top: 38px; }
-.primary-action { display: inline-flex; padding: 15px 22px; border-radius: 4px; background: var(--navy); color: white; font-weight: 700; }
-.availability { color: var(--muted); font-size: 13px; }
-.markets { border-top: 1px solid #dfe5ec; padding: 54px 0 72px; display: grid; grid-template-columns: 1fr 1.3fr; gap: 48px; }
-.markets h2 { color: var(--navy); font-size: 32px; margin-top: 12px; }
-.market-list { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
-.market-card { background: white; border: 1px solid #e5eaf0; padding: 24px; border-radius: 8px; }
-.market-card h3 { color: var(--navy); margin: 0 0 8px; }
-.market-card p { color: var(--muted); font-size: 13px; }
-.locale-links { display: flex; gap: 9px; margin-top: 20px; }
-.locale-links a { border: 1px solid #dce3eb; border-radius: 4px; padding: 6px 10px; color: var(--blue); font-size: 12px; font-weight: 700; }
-footer { border-top: 1px solid #dfe5ec; color: var(--muted); padding: 24px 0 36px; font-size: 12px; }
-@media (max-width: 720px) {
-  .page-shell { padding: 0 22px; }
-  .nav-meta { display: none; }
-  .hero { padding: 76px 0 88px; }
-  .hero-actions { align-items: flex-start; flex-direction: column; }
-  .markets { grid-template-columns: 1fr; gap: 20px; }
-  .market-list { grid-template-columns: 1fr; }
-}
+:lang(ar) { font-family: "Alexandria Variable", "Manrope Variable", Arial, sans-serif; }

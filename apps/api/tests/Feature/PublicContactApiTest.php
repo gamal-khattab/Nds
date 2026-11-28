@@ -2,7 +2,9 @@
 
 namespace Tests\Feature;
 
+use App\Mail\LeadReceived;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Mail;
 use Tests\TestCase;
 
 class PublicContactApiTest extends TestCase
@@ -56,5 +58,37 @@ class PublicContactApiTest extends TestCase
         ])->assertAccepted();
 
         $this->assertDatabaseCount('contact_leads', 0);
+    }
+
+    public function test_new_inquiry_is_emailed_to_the_configured_recipient(): void
+    {
+        Mail::fake();
+        config(['services.leads.notification_email' => 'sales@example.test']);
+
+        $this->postJson('/api/v1/public/contact', $this->inquiry())->assertCreated();
+
+        Mail::assertSent(LeadReceived::class, fn (LeadReceived $mail) => $mail->hasTo('sales@example.test'));
+    }
+
+    public function test_no_email_is_sent_without_a_configured_recipient(): void
+    {
+        Mail::fake();
+        config(['services.leads.notification_email' => null]);
+
+        $this->postJson('/api/v1/public/contact', $this->inquiry())->assertCreated();
+
+        Mail::assertNothingSent();
+    }
+
+    private function inquiry(): array
+    {
+        return [
+            'name' => 'Sara Ahmed',
+            'email' => 'sara@example.test',
+            'market' => 'sa',
+            'locale' => 'en',
+            'message' => 'Please send me a proposal for an ERP rollout.',
+            'consent' => true,
+        ];
     }
 }

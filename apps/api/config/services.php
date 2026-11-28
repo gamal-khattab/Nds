@@ -14,6 +14,10 @@ return [
     |
     */
 
+    'leads' => [
+        'notification_email' => env('LEAD_NOTIFICATION_EMAIL'),
+    ],
+
     'postmark' => [
         'key' => env('POSTMARK_API_KEY'),
     ],

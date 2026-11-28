@@ -3,9 +3,13 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Mail\LeadReceived;
 use App\Models\ContactLead;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Mail;
+
+use function Illuminate\Support\defer;
 
 class PublicContactController extends Controller
 {
@@ -42,9 +46,24 @@ class PublicContactController extends Controller
             'source' => 'website',
         ]);
 
+        $this->notifyTeam($lead);
+
         return response()->json([
             'message' => 'Your inquiry has been received.',
             'reference' => $lead->id,
         ], 201);
+    }
+
+    /** Sent after the response; a mail failure never loses or delays the saved lead. */
+    private function notifyTeam(ContactLead $lead): void
+    {
+        $recipient = config('services.leads.notification_email');
+        if (! $recipient) {
+            return;
+        }
+
+        defer(function () use ($recipient, $lead): void {
+            rescue(fn () => Mail::to($recipient)->send(new LeadReceived($lead)));
+        });
     }
 }

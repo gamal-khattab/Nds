@@ -3,6 +3,10 @@ import { notFound } from "next/navigation";
 import { getPublicContent, getPublicSite, type LocaleCode, type MarketCode, type PublicContentItem } from "@/lib/content-api";
 import styles from "./page.module.css";
 import ContactForm from "./contact-form";
+import HeroGlobe from "./hero-globe";
+import WhyNds from "./why-nds";
+import ErpDemo from "./erp-demo";
+import { getHomeAlternates, organizationJsonLd } from "@/lib/seo";
 
 type RouteParams = {
   market: string;
@@ -41,7 +45,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     return {
       title: result.data.hero?.seo_title || result.data.hero?.title || result.data.brand_name || "NDS Technology",
       description: result.data.hero?.seo_description || result.data.hero?.summary,
-      alternates: { canonical: `/${market}/${locale}` },
+      alternates: { canonical: `/${market}/${locale}`, languages: await getHomeAlternates() },
       openGraph: {
         type: "website",
         siteName: result.data.brand_name || "NDS Technology",
@@ -96,6 +100,8 @@ export default async function LocalizedHomePage({ params }: PageProps) {
 
   return (
     <main className={styles.site} lang={locale} dir={direction}>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: organizationJsonLd(site, `/${market}/${locale}`) }} />
+      <div className={styles.stage}>
       <header className={styles.header}>
         <a className={styles.logo} href={`/${market}/${locale}`}>
           {site.brand_name ?? "NDS"}<span>.</span>
@@ -107,6 +113,7 @@ export default async function LocalizedHomePage({ params }: PageProps) {
         </nav>
       </header>
       <section className={styles.hero} id="top">
+        <div className={styles.heroText}>
         {hero.eyebrow && <p className={styles.eyebrow}>{hero.eyebrow}</p>}
         <h1>{hero.title}</h1>
         <p className={styles.summary}>{hero.summary}</p>
@@ -114,12 +121,25 @@ export default async function LocalizedHomePage({ params }: PageProps) {
         {hero.primary_cta_label && hero.primary_cta_url && (
           <a className={styles.cta} href={hero.primary_cta_url}>{hero.primary_cta_label}</a>
         )}
+        <nav className={styles.markets} aria-label={locale === "ar" ? "الأسواق" : "Markets"}>
+          <a href={`/sa/${locale}`}>{locale === "ar" ? "السعودية" : "Saudi Arabia"}</a>
+          <a href={`/eg/${locale}`}>{locale === "ar" ? "مصر" : "Egypt"}</a>
+        </nav>
+        </div>
+        <HeroGlobe locale={locale} />
       </section>
+      </div>
       {site.body_content && <section className={styles.detailBody}>{site.body_content}</section>}
       <ContentSection id="services" title={locale === "ar" ? "خدماتنا وحلولنا" : "Services & Solutions"} items={services} market={market} locale={locale} collection="services" />
       <ContentSection id="industries" title={locale === "ar" ? "القطاعات التي نخدمها" : "Industries"} items={industries} market={market} locale={locale} collection="industries" />
       <ContentSection id="projects" title={locale === "ar" ? "مشروعات مختارة" : "Selected Projects"} items={projects} market={market} locale={locale} collection="projects" />
       <ContentSection id="articles" title={locale === "ar" ? "الأخبار والرؤى" : "News & Insights"} items={articles} market={market} locale={locale} collection="articles" />
+      <ErpDemo market={market} locale={locale} />
+      <WhyNds locale={locale} />
+      <section className={styles.proposalBanner}>
+        <h2>{locale === "ar" ? "جاهز لبدء مشروعك؟" : "Ready to start your project?"}</h2>
+        <a href={`/${market}/${locale}/request-proposal`}>{locale === "ar" ? "اطلب عرض سعر" : "Request a proposal"}</a>
+      </section>
       <ContactForm market={market} locale={locale} />
       <footer className={styles.footer}>
         <div className={styles.footerBrand}>{site.footer_text ?? `© ${new Date().getFullYear()} NDS Technology`}</div>
