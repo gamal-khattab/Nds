@@ -72,4 +72,20 @@ url="$(python3 -c 'import json,sys; d=json.load(sys.stdin); print(d.get("data",d
 [ -n "$url" ] || { echo "Upload response has no file URL." >&2; echo "$upload" >&2; exit 1; }
 curl -fsS -o /dev/null "$url"
 
+step "Two-step verification protects the next sign-in"
+secret="$(admin -d "{\"password\":\"$PASSWORD\"}" "$WEB/api/auth/mfa/setup" \
+  | python3 -c 'import json,sys; print(json.load(sys.stdin)["data"]["secret"])')"
+totp() {
+  python3 -c 'import base64,hashlib,hmac,struct,sys,time
+h=hmac.new(base64.b32decode(sys.argv[1]),struct.pack(">Q",int(time.time())//30),hashlib.sha1).digest()
+o=h[19]&15; print("%06d"%((struct.unpack(">I",h[o:o+4])[0]&0x7fffffff)%1000000))' "$1"
+}
+recovery="$(admin -d "{\"code\":\"$(totp "$secret")\"}" "$WEB/api/auth/mfa/confirm" \
+  | python3 -c 'import json,sys; print(json.load(sys.stdin)["data"]["recovery_codes"][0])')"
+login_status() {
+  curl -sS -o /dev/null -w '%{http_code}' -H 'Content-Type: application/json' -d "$1" "$WEB/api/auth/login"
+}
+[ "$(login_status "{\"email\":\"$EMAIL\",\"password\":\"$PASSWORD\"}")" = "401" ] || { echo "Password alone signed in." >&2; exit 1; }
+[ "$(login_status "{\"email\":\"$EMAIL\",\"password\":\"$PASSWORD\",\"otp\":\"$recovery\"}")" = "200" ] || { echo "Recovery code was refused." >&2; exit 1; }
+
 step "Stack smoke test passed"

@@ -12,6 +12,7 @@ use App\Http\Controllers\Api\PublicRedirectController;
 use App\Http\Controllers\Api\PublicPageController;
 use App\Http\Controllers\Api\AdminUserController;
 use App\Http\Controllers\Api\AuthController;
+use App\Http\Controllers\Api\MfaController;
 use App\Http\Controllers\Api\PublicContactController;
 use App\Http\Controllers\Api\PublicContentController;
 use App\Http\Controllers\Api\PublicSiteController;
@@ -42,6 +43,11 @@ Route::prefix('v1')->group(function (): void {
     Route::middleware('auth:sanctum')->group(function (): void {
         Route::get('/auth/me', [AuthController::class, 'me']);
         Route::post('/auth/logout', [AuthController::class, 'logout']);
+        Route::middleware('throttle:mfa')->group(function (): void {
+            Route::post('/auth/mfa/setup', [MfaController::class, 'setup']);
+            Route::post('/auth/mfa/confirm', [MfaController::class, 'confirm']);
+            Route::post('/auth/mfa/disable', [MfaController::class, 'disable']);
+        });
 
         Route::prefix('admin')->middleware(LogAdminActivity::class)->group(function (): void {
             Route::get('/dashboard/overview', [AdminDashboardController::class, 'overview']);

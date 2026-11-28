@@ -6,6 +6,8 @@ import styles from "./login.module.css";
 export default function LoginForm() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [otp, setOtp] = useState("");
+  const [needsOtp, setNeedsOtp] = useState(false);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
@@ -18,10 +20,11 @@ export default function LoginForm() {
       const response = await fetch("/api/auth/login", {
         method: "POST",
         headers: { "Content-Type": "application/json", Accept: "application/json" },
-        body: JSON.stringify({ email, password })
+        body: JSON.stringify({ email, password, ...(needsOtp ? { otp } : {}) })
       });
       const payload = await response.json();
       if (!response.ok) {
+        if (payload.mfaRequired) setNeedsOtp(true);
         setError(payload.message ?? "تعذر تسجيل الدخول. تحقق من البيانات وحاول مرة أخرى.");
         return;
       }
@@ -55,6 +58,20 @@ export default function LoginForm() {
         placeholder="أدخل كلمة المرور"
         required
       />
+      {needsOtp && <>
+        <label htmlFor="admin-otp">رمز التحقق أو رمز الاسترداد</label>
+        <input
+          id="admin-otp"
+          type="text"
+          dir="ltr"
+          autoComplete="one-time-code"
+          value={otp}
+          onChange={(event) => setOtp(event.target.value)}
+          maxLength={20}
+          autoFocus
+          required
+        />
+      </>}
       {error && <p className={styles.error} role="alert">{error}</p>}
       <button type="submit" disabled={loading}>
         {loading ? "جارٍ التحقق..." : "تسجيل الدخول"}

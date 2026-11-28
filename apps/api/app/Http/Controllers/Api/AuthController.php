@@ -5,9 +5,11 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Models\ActivityLog;
 use App\Models\User;
+use App\Support\Mfa;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Validation\ValidationException;
 
 class AuthController extends Controller
@@ -18,6 +20,7 @@ class AuthController extends Controller
             'email' => ['required', 'email'],
             'password' => ['required', 'string', 'max:255'],
             'device_name' => ['nullable', 'string', 'max:100'],
+            'otp' => ['nullable', 'string', 'max:20'],
         ]);
 
         $user = User::query()->where('email', $credentials['email'])->first();
@@ -28,6 +31,33 @@ class AuthController extends Controller
             throw ValidationException::withMessages([
                 'email' => ['The supplied credentials are invalid.'],
             ]);
+        }
+
+        if ($user->hasMfa()) {
+            $otp = trim((string) ($credentials['otp'] ?? ''));
+            if ($otp === '') {
+                return response()->json([
+                    'message' => 'Enter the verification code from your authenticator app.',
+                    'mfa_required' => true,
+                ], 422);
+            }
+
+            // Counted only after a correct password, so outsiders cannot lock an account.
+            $limiter = 'mfa-login:'.$user->id;
+            abort_if(RateLimiter::tooManyAttempts($limiter, 10), 429, 'Too many verification attempts. Try again later.');
+
+            if (! Mfa::consume($user, $otp)) {
+                RateLimiter::hit($limiter, 900);
+                $this->logAuthentication($request, 'LOGIN_FAILED', $user, $credentials['email']);
+
+                return response()->json([
+                    'message' => 'The verification code is invalid.',
+                    'mfa_required' => true,
+                    'errors' => ['otp' => ['The verification code is invalid.']],
+                ], 422);
+            }
+
+            RateLimiter::clear($limiter);
         }
 
         $this->logAuthentication($request, 'LOGIN', $user, $credentials['email']);
@@ -61,7 +91,12 @@ class AuthController extends Controller
                 'name' => $user->name,
                 'email' => $user->email,
                 'roles' => $user->roles->pluck('slug')->values(),
-                'permissions' => $permissions,
+                'permissions' => $permissions
+                    ->filter(fn (string $permission) => $user->marketRestriction() === null
+                        || ! in_array($permission, User::GLOBAL_PERMISSIONS, true))
+                    ->values(),
+                'markets' => $user->marketRestriction(),
+                'mfa_enabled' => $user->hasMfa(),
             ],
         ]);
     }

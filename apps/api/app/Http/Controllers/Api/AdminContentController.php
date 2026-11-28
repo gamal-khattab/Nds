@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Support\DraftLink;
+use App\Support\MarketVisibility;
 use App\Models\ContentEntry;
 use App\Models\ContentEntryRevision;
 use Closure;
@@ -30,7 +31,7 @@ class AdminContentController extends Controller
             'per_page' => ['sometimes', 'integer', 'min:1', 'max:100'],
         ]);
 
-        $entries = ContentEntry::query()
+        $entries = MarketVisibility::apply(ContentEntry::query(), $request->user())
             ->where('kind', $filters['kind'])
             ->with('translations')
             ->when($filters['market'] ?? null, fn (Builder $query, string $market) => $query->whereJsonContains('market_scope', $market))
@@ -53,6 +54,7 @@ class AdminContentController extends Controller
     {
         Gate::authorize('create', ContentEntry::class);
         $validated = $this->validateEntry($request, true);
+        $this->assertCovers($request, $validated['market_scope']);
 
         $entry = DB::transaction(function () use ($validated, $request): ContentEntry {
             $entry = ContentEntry::query()->create([
@@ -100,6 +102,7 @@ class AdminContentController extends Controller
         }
 
         $validated = $this->validateEntry($request, false, $entry);
+        $this->assertCovers($request, $validated['market_scope'] ?? $entry->market_scope);
         $entry = DB::transaction(function () use ($entry, $validated, $request): ContentEntry {
             $entry->fill([
                 'slug' => $validated['slug'] ?? $entry->slug,
@@ -123,6 +126,7 @@ class AdminContentController extends Controller
     public function createDraft(Request $request, ContentEntry $entry): JsonResponse
     {
         Gate::authorize('create', ContentEntry::class);
+        $this->assertCovers($request, $entry->market_scope ?? []);
         if ($entry->status !== 'published') {
             throw new ConflictHttpException('Only published content can be copied into a new draft.');
         }
@@ -326,6 +330,8 @@ class AdminContentController extends Controller
         }
 
         $snapshot = $revision->snapshot ?? [];
+        $this->assertCovers($request, $entry->market_scope ?? []);
+        $this->assertCovers($request, $snapshot['market_scope'] ?? []);
         $translations = $snapshot['translations'] ?? [];
         if (! is_array($translations) || $translations === []) {
             throw ValidationException::withMessages([
@@ -454,5 +460,10 @@ class AdminContentController extends Controller
         if ($entry->status !== $expected) {
             throw new ConflictHttpException("Expected content status '{$expected}', received '{$entry->status}'.");
         }
+    }
+
+    private function assertCovers(Request $request, array $markets): void
+    {
+        abort_unless($request->user()->coversMarkets($markets), 403, 'Your account is not allowed to manage one of these markets.');
     }
 }

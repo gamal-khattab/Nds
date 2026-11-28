@@ -40,6 +40,7 @@ class AppServiceProvider extends ServiceProvider
             ];
         });
         RateLimiter::for('contact', fn (Request $request) => Limit::perMinute(5)->by('contact:'.$this->clientKey($request)));
+        RateLimiter::for('mfa', fn (Request $request) => Limit::perMinute(5)->by('mfa:'.$request->user()?->getKey()));
     }
 
     /** An IPv6 client controls a whole /64, so the limit applies to that prefix. */

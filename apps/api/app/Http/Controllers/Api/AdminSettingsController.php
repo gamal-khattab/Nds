@@ -16,6 +16,7 @@ class AdminSettingsController extends Controller
             'market' => ['required', 'string', 'in:sa,eg'],
             'locale' => ['required', 'string', 'in:ar,en'],
         ]);
+        abort_unless($request->user()->coversMarkets([$validated['market']]), 403);
 
         $record = SiteSetting::query()
             ->where('market', $validated['market'])
@@ -47,6 +48,7 @@ class AdminSettingsController extends Controller
             'settings.linkedin_url' => ['nullable', 'url', 'max:500'],
             'settings.instagram_url' => ['nullable', 'url', 'max:500'],
         ]);
+        abort_unless($request->user()->coversMarkets([$validated['market']]), 403);
 
         $record = SiteSetting::query()->updateOrCreate(
             ['market' => $validated['market'], 'locale' => $validated['locale']],

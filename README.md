@@ -58,6 +58,10 @@ To be emailed about new website inquiries, set `LEAD_NOTIFICATION_EMAIL` and the
 
 `bash ops/stack-smoke.sh` runs the whole stack end to end (it deletes its volumes afterwards, so use a disposable machine; CI runs it on every pull request).
 
+Administrators turn on two-step verification from the dashboard (أمان الحساب). If the only super-admin loses the authenticator and the recovery codes, run `docker compose --env-file .env -f infra/docker-compose.yml exec api php artisan nds:reset-mfa you@example.com`. Two-step secrets are encrypted with `APP_KEY`, so keep it backed up and unchanged.
+
+Accounts can be limited to one market. A limited account only reads records of its market, changes records that belong to it alone, and cannot manage users, redirects, media deletion or the activity log.
+
 Rate limits use the client address reported by proxies on private networks. If a CDN such as Cloudflare sits in front of Caddy, configure Caddy `trusted_proxies` for it so visitors are not grouped by CDN address.
 
 The stack binds web on `127.0.0.1:3000` and API on `127.0.0.1:8000` by default so public traffic must pass through a reverse proxy. Set `WEB_BIND_IP` or `API_BIND_IP` only when a separately firewalled proxy/load balancer needs a different interface. Configure HTTPS, domain routing, request-size limits and HSTS at the TLS-terminating proxy. A host-level Caddy template is provided at [infra/Caddyfile.example](infra/Caddyfile.example); set `SITE_DOMAIN` and `API_DOMAIN` before using it. Docker commands explicitly load the root `.env` file because the Compose file lives under `infra/`. Do not expose PostgreSQL publicly. Keep `.env` outside version control.

@@ -14,6 +14,6 @@ class ContactLeadPolicy
 
     public function update(User $user, ContactLead $lead): bool
     {
-        return $user->hasPermission('leads.manage');
+        return $user->hasPermission('leads.manage') && $user->coversMarkets([$lead->market]);
     }
 }

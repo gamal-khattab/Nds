@@ -9,6 +9,8 @@ use App\Models\ContentEntry;
 use App\Models\MediaAsset;
 use App\Models\Page;
 use App\Models\User;
+use App\Support\MarketVisibility;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -25,23 +27,23 @@ class AdminDashboardController extends Controller
         $canActivity = $user->hasPermission('activity.view');
 
         $pageStatuses = $canPages
-            ? Page::query()->selectRaw('status, COUNT(*) as total')->groupBy('status')->pluck('total', 'status')
+            ? MarketVisibility::apply(Page::query(), $user)->selectRaw('status, COUNT(*) as total')->groupBy('status')->pluck('total', 'status')
             : collect();
         $contentStatuses = $canContent
-            ? ContentEntry::query()->selectRaw('status, COUNT(*) as total')->groupBy('status')->pluck('total', 'status')
+            ? MarketVisibility::apply(ContentEntry::query(), $user)->selectRaw('status, COUNT(*) as total')->groupBy('status')->pluck('total', 'status')
             : collect();
 
         $pagesTotal = $canPages ? (int) $pageStatuses->sum() : 0;
         $contentTotal = $canContent ? (int) $contentStatuses->sum() : 0;
         $translated = 0;
         if ($canPages) {
-            $translated += Page::query()
+            $translated += MarketVisibility::apply(Page::query(), $user)
                 ->whereHas('translations', fn ($query) => $query->where('locale', 'ar'))
                 ->whereHas('translations', fn ($query) => $query->where('locale', 'en'))
                 ->count();
         }
         if ($canContent) {
-            $translated += ContentEntry::query()
+            $translated += MarketVisibility::apply(ContentEntry::query(), $user)
                 ->whereHas('translations', fn ($query) => $query->where('locale', 'ar'))
                 ->whereHas('translations', fn ($query) => $query->where('locale', 'en'))
                 ->count();
@@ -50,7 +52,7 @@ class AdminDashboardController extends Controller
 
         $scheduled = collect();
         if ($canPages) {
-            Page::query()->where('status', 'scheduled')->with('translations')->orderBy('published_at')->limit(8)->get()
+            MarketVisibility::apply(Page::query(), $user)->where('status', 'scheduled')->with('translations')->orderBy('published_at')->limit(8)->get()
                 ->each(fn (Page $page) => $scheduled->push([
                     'id' => 'page-'.$page->id,
                     'kind' => 'page',
@@ -62,7 +64,7 @@ class AdminDashboardController extends Controller
                 ]));
         }
         if ($canContent) {
-            ContentEntry::query()->where('status', 'scheduled')->with('translations')->orderBy('published_at')->limit(8)->get()
+            MarketVisibility::apply(ContentEntry::query(), $user)->where('status', 'scheduled')->with('translations')->orderBy('published_at')->limit(8)->get()
                 ->each(fn (ContentEntry $entry) => $scheduled->push([
                     'id' => 'content-'.$entry->id,
                     'kind' => $entry->kind,
@@ -104,8 +106,8 @@ class AdminDashboardController extends Controller
                     'scheduled' => (int) ($contentStatuses['scheduled'] ?? 0),
                 ] : null,
                 'leads' => $canLeads ? [
-                    'total' => ContactLead::query()->count(),
-                    'new' => ContactLead::query()->where('status', 'new')->count(),
+                    'total' => $this->leads($user)->count(),
+                    'new' => $this->leads($user)->where('status', 'new')->count(),
                 ] : null,
                 'media' => $canMedia ? ['total' => MediaAsset::query()->count()] : null,
                 'users' => $canUsers ? ['total' => User::query()->count()] : null,
@@ -115,5 +117,11 @@ class AdminDashboardController extends Controller
                 'activity' => $activity,
             ],
         ]);
+    }
+
+    private function leads(User $user): Builder
+    {
+        return ContactLead::query()
+            ->when($user->marketRestriction(), fn (Builder $query, array $markets) => $query->whereIn('market', $markets));
     }
 }

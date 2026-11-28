@@ -7,7 +7,7 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ message: "API service is not configured." }, { status: 503 });
   }
 
-  let credentials: { email?: string; password?: string };
+  let credentials: { email?: string; password?: string; otp?: string };
   try {
     credentials = await request.json();
   } catch {
@@ -31,6 +31,16 @@ export async function POST(request: NextRequest) {
       cache: "no-store"
     });
     const payload = await response.json();
+
+    if (response.status === 422 && payload.mfa_required) {
+      return NextResponse.json(
+        {
+          mfaRequired: true,
+          message: payload.errors?.otp ? "رمز التحقق غير صحيح." : "أدخل رمز التحقق من تطبيق المصادقة."
+        },
+        { status: 401 }
+      );
+    }
 
     if (!response.ok || typeof payload.access_token !== "string") {
       return NextResponse.json(

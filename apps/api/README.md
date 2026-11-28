@@ -33,6 +33,7 @@ Set `NEXT_PUBLIC_API_BASE_URL=http://localhost:8000/api` in the web app environm
 - `GET /api/v1/public/sitemap` — localized paths for published home pages and published service, industry, project and article details; drafts and future-scheduled content are excluded.
 - `POST /api/v1/auth/login` — issue a Sanctum personal access token.
 - `GET /api/v1/auth/me` — authenticated user profile.
+- `POST /api/v1/auth/mfa/setup|confirm|disable` — two-step verification (TOTP). When it is on, `login` also needs `otp` (authenticator or recovery code). `PATCH /api/v1/admin/users/{id}` accepts `reset_mfa: true` and `markets` (`["sa"]`, `["eg"]` or `null` for all).
 - `POST /api/v1/auth/logout` — revoke the current token.
 - `GET /api/v1/admin/users` and `GET /api/v1/admin/roles` — permission-protected user and role directory.
 - `POST /api/v1/admin/users` — create an administrator with a temporary password (minimum 14 characters) and assigned role IDs.

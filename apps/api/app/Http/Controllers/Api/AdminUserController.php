@@ -19,7 +19,7 @@ class AdminUserController extends Controller
 
         $users = User::query()
             ->with('roles:id,name,slug')
-            ->select(['id', 'name', 'email', 'disabled_at', 'created_at', 'updated_at'])
+            ->select(['id', 'name', 'email', 'markets', 'mfa_enabled_at', 'disabled_at', 'created_at', 'updated_at'])
             ->when($request->string('q')->trim()->isNotEmpty(), function ($query) use ($request): void {
                 $term = '%'.mb_strtolower($request->string('q')->trim()->toString()).'%';
                 $query->where(fn ($nested) => $nested
@@ -53,6 +53,8 @@ class AdminUserController extends Controller
             'password' => ['required', 'string', 'min:14', 'max:128'],
             'role_ids' => ['required', 'array', 'min:1'],
             'role_ids.*' => ['integer', 'distinct', 'exists:roles,id'],
+            'markets' => ['sometimes', 'nullable', 'array', 'min:1'],
+            'markets.*' => ['required', 'string', 'in:sa,eg', 'distinct'],
         ]);
 
         abort_unless($request->user()->hasPermission('users.assign_roles'), 403);
@@ -63,6 +65,7 @@ class AdminUserController extends Controller
                 'name' => $validated['name'],
                 'email' => mb_strtolower($validated['email']),
                 'password' => $validated['password'],
+                'markets' => $validated['markets'] ?? null,
             ]);
             $user->roles()->sync($validated['role_ids']);
 
@@ -83,7 +86,21 @@ class AdminUserController extends Controller
             'role_ids' => ['sometimes', 'array', 'min:1'],
             'role_ids.*' => ['integer', 'distinct', 'exists:roles,id'],
             'is_active' => ['sometimes', 'boolean'],
+            'markets' => ['sometimes', 'nullable', 'array', 'min:1'],
+            'markets.*' => ['required', 'string', 'in:sa,eg', 'distinct'],
+            'reset_mfa' => ['sometimes', 'accepted'],
         ]);
+
+        if ($request->user()->is($user) && ! empty($validated['markets'])) {
+            throw ValidationException::withMessages([
+                'markets' => ['You cannot restrict your own account.'],
+            ]);
+        }
+        if ($request->user()->is($user) && array_key_exists('reset_mfa', $validated)) {
+            throw ValidationException::withMessages([
+                'reset_mfa' => ['Turn off your own two-step verification from the security page.'],
+            ]);
+        }
 
         $disable = array_key_exists('is_active', $validated) && ! $request->boolean('is_active');
         if ($disable && $request->user()->is($user)) {
@@ -126,7 +143,7 @@ class AdminUserController extends Controller
                 }
             }
 
-            $user->fill(collect($validated)->except(['role_ids', 'is_active'])->all());
+            $user->fill(collect($validated)->except(['role_ids', 'is_active', 'reset_mfa'])->all());
             if (array_key_exists('is_active', $validated)) {
                 $user->disabled_at = $disable ? ($user->disabled_at ?? now()) : null;
             }
@@ -134,7 +151,11 @@ class AdminUserController extends Controller
             if (array_key_exists('role_ids', $validated)) {
                 $user->roles()->sync($validated['role_ids']);
             }
-            if ($disable || array_key_exists('password', $validated)) {
+            $resetMfa = array_key_exists('reset_mfa', $validated);
+            if ($resetMfa) {
+                $user->clearMfa();
+            }
+            if ($disable || $resetMfa || array_key_exists('password', $validated)) {
                 $this->revokeTokens($request, $user);
             }
         });
@@ -195,6 +216,8 @@ class AdminUserController extends Controller
             'name' => $user->name,
             'email' => $user->email,
             'disabled_at' => $user->disabled_at,
+            'markets' => $user->markets,
+            'mfa_enabled_at' => $user->mfa_enabled_at,
             'roles' => $user->roles->map(fn (Role $role) => [
                 'id' => $role->id,
                 'name' => $role->name,

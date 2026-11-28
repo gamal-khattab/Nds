@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Support\DraftLink;
+use App\Support\MarketVisibility;
 use App\Models\Page;
 use App\Models\PageRevision;
 use Closure;
@@ -29,7 +30,7 @@ class AdminPageController extends Controller
             'per_page' => ['sometimes', 'integer', 'min:1', 'max:100'],
         ]);
 
-        $pages = Page::query()
+        $pages = MarketVisibility::apply(Page::query(), $request->user())
             ->with('translations')
             ->when($filters['market'] ?? null, fn (Builder $query, string $market) => $query->whereJsonContains('market_scope', $market))
             ->when($filters['status'] ?? null, fn (Builder $query, string $status) => $query->where('status', $status))
@@ -50,6 +51,7 @@ class AdminPageController extends Controller
     {
         Gate::authorize('create', Page::class);
         $validated = $this->validatePage($request, true);
+        $this->assertCovers($request, $validated['market_scope']);
 
         $page = DB::transaction(function () use ($validated, $request): Page {
             $page = Page::query()->create([
@@ -85,6 +87,7 @@ class AdminPageController extends Controller
         }
 
         $validated = $this->validatePage($request, false);
+        $this->assertCovers($request, $validated['market_scope'] ?? $page->market_scope);
         $page = DB::transaction(function () use ($page, $validated, $request): Page {
             $page->fill([
                 'slug' => $validated['slug'] ?? $page->slug,
@@ -108,6 +111,7 @@ class AdminPageController extends Controller
     public function createDraft(Request $request, Page $page): JsonResponse
     {
         Gate::authorize('create', Page::class);
+        $this->assertCovers($request, $page->market_scope ?? []);
 
         if ($page->status !== 'published') {
             throw new ConflictHttpException('Only a published page can be copied into a new draft.');
@@ -323,6 +327,8 @@ class AdminPageController extends Controller
         }
 
         $snapshot = $revision->snapshot ?? [];
+        $this->assertCovers($request, $page->market_scope ?? []);
+        $this->assertCovers($request, $snapshot['market_scope'] ?? []);
         $translations = $snapshot['translations'] ?? [];
         if (! is_array($translations) || $translations === []) {
             throw ValidationException::withMessages([
@@ -446,5 +452,10 @@ class AdminPageController extends Controller
         if ($page->status !== $expected) {
             throw new ConflictHttpException("Expected page status '{$expected}', received '{$page->status}'.");
         }
+    }
+
+    private function assertCovers(Request $request, array $markets): void
+    {
+        abort_unless($request->user()->coversMarkets($markets), 403, 'Your account is not allowed to manage one of these markets.');
     }
 }

@@ -67,6 +67,25 @@ const mockApi = createServer((request, response) => {
     });
   }
 
+  if (url.pathname === "/api/v1/auth/login" && request.method === "POST") {
+    let raw = "";
+    request.on("data", (chunk) => { raw += chunk; });
+    request.on("end", () => {
+      const { otp } = JSON.parse(raw || "{}");
+      if (otp === "123456") return json(response, 200, { access_token: "e2e-super-admin-token", user: { id: 1 } });
+      return json(response, 422, { mfa_required: true, message: "Code required.", ...(otp ? { errors: { otp: ["Invalid."] } } : {}) });
+    });
+    return;
+  }
+
+  if (url.pathname === "/api/v1/auth/mfa/setup" && request.method === "POST") {
+    return json(response, 200, { data: { secret: "E2ESECRET", otpauth_url: "otpauth://totp/NDS:admin?secret=E2ESECRET" } });
+  }
+
+  if (url.pathname === "/api/v1/auth/mfa/confirm" && request.method === "POST") {
+    return json(response, 200, { data: { recovery_codes: ["aaaaaaaaaa-bbbbbbbbbb"] } });
+  }
+
   if (url.pathname === "/api/v1/auth/me" && request.method === "GET") {
     if (!token.startsWith("e2e-")) return json(response, 401, { message: "Unauthenticated." });
     const isSuperAdmin = token === "e2e-super-admin-token";

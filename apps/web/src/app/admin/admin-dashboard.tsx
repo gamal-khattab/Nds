@@ -10,10 +10,11 @@ import RedirectsModule from "./redirects-module";
 import MarketSettingsModule from "./market-settings-module";
 import ActivityModule from "./activity-module";
 import PublishingModule from "./publishing-module";
+import SecurityModule from "./security-module";
 
 type PageListItem = { id: number; slug: string; type: string; status: string; market_scope: string[]; translations: Array<{ locale: string; title: string; summary?: string; body?: Record<string, unknown> | null; seo_title?: string | null; seo_description?: string | null }> };
 
-type SectionKey = "overview" | "pages" | "navigation" | "services" | "industries" | "projects" | "news" | "media" | "leads" | "seo" | "markets" | "users" | "publishing" | "activity";
+type SectionKey = "overview" | "pages" | "navigation" | "services" | "industries" | "projects" | "news" | "media" | "leads" | "seo" | "markets" | "users" | "publishing" | "activity" | "security";
 
 const navigation: { key: SectionKey; label: string; icon: string; group: string }[] = [
   { key: "overview", label: "نظرة عامة", icon: "◫", group: "مساحة العمل" },
@@ -30,6 +31,7 @@ const navigation: { key: SectionKey; label: string; icon: string; group: string 
   { key: "users", label: "المستخدمون والصلاحيات", icon: "♙", group: "إعدادات النظام" },
   { key: "publishing", label: "النشر والإصدارات", icon: "◷", group: "إعدادات النظام" },
   { key: "activity", label: "سجل النشاط", icon: "≋", group: "إعدادات النظام" },
+  { key: "security", label: "أمان الحساب", icon: "◈", group: "إعدادات النظام" },
 ];
 
 const sectionDescriptions: Record<SectionKey, string> = {
@@ -47,6 +49,7 @@ const sectionDescriptions: Record<SectionKey, string> = {
   users: "أدر حسابات الفريق والأدوار ونطاقات الوصول.",
   publishing: "تابع دورة المراجعة والنشر والمواعيد والإصدارات السابقة.",
   activity: "راجع سجل الإجراءات والتعديلات التي تمت على الموقع.",
+  security: "فعّل التحقق بخطوتين لحماية حسابك.",
 };
 
 export default function AdminDashboard({ userName, permissions }: { userName: string; permissions: string[] }) {
@@ -81,7 +84,7 @@ export default function AdminDashboard({ userName, permissions }: { userName: st
 
   const filteredNavigation = useMemo(
     () => navigation.filter((item) => {
-      const requiredPermission = item.key === "overview" ? null : item.key === "leads" ? "leads.view" : item.key === "media" ? "media.view" : item.key === "users" ? "users.view" : item.key === "seo" ? "seo.view" : item.key === "markets" ? "settings.view" : item.key === "activity" ? "activity.view" : ["services", "industries", "projects", "news"].includes(item.key) ? "content.view" : "pages.view";
+      const requiredPermission = item.key === "overview" || item.key === "security" ? null : item.key === "leads" ? "leads.view" : item.key === "media" ? "media.view" : item.key === "users" ? "users.view" : item.key === "seo" ? "seo.view" : item.key === "markets" ? "settings.view" : item.key === "activity" ? "activity.view" : ["services", "industries", "projects", "news"].includes(item.key) ? "content.view" : "pages.view";
       return (!requiredPermission || permissions.includes(requiredPermission)) && item.label.includes(search.trim());
     }),
     [search, permissions]
@@ -168,7 +171,7 @@ export default function AdminDashboard({ userName, permissions }: { userName: st
   }
 
   function selectSection(key: SectionKey) {
-    const requiredPermission = key === "overview" ? null : key === "leads" ? "leads.view" : key === "media" ? "media.view" : key === "users" ? "users.view" : key === "seo" ? "seo.view" : key === "markets" ? "settings.view" : key === "activity" ? "activity.view" : ["services", "industries", "projects", "news"].includes(key) ? "content.view" : "pages.view";
+    const requiredPermission = key === "overview" || key === "security" ? null : key === "leads" ? "leads.view" : key === "media" ? "media.view" : key === "users" ? "users.view" : key === "seo" ? "seo.view" : key === "markets" ? "settings.view" : key === "activity" ? "activity.view" : ["services", "industries", "projects", "news"].includes(key) ? "content.view" : "pages.view";
     if (requiredPermission && !permissions.includes(requiredPermission)) return;
     setActive(key);
     setMenuOpen(false);
@@ -436,7 +439,7 @@ export default function AdminDashboard({ userName, permissions }: { userName: st
               </aside>
             </div>
             </>
-          ) : active === "leads" ? <LeadsModule canManage={permissions.includes("leads.manage")} /> : active === "services" ? <ContentModule kind="service" label={activeLabel} permissions={permissions} /> : active === "industries" ? <ContentModule kind="industry" label={activeLabel} permissions={permissions} /> : active === "projects" ? <ContentModule kind="project" label={activeLabel} permissions={permissions} /> : active === "news" ? <ContentModule kind="article" label={activeLabel} permissions={permissions} /> : active === "media" ? <MediaModule permissions={permissions} /> : active === "users" ? <UsersModule permissions={permissions} /> : active === "navigation" ? <NavigationModule permissions={permissions} /> : active === "seo" ? <RedirectsModule permissions={permissions} /> : active === "markets" ? <MarketSettingsModule permissions={permissions} /> : active === "activity" ? <ActivityModule /> : active === "publishing" ? <PublishingModule permissions={permissions} /> : <ModulePlaceholder section={active} onNavigate={selectSection} />}
+          ) : active === "leads" ? <LeadsModule canManage={permissions.includes("leads.manage")} /> : active === "services" ? <ContentModule kind="service" label={activeLabel} permissions={permissions} /> : active === "industries" ? <ContentModule kind="industry" label={activeLabel} permissions={permissions} /> : active === "projects" ? <ContentModule kind="project" label={activeLabel} permissions={permissions} /> : active === "news" ? <ContentModule kind="article" label={activeLabel} permissions={permissions} /> : active === "media" ? <MediaModule permissions={permissions} /> : active === "users" ? <UsersModule permissions={permissions} /> : active === "navigation" ? <NavigationModule permissions={permissions} /> : active === "seo" ? <RedirectsModule permissions={permissions} /> : active === "markets" ? <MarketSettingsModule permissions={permissions} /> : active === "activity" ? <ActivityModule /> : active === "security" ? <SecurityModule /> : active === "publishing" ? <PublishingModule permissions={permissions} /> : <ModulePlaceholder section={active} onNavigate={selectSection} />}
 
           {showPreview && <div className="preview-overlay" role="dialog" aria-modal="true" aria-label="معاينة المحتوى"><div className="preview-modal"><div className="preview-modal-head"><div><span className="step-tag">LIVE PREVIEW</span><h2>معاينة المحتوى</h2></div><button onClick={() => setShowPreview(false)} aria-label="إغلاق المعاينة">×</button></div><div className="preview-switch"><button className={previewLocale === "ar" ? "selected" : ""} onClick={() => setPreviewLocale("ar")}>العربية</button><button className={previewLocale === "en" ? "selected" : ""} onClick={() => setPreviewLocale("en")}>English</button></div><div className="preview-page" dir={previewLocale === "ar" ? "rtl" : "ltr"}><div className="preview-brand">NDS<span>.</span></div><span className="preview-eyebrow">NDS TECHNOLOGY</span><h1>{previewLocale === "ar" ? arabicTitle : englishTitle}</h1><p>{previewLocale === "ar" ? arabicSummary : englishSummary}</p></div><p className="preview-disclaimer">معاينة محلية للمدخلات الحالية — لا تمثل صفحة منشورة.</p></div></div>}
           <footer className="admin-footer"><span>© 2026 NDS Technology. All rights reserved.</span><span>ADMIN WORKSPACE <b>•</b> UI FOUNDATION v0.1</span></footer>

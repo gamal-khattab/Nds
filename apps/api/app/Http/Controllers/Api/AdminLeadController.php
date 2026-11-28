@@ -24,6 +24,7 @@ class AdminLeadController extends Controller
 
         $leads = ContactLead::query()
             ->with('assignee:id,name,email')
+            ->when($request->user()->marketRestriction(), fn (Builder $query, array $markets) => $query->whereIn('market', $markets))
             ->when($filters['market'] ?? null, fn (Builder $query, string $market) => $query->where('market', $market))
             ->when($filters['status'] ?? null, fn (Builder $query, string $status) => $query->where('status', $status))
             ->when($filters['q'] ?? null, function (Builder $query, string $term): void {
