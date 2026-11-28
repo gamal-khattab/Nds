@@ -54,6 +54,10 @@ Compose builds PostgreSQL, the Laravel API (Apache), the Next.js standalone web 
 7. Seed roles and permissions (no admin user is created): `docker compose --env-file .env -f infra/docker-compose.yml exec api php artisan db:seed --force`. Run it again after every upgrade so new permissions are registered.
 8. Create the first super-admin once: `docker compose --env-file .env -f infra/docker-compose.yml exec api php artisan nds:create-super-admin you@example.com`.
 
+To be emailed about new website inquiries, set `LEAD_NOTIFICATION_EMAIL` and the `MAIL_*` SMTP values in `.env`. Inquiries are saved even when mail is not configured or fails.
+
+`bash ops/stack-smoke.sh` runs the whole stack end to end (it deletes its volumes afterwards, so use a disposable machine; CI runs it on every pull request).
+
 Rate limits use the client address reported by proxies on private networks. If a CDN such as Cloudflare sits in front of Caddy, configure Caddy `trusted_proxies` for it so visitors are not grouped by CDN address.
 
 The stack binds web on `127.0.0.1:3000` and API on `127.0.0.1:8000` by default so public traffic must pass through a reverse proxy. Set `WEB_BIND_IP` or `API_BIND_IP` only when a separately firewalled proxy/load balancer needs a different interface. Configure HTTPS, domain routing, request-size limits and HSTS at the TLS-terminating proxy. A host-level Caddy template is provided at [infra/Caddyfile.example](infra/Caddyfile.example); set `SITE_DOMAIN` and `API_DOMAIN` before using it. Docker commands explicitly load the root `.env` file because the Compose file lives under `infra/`. Do not expose PostgreSQL publicly. Keep `.env` outside version control.

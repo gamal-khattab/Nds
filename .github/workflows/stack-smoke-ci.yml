@@ -1,0 +1,26 @@
+name: Stack Smoke CI
+
+on:
+  push:
+    branches: [main]
+    paths: ["apps/**", "infra/**", ".env.example", "ops/stack-smoke.sh", ".github/workflows/stack-smoke-ci.yml"]
+  pull_request:
+    paths: ["apps/**", "infra/**", ".env.example", "ops/stack-smoke.sh", ".github/workflows/stack-smoke-ci.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: stack-smoke-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  smoke:
+    name: Web, API and PostgreSQL together
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run the stack smoke test
+        run: bash ops/stack-smoke.sh
