@@ -10,7 +10,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 
 COPY --from=composer-bin /usr/bin/composer /usr/bin/composer
 RUN sed -ri 's!/var/www/html!/var/www/html/public!g' /etc/apache2/sites-available/000-default.conf \
-    && printf '<Directory /var/www/html/public>\n    AllowOverride All\n    Require all granted\n    FallbackResource /index.php\n</Directory>\n' > /etc/apache2/conf-available/laravel.conf \
+    && printf '<Directory /var/www/html/public>\n    AllowOverride All\n    Require all granted\n    FallbackResource /index.php\n    SetEnvIf Authorization "(.*)" HTTP_AUTHORIZATION=$1\n</Directory>\n' > /etc/apache2/conf-available/laravel.conf \
     && a2enconf laravel
 
 RUN printf 'upload_max_filesize=12M\npost_max_size=14M\nmemory_limit=256M\nmax_execution_time=60\nopcache.enable=1\n' > /usr/local/etc/php/conf.d/zz-app.ini
