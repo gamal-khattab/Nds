@@ -26,6 +26,11 @@ class PageRevision extends Model
         ];
     }
 
+    public function creator(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'created_by');
+    }
+
     public function page(): BelongsTo
     {
         return $this->belongsTo(Page::class);

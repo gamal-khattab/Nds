@@ -50,7 +50,9 @@ class ContentEntryPolicy
     /** Changing a record needs all of its markets, including those of the live version a draft would replace. */
     public function manages(User $user, ContentEntry $entry): bool
     {
-        $live = $entry->sourceEntry?->status === 'published' ? $entry->sourceEntry->market_scope : [];
+        // Queried without loading the relation, which would leak into responses and revision snapshots.
+        $source = $entry->sourceEntry()->first();
+        $live = $source?->status === 'published' ? $source->market_scope : [];
 
         return $user->coversMarkets($entry->market_scope ?? []) && $user->coversMarkets($live ?? []);
     }

@@ -55,7 +55,9 @@ class PagePolicy
     /** Changing a record needs all of its markets, including those of the live version a draft would replace. */
     public function manages(User $user, Page $page): bool
     {
-        $live = $page->sourcePage?->status === 'published' ? $page->sourcePage->market_scope : [];
+        // Queried without loading the relation, which would leak into responses and revision snapshots.
+        $source = $page->sourcePage()->first();
+        $live = $source?->status === 'published' ? $source->market_scope : [];
 
         return $user->coversMarkets($page->market_scope ?? []) && $user->coversMarkets($live ?? []);
     }

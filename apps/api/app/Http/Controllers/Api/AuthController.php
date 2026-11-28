@@ -9,7 +9,6 @@ use App\Support\Mfa;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Validation\ValidationException;
 
 class AuthController extends Controller
@@ -20,7 +19,7 @@ class AuthController extends Controller
             'email' => ['required', 'email'],
             'password' => ['required', 'string', 'max:255'],
             'device_name' => ['nullable', 'string', 'max:100'],
-            'otp' => ['nullable', 'string', 'max:20'],
+            'otp' => ['nullable', 'string', 'max:32'],
         ]);
 
         $user = User::query()->where('email', $credentials['email'])->first();
@@ -42,12 +41,8 @@ class AuthController extends Controller
                 ], 422);
             }
 
-            // Counted only after a correct password, so outsiders cannot lock an account.
-            $limiter = 'mfa-login:'.$user->id;
-            abort_if(RateLimiter::tooManyAttempts($limiter, 10), 429, 'Too many verification attempts. Try again later.');
-
-            if (! Mfa::consume($user, $otp)) {
-                RateLimiter::hit($limiter, 900);
+            // Attempts are counted only after a correct password, so outsiders cannot lock an account.
+            if (! Mfa::attempt($user, $otp)) {
                 $this->logAuthentication($request, 'LOGIN_FAILED', $user, $credentials['email']);
 
                 return response()->json([
@@ -56,8 +51,6 @@ class AuthController extends Controller
                     'errors' => ['otp' => ['The verification code is invalid.']],
                 ], 422);
             }
-
-            RateLimiter::clear($limiter);
         }
 
         $this->logAuthentication($request, 'LOGIN', $user, $credentials['email']);

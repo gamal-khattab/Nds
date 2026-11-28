@@ -90,7 +90,7 @@ export default function SecurityModule() {
       </>}
       <div className={styles.fields}>
         {(enabled || !secret) && <label>كلمة المرور الحالية<input type="password" dir="ltr" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} required maxLength={255} /></label>}
-        {(enabled || secret) && <label>{enabled ? "رمز التحقق أو رمز الاسترداد" : "رمز التحقق"}<input dir="ltr" autoComplete="one-time-code" value={code} onChange={(e) => setCode(e.target.value.trim())} required maxLength={enabled ? 20 : 6} /></label>}
+        {(enabled || secret) && <label>{enabled ? "رمز التحقق أو رمز الاسترداد" : "رمز التحقق"}<input dir="ltr" autoComplete="one-time-code" value={code} onChange={(e) => setCode(e.target.value.trim())} required maxLength={enabled ? 32 : 6} /></label>}
       </div>
       <button className={styles.primary} disabled={saving}>{saving ? "جارٍ التنفيذ..." : enabled ? "إيقاف" : secret ? "تأكيد التفعيل" : "بدء الإعداد"}</button>
     </form>}

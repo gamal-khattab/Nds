@@ -111,6 +111,35 @@ class MarketScopeApiTest extends TestCase
             ->assertOk()->assertJsonPath('data.markets', null);
     }
 
+    public function test_a_scheduled_publication_is_refused_when_it_would_now_affect_another_market(): void
+    {
+        $live = Page::query()->create(['slug' => 'about', 'type' => 'page', 'status' => 'published', 'market_scope' => ['sa'], 'published_at' => now()]);
+        $draft = Page::query()->create([
+            'slug' => 'about-draft', 'type' => 'page', 'status' => 'approved', 'market_scope' => ['sa'],
+            'source_page_id' => $live->id, 'publish_slug' => 'about',
+        ]);
+        $draft->translations()->create(['locale' => 'ar', 'title' => 'عنوان', 'summary' => 'ملخص']);
+        $draft->translations()->create(['locale' => 'en', 'title' => 'Title', 'summary' => 'Summary']);
+        $this->actingWith($this->user(['sa']));
+        $this->postJson('/api/v1/admin/pages/'.$draft->id.'/schedule', ['publish_at' => now()->addHour()->toIso8601String()])->assertOk();
+
+        $live->update(['market_scope' => ['sa', 'eg']]);
+        $this->travel(2)->hours();
+        $this->artisan('nds:publish-scheduled')->assertFailed();
+
+        $this->assertSame('published', $live->fresh()->status);
+        $this->assertSame('approved', $draft->fresh()->status);
+    }
+
+    public function test_archive_slugs_are_reserved(): void
+    {
+        $this->actingWith($this->user(null));
+
+        $this->postJson('/api/v1/admin/content', [
+            'kind' => 'service', 'slug' => 'archived-7-erp', 'market_scope' => ['sa'], 'translations' => ['en' => ['title' => 'X']],
+        ])->assertUnprocessable()->assertJsonValidationErrors(['slug']);
+    }
+
     private function user(?array $markets, string $email = 'scoped@example.test'): User
     {
         $user = User::query()->create([

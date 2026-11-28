@@ -9,6 +9,7 @@ use App\Models\Page;
 use App\Models\PageRevision;
 use Closure;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -75,7 +76,10 @@ class AdminPageController extends Controller
     {
         Gate::authorize('view', $page);
 
-        return response()->json(['data' => $page->load(['translations', 'revisions'])]);
+        $page->load(['translations', 'revisions']);
+        $page->setRelation('revisions', $this->visibleRevisions(request(), $page->revisions));
+
+        return response()->json(['data' => $page]);
     }
 
     public function update(Request $request, Page $page): JsonResponse
@@ -310,7 +314,7 @@ class AdminPageController extends Controller
     {
         Gate::authorize('viewRevisions', $page);
 
-        return response()->json(['data' => $page->revisions()->get()]);
+        return response()->json(['data' => $this->visibleRevisions(request(), $page->revisions()->get())]);
     }
 
 
@@ -393,6 +397,12 @@ class AdminPageController extends Controller
                 'string',
                 'max:160',
                 'regex:/^[a-z0-9]+(?:-[a-z0-9]+)*$/',
+                function (string $attribute, mixed $value, Closure $fail) use ($boundPage): void {
+                    // Reserved for the versions that publishing moves aside.
+                    if ($value !== ($boundPage instanceof Page ? $boundPage->slug : null) && preg_match('/^archived-\d+-/', (string) $value)) {
+                        $fail('Slugs starting with "archived-<number>-" are reserved.');
+                    }
+                },
                 Rule::unique('pages', 'slug')->where(fn ($query) => $query->where('type', $type))->ignore($ignoreId),
             ],
             'type' => ['sometimes', 'string', 'max:40'],
@@ -452,6 +462,14 @@ class AdminPageController extends Controller
         if ($page->status !== $expected) {
             throw new ConflictHttpException("Expected page status '{$expected}', received '{$page->status}'.");
         }
+    }
+
+    /** Older versions that belonged only to another market stay hidden from limited accounts. */
+    private function visibleRevisions(Request $request, Collection $revisions): Collection
+    {
+        return $revisions
+            ->filter(fn ($revision) => $request->user()->sharesMarket($revision->snapshot['market_scope'] ?? []))
+            ->values();
     }
 
     private function assertCovers(Request $request, array $markets): void

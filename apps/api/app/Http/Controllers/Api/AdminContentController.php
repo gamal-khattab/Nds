@@ -9,6 +9,7 @@ use App\Models\ContentEntry;
 use App\Models\ContentEntryRevision;
 use Closure;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -80,7 +81,10 @@ class AdminContentController extends Controller
     {
         Gate::authorize('view', $entry);
 
-        return response()->json(['data' => $entry->load(['translations', 'revisions'])]);
+        $entry->load(['translations', 'revisions']);
+        $entry->setRelation('revisions', $this->visibleRevisions(request(), $entry->revisions));
+
+        return response()->json(['data' => $entry]);
     }
 
     public function revisions(ContentEntry $entry): JsonResponse
@@ -91,7 +95,7 @@ class AdminContentController extends Controller
             ->with('creator:id,name')
             ->get(['id', 'content_entry_id', 'version', 'status', 'snapshot', 'created_by', 'created_at']);
 
-        return response()->json(['data' => $revisions]);
+        return response()->json(['data' => $this->visibleRevisions(request(), $revisions)]);
     }
 
     public function update(Request $request, ContentEntry $entry): JsonResponse
@@ -400,6 +404,12 @@ class AdminContentController extends Controller
                 'string',
                 'max:160',
                 'regex:/^[a-z0-9]+(?:-[a-z0-9]+)*$/',
+                function (string $attribute, mixed $value, Closure $fail) use ($entry): void {
+                    // Reserved for the versions that publishing moves aside.
+                    if ($value !== $entry?->slug && preg_match('/^archived-\d+-/', (string) $value)) {
+                        $fail('Slugs starting with "archived-<number>-" are reserved.');
+                    }
+                },
                 Rule::unique('content_entries', 'slug')->where(fn ($query) => $query->where('kind', $kind))->ignore($entry?->id),
             ],
             'market_scope' => [$creating ? 'required' : 'sometimes', 'array', 'min:1'],
@@ -460,6 +470,14 @@ class AdminContentController extends Controller
         if ($entry->status !== $expected) {
             throw new ConflictHttpException("Expected content status '{$expected}', received '{$entry->status}'.");
         }
+    }
+
+    /** Older versions that belonged only to another market stay hidden from limited accounts. */
+    private function visibleRevisions(Request $request, Collection $revisions): Collection
+    {
+        return $revisions
+            ->filter(fn ($revision) => $request->user()->sharesMarket($revision->snapshot['market_scope'] ?? []))
+            ->values();
     }
 
     private function assertCovers(Request $request, array $markets): void

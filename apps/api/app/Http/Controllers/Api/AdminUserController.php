@@ -65,7 +65,7 @@ class AdminUserController extends Controller
                 'name' => $validated['name'],
                 'email' => mb_strtolower($validated['email']),
                 'password' => $validated['password'],
-                'markets' => $validated['markets'] ?? null,
+                'markets' => $this->normalizeMarkets($validated['markets'] ?? null),
             ]);
             $user->roles()->sync($validated['role_ids']);
 
@@ -91,6 +91,12 @@ class AdminUserController extends Controller
             'reset_mfa' => ['sometimes', 'accepted'],
         ]);
 
+        if (array_key_exists('markets', $validated)) {
+            $validated['markets'] = $this->normalizeMarkets($validated['markets']);
+        }
+        if (isset($validated['email'])) {
+            $validated['email'] = mb_strtolower($validated['email']);
+        }
         if ($request->user()->is($user) && ! empty($validated['markets'])) {
             throw ValidationException::withMessages([
                 'markets' => ['You cannot restrict your own account.'],
@@ -161,6 +167,12 @@ class AdminUserController extends Controller
         });
 
         return response()->json(['data' => $this->serializeUser($user->fresh('roles:id,name,slug'))]);
+    }
+
+    /** Listing every market is the same as no limit. */
+    private function normalizeMarkets(?array $markets): ?array
+    {
+        return $markets === null || count($markets) === 2 ? null : $markets;
     }
 
     private function ensureMayManage(Request $request, User $target): void

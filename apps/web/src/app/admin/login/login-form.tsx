@@ -67,7 +67,7 @@ export default function LoginForm() {
           autoComplete="one-time-code"
           value={otp}
           onChange={(event) => setOtp(event.target.value)}
-          maxLength={20}
+          maxLength={32}
           autoFocus
           required
         />

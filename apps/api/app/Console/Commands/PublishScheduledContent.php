@@ -32,6 +32,8 @@ class PublishScheduledContent extends Command
                 $scheduled = Page::query()->lockForUpdate()->with('translations')->findOrFail($page->id);
                 if ($scheduled->status !== 'scheduled' || $scheduled->published_at?->isFuture()) return;
 
+                $this->assertStillCovered($scheduled, $scheduled->source_page_id ? Page::query()->find($scheduled->source_page_id) : null);
+
                 if ($scheduled->source_page_id) {
                     $source = Page::query()->lockForUpdate()->findOrFail($scheduled->source_page_id);
                     if ($source->status !== 'published' || $source->slug !== $scheduled->publish_slug) {
@@ -76,6 +78,8 @@ class PublishScheduledContent extends Command
                 $scheduled = ContentEntry::query()->lockForUpdate()->with('translations')->findOrFail($entry->id);
                 if ($scheduled->status !== 'scheduled' || $scheduled->published_at?->isFuture()) return;
 
+                $this->assertStillCovered($scheduled, $scheduled->source_entry_id ? ContentEntry::query()->find($scheduled->source_entry_id) : null);
+
                 if ($scheduled->source_entry_id) {
                     $source = ContentEntry::query()->lockForUpdate()->findOrFail($scheduled->source_entry_id);
                     if ($source->status !== 'published' || $source->slug !== $scheduled->publish_slug) {
@@ -115,6 +119,16 @@ class PublishScheduledContent extends Command
         $this->info("Published {$publishedPages} scheduled page(s) and {$publishedEntries} content entr(y/ies).");
 
         return $failed === 0 ? self::SUCCESS : self::FAILURE;
+    }
+
+    /** A market-limited scheduler must still be allowed to change everything this publication replaces. */
+    private function assertStillCovered(Model $scheduled, ?Model $source): void
+    {
+        $user = $scheduled->revisions()->where('status', 'scheduled')->first()?->creator;
+        $live = $source?->status === 'published' ? $source->market_scope : [];
+        if ($user && ! ($user->coversMarkets($scheduled->market_scope ?? []) && $user->coversMarkets($live ?? []))) {
+            throw new ScheduledSourceChanged('The scheduling account no longer covers every affected market; item ID '.$scheduled->getKey());
+        }
     }
 
     /** One item that cannot be published must not hold back the rest of the queue. */

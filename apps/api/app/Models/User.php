@@ -21,7 +21,7 @@ class User extends Authenticatable
 
     /** Permissions that affect every market, so market-restricted accounts never hold them. */
     public const GLOBAL_PERMISSIONS = [
-        'users.create', 'users.update', 'users.assign_roles', 'seo.manage', 'media.delete', 'activity.view',
+        'users.view', 'users.create', 'users.update', 'users.assign_roles', 'seo.manage', 'media.delete', 'activity.view',
     ];
 
     public function roles(): BelongsToMany

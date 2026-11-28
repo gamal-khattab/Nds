@@ -76,12 +76,12 @@ class MfaApiTest extends TestCase
 
         foreach (range(1, 10) as $attempt) {
             $this->withServerVariables(['REMOTE_ADDR' => '203.0.113.'.$attempt])
-                ->postJson('/api/v1/auth/login', ['email' => $user->email, 'password' => self::PASSWORD, 'otp' => 'wrong-code'])
+                ->postJson('/api/v1/auth/login', ['email' => $user->email, 'password' => self::PASSWORD, 'otp' => 'aaaaaaaaaa-aaaaaaaaaa'])
                 ->assertUnprocessable();
         }
 
         $this->withServerVariables(['REMOTE_ADDR' => '203.0.113.99'])
-            ->postJson('/api/v1/auth/login', ['email' => $user->email, 'password' => self::PASSWORD, 'otp' => 'wrong-code'])
+            ->postJson('/api/v1/auth/login', ['email' => $user->email, 'password' => self::PASSWORD, 'otp' => 'aaaaaaaaaa-aaaaaaaaaa'])
             ->assertTooManyRequests();
     }
 

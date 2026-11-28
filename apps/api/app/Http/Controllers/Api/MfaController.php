@@ -56,10 +56,10 @@ class MfaController extends Controller
 
     public function disable(Request $request): JsonResponse
     {
-        $validated = $request->validate(['code' => ['required', 'string', 'max:20']]);
+        $validated = $request->validate(['code' => ['required', 'string', 'max:32']]);
         $user = $this->confirmPassword($request);
 
-        if (! Mfa::consume($user, trim($validated['code']))) {
+        if (! Mfa::attempt($user, trim($validated['code']))) {
             throw ValidationException::withMessages(['code' => ['The verification code is invalid.']]);
         }
 
