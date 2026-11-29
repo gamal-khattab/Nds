@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getPublicContent, getPublicSite } from "@/lib/content-api";
 import styles from "../page.module.css";
+import ThemeToggle from "../theme-toggle";
 
 type Market = "sa" | "eg";
 type Locale = "ar" | "en";
@@ -155,6 +156,7 @@ export default async function LocalizedContentPage({ params }: Props) {
         <nav className={styles.nav} aria-label={locale === "ar" ? "التنقل الرئيسي" : "Main navigation"}>
           {(page.navigation ?? []).map((item) => <a href={item.href} key={item.href}>{item.label}</a>)}
           <a href={"/" + market + "/" + locale}>{locale === "ar" ? "الرئيسية" : "Home"}</a>
+          <ThemeToggle locale={locale} />
         </nav>
       </header>
       <article className={styles.detail}>
@@ -190,6 +192,7 @@ function CollectionListing({ market, locale, collection, items, site, title }: N
         <nav className={styles.nav} aria-label={locale === "ar" ? "التنقل الرئيسي" : "Main navigation"}>
           {(site?.navigation ?? []).map((item) => <a href={item.href} key={item.href}>{item.label}</a>)}
           <a href={home}>{locale === "ar" ? "الرئيسية" : "Home"}</a>
+          <ThemeToggle locale={locale} />
         </nav>
       </header>
       <section className={styles.contentSection}>

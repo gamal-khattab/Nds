@@ -8,7 +8,8 @@
 .headerRow { max-width: 1240px; min-height: 74px; margin: 0 auto; padding: 12px 42px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; }
 .logo { color: #fff; font-size: 24px; font-weight: 850; letter-spacing: -.04em; }
 .logo span { color: #d4af37; }
-.nav { display: flex; align-items: center; flex-wrap: wrap; gap: 22px; }
+.nav { display: flex; align-items: center; flex-wrap: wrap; gap: 22px; margin-inline-start: auto; }
+.headerTools { display: flex; align-items: center; gap: 10px; order: 3; }
 .nav a { color: #d3deec; font-size: 13px; font-weight: 600; transition: color .2s; }
 .nav a:hover { color: #d4af37; }
 .nav a.language { padding: 6px 12px; border: 1px solid #ffffff3d; border-radius: 999px; }
@@ -49,7 +50,7 @@
 .ticker li::after { content: "✦"; color: #d4af37; font-size: 10px; }
 
 .sectionHead { max-width: 760px; margin-bottom: 40px; }
-.kicker { margin: 0; color: #a58529; font-size: 12px; font-weight: 800; letter-spacing: .16em; }
+.kicker { margin: 0; color: #86691a; font-size: 12px; font-weight: 800; letter-spacing: .16em; }
 .sectionHead h2 { margin: 14px 0 0; color: #0a2342; font-size: clamp(28px, 4vw, 46px); line-height: 1.35; }
 
 .solutions, .journey { max-width: 1240px; margin: 0 auto; padding: 100px 42px; scroll-margin-top: 60px; }
@@ -57,14 +58,14 @@
 .solution { position: relative; overflow: hidden; display: flex; flex-direction: column; align-items: flex-start; padding: 28px; border: 1px solid #e2e9f2; border-radius: 20px; background: #fff; box-shadow: 0 16px 40px -32px #0a234266; isolation: isolate; }
 .solution::before { content: ""; position: absolute; inset: 0; z-index: -1; background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 0), #164e8f, #0a2342 55%); opacity: 0; transition: opacity .35s; }
 .solution svg { width: 48px; height: 48px; padding: 11px; border-radius: 14px; background: #eef4fb; fill: none; stroke: #164e8f; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; transition: transform .35s, background .35s, stroke .35s; }
-.tags { margin: 22px 0 0; color: #8a96a8; font-size: 11px; font-weight: 700; }
+.tags { margin: 22px 0 0; color: #5f6f86; font-size: 11px; font-weight: 700; }
 .solution h3 { margin: 8px 0; color: #0a2342; font-size: 21px; line-height: 1.5; transition: color .35s; }
 .solution > p:not(.tags) { margin: 0; color: #5b6c83; font-size: 14px; line-height: 1.9; transition: color .35s; }
 .solutionMore { display: grid; grid-template-rows: 0fr; visibility: hidden; transition: grid-template-rows .4s, visibility .4s; }
 .solutionMore > div { overflow: hidden; }
 .solutionMore ul { margin: 16px 0 12px; padding-inline-start: 18px; font-size: 13px; line-height: 2.1; }
 .solutionMore li::marker { color: #d4af37; }
-.solutionMore a { font-size: 13px; font-weight: 800; color: #a58529; }
+.solutionMore a { font-size: 13px; font-weight: 800; color: #e9d183; }
 .solution button { margin-top: 20px; padding: 8px 0; border: 0; background: none; color: #164e8f; font: inherit; font-size: 13px; font-weight: 800; cursor: pointer; }
 .solution button i { display: inline-block; margin-inline-start: 6px; font-style: normal; transition: rotate .3s; }
 .solutionOpen button i { rotate: 45deg; }
@@ -147,7 +148,8 @@
   .solutionGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .why ol { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .menuButton { display: block; }
-  .nav { display: none; width: 100%; flex-direction: column; align-items: stretch; gap: 6px; padding-bottom: 10px; }
+  .headerTools { order: 1; margin-inline-start: auto; }
+  .nav { order: 2; margin-inline-start: 0; display: none; width: 100%; flex-direction: column; align-items: stretch; gap: 6px; padding-bottom: 10px; }
   .nav a { padding: 11px 4px; font-size: 15px; }
   .nav a.language, .nav a.headerCta { text-align: center; padding: 12px; }
   .headerOpen { max-height: 100svh; overflow-y: auto; }
@@ -183,4 +185,30 @@
   .hero::before, .aurora, .ticker > div, .word, .accentWord, .lead, .actions, .markets, .sectorBody { animation: none; }
   .solution::before, .solution svg, .solutionMore, .sectorTabs button, .marketCards a { transition: none; }
   .solution:hover svg, .marketCards a:hover { transform: none; }
+}
+
+/* Dark theme */
+:global(html[data-theme="dark"]) .sectionHead h2, :global(html[data-theme="dark"]) .solution h3, :global(html[data-theme="dark"]) .timeline h3 { color: #f3f6fa; }
+:global(html[data-theme="dark"]) .kicker, :global(html[data-theme="dark"]) .solutionMore a { color: #e0c35c; }
+:global(html[data-theme="dark"]) .solution { background: #0d213f; border-color: #1f3a5f; box-shadow: none; }
+:global(html[data-theme="dark"]) .tags { color: #8ba0bd; }
+:global(html[data-theme="dark"]) .solution > p:not(.tags), :global(html[data-theme="dark"]) .timeline p { color: #a9bdd6; }
+:global(html[data-theme="dark"]) .solution svg { background: #143257; stroke: #8fc4ff; }
+:global(html[data-theme="dark"]) .solution button { color: #8fc4ff; }
+:global(html[data-theme="dark"]) .solutionOpen svg { background: #d4af37; stroke: #0a2342; }
+:global(html[data-theme="dark"]) .solutionOpen > p:not(.tags), :global(html[data-theme="dark"]) .solutionOpen button { color: #fff; }
+:global(html[data-theme="dark"]) .sectors { background: #0a1b35; }
+:global(html[data-theme="dark"]) .sectorPanel { box-shadow: inset 0 0 0 1px #ffffff1f; }
+:global(html[data-theme="dark"]) .sectorTabs button { color: #b8c8dd; }
+:global(html[data-theme="dark"]) .sectorTabs button:hover { background: #112a4d; }
+:global(html[data-theme="dark"]) .sectorTabs button[aria-selected="true"] { background: #d4af37; color: #0a2342; }
+:global(html[data-theme="dark"]) .timeline::before { background: #1f3a5f; }
+:global(html[data-theme="dark"]) .timeline li span { background: #164e8f; box-shadow: 0 0 0 8px #07142a; }
+@media (hover: hover) {
+  :global(html[data-theme="dark"]) .solution:hover { border-color: #d4af37; }
+  :global(html[data-theme="dark"]) .solution:hover svg { background: #d4af37; stroke: #0a2342; }
+  :global(html[data-theme="dark"]) .solution:hover > p:not(.tags), :global(html[data-theme="dark"]) .solution:hover button { color: #fff; }
+}
+@media (max-width: 900px) {
+  :global(html[data-theme="dark"]) .sectorTabs button:not([aria-selected="true"]) { background: #112a4d; }
 }

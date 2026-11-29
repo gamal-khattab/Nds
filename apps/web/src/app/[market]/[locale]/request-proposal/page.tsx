@@ -4,6 +4,7 @@ import { getPublicSite, type LocaleCode, type MarketCode } from "@/lib/content-a
 import { getStaticAlternates } from "@/lib/seo";
 import styles from "../page.module.css";
 import ProposalForm from "./proposal-form";
+import ThemeToggle from "../theme-toggle";
 
 type Props = { params: Promise<{ market: string; locale: string }> };
 
@@ -57,6 +58,7 @@ export default async function RequestProposalPage({ params }: Props) {
             {market === "sa" ? (locale === "ar" ? "مصر" : "Egypt") : (locale === "ar" ? "السعودية" : "Saudi Arabia")}
           </a>
           <a href={`/${market}/${locale === "ar" ? "en" : "ar"}/request-proposal`}>{locale === "ar" ? "English" : "العربية"}</a>
+          <ThemeToggle locale={locale} />
         </nav>
       </header>
       <section className={styles.detail}>

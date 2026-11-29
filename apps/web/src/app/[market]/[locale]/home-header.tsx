@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import type { LocaleCode, MarketCode, PublicNavigationItem } from "@/lib/content-api";
 import { homeNav } from "./home-content";
 import styles from "./home.module.css";
+import ThemeToggle from "./theme-toggle";
 
 export default function HomeHeader({ market, locale, brand, navigation }: { market: MarketCode; locale: LocaleCode; brand: string; navigation: PublicNavigationItem[] }) {
   const isArabic = locale === "ar";
@@ -21,9 +22,10 @@ export default function HomeHeader({ market, locale, brand, navigation }: { mark
     <header className={`${styles.header} ${open ? styles.headerOpen : ""}`}>
       <div className={styles.headerRow}>
         <a className={styles.logo} href={`/${market}/${locale}`}>{brand}<span>.</span></a>
+        <div className={styles.headerTools}><ThemeToggle locale={locale} onDark />
         <button type="button" className={styles.menuButton} aria-expanded={open} aria-controls="home-nav" aria-label={isArabic ? "القائمة" : "Menu"} onClick={() => setOpen(!open)}>
           <i /><i />
-        </button>
+        </button></div>
         <nav id="home-nav" className={styles.nav} aria-label={isArabic ? "التنقل الرئيسي" : "Main navigation"}>
           {links.map((item) => <a href={item.href} key={item.href} onClick={() => setOpen(false)}>{item.label}</a>)}
           <a className={styles.language} href={`/${market}/${isArabic ? "en" : "ar"}`} lang={isArabic ? "en" : "ar"}>{isArabic ? "English" : "العربية"}</a>

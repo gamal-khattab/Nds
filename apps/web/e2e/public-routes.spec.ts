@@ -250,3 +250,18 @@ test("gateway keeps its dark stage and market links", async ({ page }) => {
   await expect(page.locator("main")).toHaveCSS("color", "rgb(255, 255, 255)");
   await expect(page.getByRole("link", { name: "Egypt · English" })).toHaveAttribute("href", "/eg/en");
 });
+
+test("theme follows the system, can be switched and is remembered", async ({ page }) => {
+  await page.emulateMedia({ colorScheme: "dark" });
+  await page.goto("/sa/en");
+  const html = page.locator("html");
+  await expect(html).toHaveAttribute("data-theme", "dark");
+  await expect(page.locator("main")).toHaveCSS("background-color", "rgb(7, 20, 42)");
+  const toggle = page.getByRole("button", { name: "Dark mode" });
+  await expect(toggle).toHaveAttribute("aria-pressed", "true");
+  await toggle.click();
+  await expect(html).toHaveAttribute("data-theme", "light");
+  await expect(page.locator("main")).toHaveCSS("background-color", "rgb(255, 255, 255)");
+  await page.goto("/sa/en/request-proposal");
+  await expect(html).toHaveAttribute("data-theme", "light");
+});

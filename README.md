@@ -20,6 +20,8 @@ Market and locale are separate dimensions. The public website renders only the s
 ## Home page
 Interactive bilingual home page (canvas globe, solution cards, industry explorer, project journey, ERP demo with fictional data), with reduced-motion support and no extra animation libraries.
 
+Public pages support light and dark themes: the system preference is followed until the visitor chooses one, which is stored in the browser.
+
 ## Administration dashboard
 The administration platform includes:
 - Page management with bilingual editing, previews, revisions, review, approval, publishing and safe draft-copy promotion.

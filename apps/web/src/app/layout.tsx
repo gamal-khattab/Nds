@@ -3,6 +3,7 @@ import { headers } from "next/headers";
 import "@fontsource-variable/alexandria";
 import "@fontsource-variable/manrope";
 import "./globals.css";
+import { themeScript } from "@/lib/theme";
 
 export const metadata: Metadata = {
   ...(process.env.NEXT_PUBLIC_SITE_URL
@@ -29,7 +30,8 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
   const direction = locale === "ar" ? "rtl" : "ltr";
 
   return (
-    <html lang={locale} dir={direction}>
+    <html lang={locale} dir={direction} suppressHydrationWarning>
+      <head><script dangerouslySetInnerHTML={{ __html: themeScript }} /></head>
       <body>{children}</body>
     </html>
   );

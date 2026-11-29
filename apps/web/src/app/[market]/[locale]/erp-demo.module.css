@@ -41,3 +41,12 @@
   .demo { padding: 64px 22px; }
   .stats { grid-template-columns: 1fr; }
 }
+
+/* Dark theme */
+:global(html[data-theme="dark"]) .eyebrow { color: #8fc4ff; }
+:global(html[data-theme="dark"]) .intro h2 { color: #f3f6fa; }
+:global(html[data-theme="dark"]) .notice { color: #e0c35c; }
+:global(html[data-theme="dark"]) .tabs button { background: #0d213f; border-color: #1f3a5f; color: #c9d6e6; }
+:global(html[data-theme="dark"]) .tabs button.linked { border-color: #d4af37; }
+:global(html[data-theme="dark"]) .tabs button[aria-pressed="true"] { background: #d4af37; border-color: #d4af37; color: #0a2342; }
+:global(html[data-theme="dark"]) .workspace { box-shadow: inset 0 0 0 1px #ffffff1f; }

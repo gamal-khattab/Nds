@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { getPublicContent, getPublicContentItem, type LocaleCode, type MarketCode } from "@/lib/content-api";
 import { contentSections, sectionLines, sectionText, type SectionKind } from "@/lib/content-sections";
 import styles from "../../page.module.css";
+import ThemeToggle from "../../theme-toggle";
 
 type Props = {
   params: Promise<{ market: string; locale: string; collection: string; slug: string }>;
@@ -92,9 +93,10 @@ export default async function PublicContentDetailPage({ params }: Props) {
     <main className={styles.site} lang={locale} dir={direction}>
       <header className={styles.header}>
         <a className={styles.logo} href={`/${market}/${locale}`}>NDS<span>.</span></a>
-        <a className={styles.nav} href={`/${market}/${locale}`}>
-          {locale === "ar" ? "العودة للرئيسية" : "Back to home"}
-        </a>
+        <nav className={styles.nav} aria-label={locale === "ar" ? "التنقل الرئيسي" : "Main navigation"}>
+          <a href={`/${market}/${locale}`}>{locale === "ar" ? "العودة للرئيسية" : "Back to home"}</a>
+          <ThemeToggle locale={locale} />
+        </nav>
       </header>
       <article className={styles.detail}>
         <p className={styles.eyebrow}>{item.kind.toUpperCase()} · {market.toUpperCase()}</p>
