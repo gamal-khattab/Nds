@@ -1,22 +1,24 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Icon } from "./admin-icons";
 import { useAdminLocale } from "./admin-locale";
 import { LEAD_STATUSES, refreshLeads, useLeads, type Lead } from "./admin-leads-live";
+import { takePendingLead } from "./admin-nav-state";
+import LeadView from "./admin-lead-view";
 
 const T = {
   ar: {
     title: "طلبات التواصل", sub: "تتحدث تلقائيًا كل بضع ثوانٍ", live: "مباشر", refresh: "تحديث",
     total: "الإجمالي", new: "جديد", contacted: "تم التواصل", qualified: "مؤهل", converted: "تحويل ناجح", closed: "مغلق",
-    all: "الكل", search: "ابحث بالاسم أو البريد أو الشركة أو الخدمة", markets: "كل الأسواق", sa: "السعودية", eg: "مصر",
-    empty: "لا توجد طلبات مطابقة", loading: "جارٍ تحميل الطلبات...", error: "تعذر تحميل الطلبات", open: "فتح الطلب", none: "—", shown: "معروض"
+    search: "ابحث بالاسم أو البريد أو الشركة أو الخدمة", markets: "كل الأسواق", sa: "السعودية", eg: "مصر",
+    empty: "لا توجد طلبات مطابقة", error: "تعذر تحميل الطلبات", open: "فتح الطلب", none: "—", shown: "معروض"
   },
   en: {
     title: "Contact requests", sub: "Updates automatically every few seconds", live: "Live", refresh: "Refresh",
     total: "Total", new: "New", contacted: "Contacted", qualified: "Qualified", converted: "Converted", closed: "Closed",
-    all: "All", search: "Search by name, email, company or service", markets: "All markets", sa: "Saudi Arabia", eg: "Egypt",
-    empty: "No matching requests", loading: "Loading requests...", error: "Could not load the requests", open: "Open request", none: "—", shown: "shown"
+    search: "Search by name, email, company or service", markets: "All markets", sa: "Saudi Arabia", eg: "Egypt",
+    empty: "No matching requests", error: "Could not load the requests", open: "Open request", none: "—", shown: "shown"
   }
 };
 
@@ -31,13 +33,32 @@ function ago(iso: string, locale: "ar" | "en"): string {
 }
 
 export default function LeadsModule({ canManage }: { canManage: boolean }) {
-  void canManage;
   const locale = useAdminLocale();
   const t = T[locale];
   const { leads, total, loaded, error } = useLeads();
+  const [openId, setOpenId] = useState<number | null>(null);
   const [status, setStatus] = useState("");
   const [market, setMarket] = useState("");
   const [query, setQuery] = useState("");
+
+  useEffect(() => {
+    const first = takePendingLead();
+    if (first !== null) setOpenId(first);
+    const onOpen = () => setOpenId(takePendingLead());
+    window.addEventListener("nds-open-lead", onOpen);
+    return () => window.removeEventListener("nds-open-lead", onOpen);
+  }, []);
+
+  function open(id: number) {
+    try { window.history.replaceState(null, "", `#leads/${id}`); } catch {}
+    setOpenId(id);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function close() {
+    try { window.history.replaceState(null, "", "#leads"); } catch {}
+    setOpenId(null);
+  }
 
   const counts = useMemo(() => {
     const out: Record<string, number> = {};
@@ -52,6 +73,8 @@ export default function LeadsModule({ canManage }: { canManage: boolean }) {
       (!q || [lead.name, lead.email, lead.company, lead.phone, lead.service_interest, lead.message].some((v) => (v ?? "").toLowerCase().includes(q)))
     );
   }, [leads, status, market, query]);
+
+  if (openId !== null) return <LeadView id={openId} canManage={canManage} locale={locale} onBack={close} onOpen={open} />;
 
   return (
     <section className="lm">
@@ -85,7 +108,7 @@ export default function LeadsModule({ canManage }: { canManage: boolean }) {
         <ul className="lm-list">
           {rows.map((lead) => (
             <li key={lead.id}>
-              <a className={`lm-row ls-${lead.status}`} href={`/admin/leads/${lead.id}`} title={t.open}>
+              <a className={`lm-row ls-${lead.status}`} href={`#leads/${lead.id}`} title={t.open}>
                 <span className="lm-av">{(lead.name || "?").trim().charAt(0).toUpperCase()}{lead.status === "new" && <i />}</span>
                 <span className="lm-main"><strong>{lead.name}</strong><small>{[lead.company, lead.email].filter(Boolean).join(" · ")}</small></span>
                 <span className="lm-svc">{lead.service_interest || t.none}</span>

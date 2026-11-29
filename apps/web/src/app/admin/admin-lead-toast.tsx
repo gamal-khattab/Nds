@@ -26,7 +26,7 @@ export default function LeadToast() {
   return (
     <div className="lt-stack" role="status" aria-live="polite">
       {items.map((lead) => (
-        <a key={lead.id} className="lt-toast" href={`/admin/leads/${lead.id}`}>
+        <a key={lead.id} className="lt-toast" href={`/admin#leads/${lead.id}`}>
           <span className="lt-ic"><Icon name="inbox" size={18} /></span>
           <span className="lt-tx">
             <small>{en ? "New request" : "طلب جديد"}</small>

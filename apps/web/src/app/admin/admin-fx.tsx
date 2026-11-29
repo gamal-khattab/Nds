@@ -2,8 +2,8 @@
 
 import { useEffect } from "react";
 
-const SPOT = ".stat-card, .dashboard-card, .overview-banner, .pages-library-card, .leads-module, .ov-card, .ov-hero";
-const TILT = ".stat-card, .overview-banner, .ov-kpi";
+const SPOT = ".stat-card, .dashboard-card, .overview-banner, .pages-library-card, .leads-module, .ov-card, .ov-hero, .ov-orb";
+const TILT = ".stat-card, .overview-banner, .ov-kpi, .ov-orb";
 
 /**
  * Pointer effects for the admin shell. It only writes CSS variables

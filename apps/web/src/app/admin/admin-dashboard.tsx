@@ -18,6 +18,7 @@ import { Icon, navIcon } from "./admin-icons";
 import AdminSearch from "./admin-search";
 import AdminBell from "./admin-bell";
 import Overview from "./admin-overview";
+import { requestLead } from "./admin-nav-state";
 import { tr, setAdminLocale } from "./admin-tr";
 
 type PageListItem = { id: number; slug: string; type: string; status: string; market_scope: string[]; translations: Array<{ locale: string; title: string; summary?: string; body?: Record<string, unknown> | null; seo_title?: string | null; seo_description?: string | null }> };
@@ -195,8 +196,15 @@ export default function AdminDashboard({ userName, permissions, initialLocale = 
   }
 
   useEffect(() => {
-    const hash = window.location.hash.slice(1);
-    if (hash && navigation.some((item) => item.key === hash)) selectSection(hash as SectionKey);
+    const apply = () => {
+      const [key, extra] = window.location.hash.slice(1).split("/");
+      if (!key || !navigation.some((item) => item.key === key)) return;
+      if (key === "leads") requestLead(extra && /^\d+$/.test(extra) ? Number(extra) : null);
+      selectSection(key as SectionKey);
+    };
+    apply();
+    window.addEventListener("hashchange", apply);
+    return () => window.removeEventListener("hashchange", apply);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -420,7 +428,7 @@ export default function AdminDashboard({ userName, permissions, initialLocale = 
 
           {notice && <div className="notice-banner" role="status"><span>ⓘ</span>{notice}<button onClick={() => setNotice("")} aria-label={t.ui.close}>×</button></div>}
 
-          {active === "overview" ? <Overview onNavigate={(key) => selectSection(key as SectionKey)} locale={locale} /> : active === "pages" ? (
+          {active === "overview" ? <Overview onNavigate={(key) => selectSection(key as SectionKey)} locale={locale} userName={userName} /> : active === "pages" ? (
             <>
             <div className="pages-library-card">
               <div className="pages-library-header">

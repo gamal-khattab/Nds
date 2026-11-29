@@ -14,7 +14,9 @@ const STATUS_COLOR: Record<StatusKey, string> = { draft: "#9fb0c4", in_review: "
 const DAYS = 14;
 
 const ar = {
-  title: "نظرة شاملة على الموقع", live: "مباشر", refresh: "تحديث", retry: "إعادة المحاولة", error: "تعذر تحميل المؤشرات",
+  title: "مركز قيادة NDS", live: "مباشر", greetAm: "صباح الخير", greetPm: "مساء الخير", heroSub: "كل ما يحدث في موقعك، لحظة بلحظة.",
+  orbPublish: "المحتوى المنشور", orbPublishHint: "{p} من {n} عنصر", orbTrans: "اكتمال الترجمة", orbTransHint: "عربي · English",
+  orbNew: "طلبات بانتظارك", orbNewHint: "آخر 14 يومًا: {n}", refresh: "تحديث", retry: "إعادة المحاولة", error: "تعذر تحميل المؤشرات",
   pages: "الصفحات", content: "المحتوى", leads: "طلبات التواصل", media: "الوسائط", team: "الفريق", translation: "الترجمة",
   publishRate: "نسبة النشر", newWord: "جديد", total: "الإجمالي", peak: "الذروة", unit: "طلب",
   leadsTitle: "طلبات التواصل", last14: "آخر 14 يومًا", noLeads: "لا طلبات في هذه الفترة",
@@ -29,7 +31,9 @@ const ar = {
   ]
 };
 const en: typeof ar = {
-  title: "Site at a glance", live: "Live", refresh: "Refresh", retry: "Retry", error: "Could not load the indicators",
+  title: "NDS Command Center", live: "Live", greetAm: "Good morning", greetPm: "Good evening", heroSub: "Everything happening on your site, in real time.",
+  orbPublish: "Published content", orbPublishHint: "{p} of {n} items", orbTrans: "Translation coverage", orbTransHint: "Arabic · English",
+  orbNew: "Requests waiting", orbNewHint: "Last 14 days: {n}", refresh: "Refresh", retry: "Retry", error: "Could not load the indicators",
   pages: "Pages", content: "Content", leads: "Contact requests", media: "Media", team: "Team", translation: "Translation",
   publishRate: "Publish rate", newWord: "new", total: "Total", peak: "Peak", unit: "requests",
   leadsTitle: "Contact requests", last14: "Last 14 days", noLeads: "No requests in this period",
@@ -256,6 +260,31 @@ function Bars({ label, icon, src, t }: { label: string; icon: string; src: Overv
   );
 }
 
+function Orb({ i, tone, icon, label, value, suffix = "", hint, gauge, spark, onClick }: {
+  i: number; tone: string; icon: string; label: string; value: number; suffix?: string; hint: string; gauge?: number; spark?: number[]; onClick: () => void;
+}) {
+  const id = useId().replace(/:/g, "");
+  const ready = useReady();
+  const v = Math.max(0, Math.min(100, gauge ?? 0));
+  const arc = "M10 54 A40 40 0 0 1 90 54";
+  return (
+    <button type="button" className={`ov-orb tone-${tone}`} style={{ "--i": i } as CSSProperties} onClick={onClick}>
+      <span className="ov-orb-ic"><Icon name={icon} size={18} /></span>
+      <span className="ov-orb-tx"><small>{label}</small><b dir="ltr"><Num value={value} suffix={suffix} /></b><em>{hint}</em></span>
+      <span className="ov-orb-vis">
+        {gauge !== undefined ? (
+          <svg viewBox="0 0 100 60" aria-hidden="true">
+            <defs><linearGradient id={id} x1="0" y1="0" x2="1" y2="0"><stop offset="0" style={{ stopColor: "var(--c1)" }} /><stop offset="1" style={{ stopColor: "var(--c2)" }} /></linearGradient></defs>
+            <path d={arc} pathLength={100} className="ov-g-bg" />
+            <path d={arc} pathLength={100} className="ov-g-fg" stroke={`url(#${id})`} strokeDasharray="100" strokeDashoffset={ready ? 100 - v : 100} strokeOpacity={v ? 1 : 0} />
+          </svg>
+        ) : spark ? <Spark values={spark} /> : null}
+      </span>
+      <Icon name="arrow" size={14} className="ov-orb-go" />
+    </button>
+  );
+}
+
 function Kpi({ i, icon, tone, label, value, suffix, badge, newWord, loading, onGo, children }: {
   i: number; icon: string; tone: string; label: string; value: number | undefined; suffix?: string; badge?: number; newWord: string; loading: boolean; onGo: () => void; children?: ReactNode;
 }) {
@@ -284,7 +313,7 @@ function Head({ icon, tone, title, sub, onGo, open }: { icon: string; tone: stri
 }
 
 /* ---------- dashboard ---------- */
-export default function Overview({ onNavigate, locale }: { onNavigate: (key: string) => void; locale: AdminLocale }) {
+export default function Overview({ onNavigate, locale, userName = "" }: { onNavigate: (key: string) => void; locale: AdminLocale; userName?: string }) {
   const t = T[locale];
   const intlLocale = locale === "ar" ? "ar-EG-u-nu-latn" : "en-US";
   const [data, setData] = useState<OverviewData | null>(null);
@@ -356,6 +385,8 @@ export default function Overview({ onNavigate, locale }: { onNavigate: (key: str
   const timeFmt = useMemo(() => new Intl.DateTimeFormat(intlLocale, { hour: "2-digit", minute: "2-digit" }), [intlLocale]);
   const monthFmt = useMemo(() => new Intl.DateTimeFormat(intlLocale, { month: "short" }), [intlLocale]);
   const go = onNavigate;
+  const first = userName.trim().split(/\s+/)[0] || "NDS";
+  const greet = new Date().getHours() < 12 ? t.greetAm : t.greetPm;
   const activity = (data?.activity ?? []).slice(0, 6);
   const queue = (data?.scheduled ?? []).slice(0, 5);
   const recent = leads.slice(0, 6);
@@ -378,24 +409,20 @@ export default function Overview({ onNavigate, locale }: { onNavigate: (key: str
         <i className="ov-blob a" aria-hidden="true" />
         <i className="ov-blob b" aria-hidden="true" />
         <div className="ov-hero-main">
-          <span className="ov-eyebrow"><i className="ov-live" />{t.live}<em suppressHydrationWarning>{dateFmt.format(new Date())}</em></span>
-          <h2>{t.title}</h2>
+          <span className="ov-eyebrow"><i className="ov-live" /><b>{t.title}</b><em suppressHydrationWarning>{dateFmt.format(new Date())}</em></span>
+          <h2 suppressHydrationWarning>{greet}{locale === "ar" ? "،" : ","} <span className="ov-name">{first}</span><Icon name="sparkles" size={22} className="ov-spk" /></h2>
+          <p className="ov-hero-sub">{t.heroSub}</p>
           <div className="ov-hero-meta">
+            <button type="button" className="ov-chipbtn hot" onClick={() => go("leads")}><Icon name="inbox" size={14} />{newLeads} {t.newWord}</button>
+            <button type="button" className="ov-chipbtn" onClick={() => go("publishing")}><Icon name="clock" size={14} />{review} {t.in_review}</button>
             <span className="ov-meta"><Icon name="clock" size={14} />{updated ? timeFmt.format(updated) : "…"}</span>
             <button type="button" className={`ov-refresh ${refreshing ? "spin" : ""}`} onClick={() => void run(true)} aria-label={t.refresh} title={t.refresh}><Icon name="refresh" size={15} /></button>
-            <span className="ov-meta"><Icon name="inbox" size={14} />{newLeads} {t.newWord}</span>
-            <span className="ov-meta"><Icon name="clock" size={14} />{review} {t.in_review}</span>
           </div>
         </div>
-        <div className="ov-hero-rings">
-          <div className="ov-hero-ring">
-            <Ring value={publishRate} from="#40cfc9" to="#b6f5ef"><b><Num value={publishRate} suffix="%" /></b></Ring>
-            <small><Icon name="send" size={13} />{t.publishRate}</small>
-          </div>
-          <div className="ov-hero-ring">
-            <Ring value={translation} from="#f2d676" to="#d4af37"><b><Num value={translation} suffix="%" /></b></Ring>
-            <small><Icon name="translate" size={13} />{t.translation}</small>
-          </div>
+        <div className="ov-orbs">
+          <Orb i={1} tone="blue" icon="send" label={t.orbPublish} value={publishRate} suffix="%" gauge={publishRate} hint={t.orbPublishHint.replace("{p}", String(count("published"))).replace("{n}", String(totalAll))} onClick={() => go("publishing")} />
+          <Orb i={2} tone="amber" icon="translate" label={t.orbTrans} value={translation} suffix="%" gauge={translation} hint={t.orbTransHint} onClick={() => go("pages")} />
+          <Orb i={3} tone="teal" icon="inbox" label={t.orbNew} value={newLeads} spark={stats.series} hint={t.orbNewHint.replace("{n}", String(stats.sum))} onClick={() => go("leads")} />
         </div>
       </section>
 
@@ -486,7 +513,7 @@ export default function Overview({ onNavigate, locale }: { onNavigate: (key: str
           <ul className="ov-reqlist">
             {recent.map((lead) => (
               <li key={lead.id}>
-                <a className={`ov-reqrow ls-${lead.status}`} href={`/admin/leads/${lead.id}`}>
+                <a className={`ov-reqrow ls-${lead.status}`} href={`#leads/${lead.id}`}>
                   <span className="ov-reqav">{(lead.name || "?").trim().charAt(0).toUpperCase()}{lead.status === "new" && <i />}</span>
                   <span className="ov-reqtx"><strong>{lead.name}</strong><small>{lead.service_interest || lead.company || lead.email}</small></span>
                   <span className="ls-badge">{t[lead.status]}</span>
