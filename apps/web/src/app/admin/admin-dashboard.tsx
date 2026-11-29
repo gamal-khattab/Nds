@@ -75,7 +75,7 @@ export default function AdminDashboard({ userName, permissions, initialLocale = 
   const t = adminText[locale];
   const [active, setActive] = useState<SectionKey>("overview");
   const [search, setSearch] = useState("");
-  const [pagesTab, setPagesTab] = useState<"pages" | "appearance">("pages");
+  const [pagesTab, setPagesTab] = useState<"pages" | "appearance">("appearance");
   const [appearanceSeen, setAppearanceSeen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [slug, setSlug] = useState("home");
@@ -211,6 +211,15 @@ export default function AdminDashboard({ userName, permissions, initialLocale = 
     return () => window.removeEventListener("hashchange", apply);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  useEffect(() => {
+    if (active === "pages" && pagesTab === "appearance") setAppearanceSeen(true);
+  }, [active, pagesTab]);
+
+  function openPages() {
+    setPagesTab("pages");
+    selectSection("pages");
+  }
 
   function openAppearance() {
     setAppearanceSeen(true);
@@ -416,10 +425,10 @@ export default function AdminDashboard({ userName, permissions, initialLocale = 
           </div>
           <AdminSearch
             items={[{ key: "appearance", label: locale === "ar" ? "مظهر الواجهة" : "Site appearance", group: locale === "ar" ? "واجهة الموقع" : "Website" }, ...filteredNavigation.map((item) => ({ key: item.key, label: t.nav[item.key], group: t.groups[item.group] }))]}
-            onSelect={(key) => (key === "appearance" ? openAppearance() : selectSection(key as SectionKey))}
+            onSelect={(key) => (key === "appearance" ? openAppearance() : key === "pages" ? openPages() : selectSection(key as SectionKey))}
           />
           <div className="topbar-actions">
-            <button className="tb-cta" onClick={() => selectSection("pages")} title={t.ui.newContent}><Icon name="plus" size={16} /><span>{t.ui.newContent}</span></button>
+            <button className="tb-cta" onClick={openPages} title={t.ui.newContent}><Icon name="plus" size={16} /><span>{t.ui.newContent}</span></button>
             <AdminBell onNavigate={(key) => selectSection(key as SectionKey)} />
             <button className="icon-button" aria-label={t.ui.previewSite} title={t.ui.previewSite} onClick={() => window.open("/", "_blank", "noopener,noreferrer")}><Icon name="external" size={16} /></button>
             <AdminThemeToggle />
@@ -436,7 +445,7 @@ export default function AdminDashboard({ userName, permissions, initialLocale = 
         <div className={`admin-content ${active === "overview" ? "is-overview" : ""}${active === "pages" && pagesTab === "appearance" ? " pages-appearance" : ""}`}>
           <div className="page-heading">
             <div><div className="eyebrow-admin">NDS WEBSITE MANAGEMENT <span>•</span> CONTROL CENTER</div><h1>{activeLabel}</h1><p>{t.desc[active]}</p></div>
-            <div className="heading-actions"><button className="outline-button" onClick={() => window.open("/", "_blank", "noopener,noreferrer")}>↗ <span>{t.ui.previewSite}</span></button><button className="gold-button" onClick={() => selectSection("pages")}>＋ <span>{t.ui.newContent}</span></button></div>
+            <div className="heading-actions"><button className="outline-button" onClick={() => window.open("/", "_blank", "noopener,noreferrer")}>↗ <span>{t.ui.previewSite}</span></button><button className="gold-button" onClick={openPages}>＋ <span>{t.ui.newContent}</span></button></div>
           </div>
 
           {notice && <div className="notice-banner" role="status"><span>ⓘ</span>{notice}<button onClick={() => setNotice("")} aria-label={t.ui.close}>×</button></div>}
@@ -444,19 +453,29 @@ export default function AdminDashboard({ userName, permissions, initialLocale = 
           {active === "pages" && (
             <div className="pa-wrap">
               <div className="pa-tabs" role="tablist">
-                <button type="button" role="tab" aria-selected={pagesTab === "pages"} className={pagesTab === "pages" ? "is-on" : ""}
-                  onClick={() => { setPagesTab("pages"); if (window.location.hash === "#appearance") { try { window.history.replaceState(null, "", window.location.pathname); } catch {} } }}>
-                  <Icon name="file" size={16} />{locale === "ar" ? "الصفحات والمحتوى" : "Pages & content"}
-                </button>
-                <button type="button" role="tab" aria-selected={pagesTab === "appearance"} className={pagesTab === "appearance" ? "is-on" : ""}
+                <button type="button" role="tab" aria-selected={pagesTab === "appearance"} className={`pa-tab ${pagesTab === "appearance" ? "is-on" : ""}`}
                   onClick={() => { setAppearanceSeen(true); setPagesTab("appearance"); try { window.history.replaceState(null, "", "#appearance"); } catch {} }}>
-                  <Icon name="palette" size={16} />{locale === "ar" ? "مظهر الواجهة" : "Site appearance"}
+                  <span className="pa-tab-ic"><Icon name="palette" size={28} /></span>
+                  <span className="pa-tab-tx">
+                    <strong>{locale === "ar" ? "مظهر الواجهة" : "Site appearance"}</strong>
+                    <small>{locale === "ar" ? "الخلفية والنصوص والخطوط والألوان مع معاينة حية" : "Background, texts, fonts and colors with a live preview"}</small>
+                  </span>
+                  <span className="pa-tab-go"><Icon name={pagesTab === "appearance" ? "check" : "arrow"} size={18} /></span>
+                </button>
+                <button type="button" role="tab" aria-selected={pagesTab === "pages"} className={`pa-tab ${pagesTab === "pages" ? "is-on" : ""}`}
+                  onClick={() => { setPagesTab("pages"); if (window.location.hash === "#appearance") { try { window.history.replaceState(null, "", window.location.pathname); } catch {} } }}>
+                  <span className="pa-tab-ic"><Icon name="file" size={28} /></span>
+                  <span className="pa-tab-tx">
+                    <strong>{locale === "ar" ? "الصفحات والمحتوى" : "Pages & content"}</strong>
+                    <small>{locale === "ar" ? "مكتبة صفحات الموقع ومحرر المحتوى بالعربية والإنجليزية" : "The site pages library and the Arabic / English content editor"}</small>
+                  </span>
+                  <span className="pa-tab-go"><Icon name={pagesTab === "pages" ? "check" : "arrow"} size={18} /></span>
                 </button>
               </div>
             </div>
           )}
-          {appearanceSeen && <div className={`pa-body ap-content ${active === "pages" && pagesTab === "appearance" ? "" : "is-hidden"}`}><AppearanceModule /></div>}
-          {active === "overview" ? <Overview onNavigate={(key) => selectSection(key as SectionKey)} locale={locale} userName={userName} /> : active === "pages" ? (
+          {(appearanceSeen || (active === "pages" && pagesTab === "appearance")) && <div className={`pa-body ap-content ${active === "pages" && pagesTab === "appearance" ? "" : "is-hidden"}`}><AppearanceModule /></div>}
+          {active === "overview" ? <Overview onNavigate={(key) => (key === "pages" ? openPages() : selectSection(key as SectionKey))} locale={locale} userName={userName} /> : active === "pages" ? (
             <>
             <div className="pages-library-card">
               <div className="pages-library-header">
