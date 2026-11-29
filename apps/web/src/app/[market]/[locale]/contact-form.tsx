@@ -60,7 +60,7 @@ export default function ContactForm({ market, locale }: { market: MarketCode; lo
         </div>
         <label>{isArabic ? "الخدمة المطلوبة" : "Service of interest"}<input value={fields.service_interest} onChange={(event) => updateField("service_interest", event.target.value)} maxLength={120} placeholder={isArabic ? "مثال: تطوير البرمجيات" : "e.g. Software development"} /></label>
         <label>{isArabic ? "تفاصيل المشروع" : "How can we help?"}<textarea value={fields.message} onChange={(event) => updateField("message", event.target.value)} required minLength={10} maxLength={5000} rows={5} /></label>
-        <label className={styles.honeypot} aria-hidden="true">Website<input tabIndex={-1} autoComplete="off" value={fields.website} onChange={(event) => updateField("website", event.target.value)} /></label>
+        <label className={styles.honeypot} aria-hidden="true">{isArabic ? "الموقع" : "Website"}<input tabIndex={-1} autoComplete="off" value={fields.website} onChange={(event) => updateField("website", event.target.value)} /></label>
         <label className={styles.consent}><input type="checkbox" checked={consent} onChange={(event) => setConsent(event.target.checked)} required /><span>{isArabic ? "أوافق على استخدام بياناتي للرد على هذا الطلب." : "I agree to the use of my details to respond to this inquiry."}</span></label>
         {message && <p className={success ? styles.success : styles.error} role="status">{message}</p>}
         <button type="submit" disabled={busy}>{busy ? (isArabic ? "جارٍ الإرسال..." : "Sending...") : (isArabic ? "إرسال الطلب" : "Send inquiry")} <span>→</span></button>

@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { getPublicContent, getPublicContentItem, type LocaleCode, type MarketCode } from "@/lib/content-api";
+import { getPublicContent, getPublicContentItem, getPublicSite, type LocaleCode, type MarketCode } from "@/lib/content-api";
 import { contentSections, sectionLines, sectionText, type SectionKind } from "@/lib/content-sections";
 import styles from "../../page.module.css";
+import HomeHeader from "../../home-header";
+import SiteFooter from "../../site-footer";
 import ThemeToggle from "../../theme-toggle";
 
 type Props = {
@@ -75,6 +77,8 @@ export default async function PublicContentDetailPage({ params }: Props) {
 
   const item = await getPublicContentItem(collection, slug, market, locale);
   if (!item) notFound();
+  const siteResult = await getPublicSite(market, locale);
+  const site = siteResult.kind === "ready" ? siteResult.data : null;
 
   const sections = (contentSections[item.kind as SectionKind] ?? [])
     .map((section) => ({ ...section, text: sectionText(item.body, section.key) }))
@@ -91,13 +95,7 @@ export default async function PublicContentDetailPage({ params }: Props) {
 
   return (
     <main className={styles.site} lang={locale} dir={direction}>
-      <header className={styles.header}>
-        <a className={styles.logo} href={`/${market}/${locale}`}>NDS<span>.</span></a>
-        <nav className={styles.nav} aria-label={locale === "ar" ? "التنقل الرئيسي" : "Main navigation"}>
-          <a href={`/${market}/${locale}`}>{locale === "ar" ? "العودة للرئيسية" : "Back to home"}</a>
-          <ThemeToggle locale={locale} />
-        </nav>
-      </header>
+      <HomeHeader locale={locale} brand={site?.brand_name || "NDS Technology"} solid />
       <article className={styles.detail}>
         <p className={styles.eyebrow}>{item.kind.toUpperCase()} · {market.toUpperCase()}</p>
         <h1>{item.title}</h1>
@@ -136,7 +134,7 @@ export default async function PublicContentDetailPage({ params }: Props) {
         <h2>{locale === "ar" ? "لديك احتياج مشابه؟" : "Have a similar need?"}</h2>
         <a href={`/${market}/${locale}/request-proposal`}>{locale === "ar" ? "اطلب عرض سعر" : "Request a proposal"}</a>
       </section>
-      <footer className={styles.footer}>© {new Date().getFullYear()} NDS Technology</footer>
+      <SiteFooter locale={locale} brand={site?.brand_name} settings={site?.site_settings} footerText={site?.footer_text} />
     </main>
   );
 }

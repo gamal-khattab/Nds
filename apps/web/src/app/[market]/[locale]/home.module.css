@@ -357,3 +357,4 @@
 @media (prefers-reduced-motion: reduce), (hover: none) {
   .hero .heroText, .hero .globe, .hero .aurora { translate: none; rotate: none; }
 }
+.solutionGrid { perspective: 1400px; }

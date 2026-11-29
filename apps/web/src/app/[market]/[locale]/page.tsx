@@ -1,3 +1,4 @@
+import Tilt3D from "./tilt-3d";
 import SiteFooter from "./site-footer";
 import HeroDepth from "./hero-depth";
 import type { Metadata } from "next";
@@ -187,6 +188,7 @@ export default async function LocalizedHomePage({ params }: PageProps) {
       <SiteFooter locale={locale} brand={site.brand_name} settings={settings} footerText={site.footer_text} />
       <HomeMotion />
       <HeroDepth />
+      <Tilt3D />
     </main>
   );
 }

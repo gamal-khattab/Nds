@@ -25,3 +25,7 @@ a { color: inherit; text-decoration: none; }
 
 /* arabic-letter-spacing */
 [dir="rtl"] :not([dir="ltr"], [dir="ltr"] *) { letter-spacing: 0 !important; }
+
+/* 3D tilt (driven by tilt-3d.tsx) */
+main[data-home] [data-tilt] { rotate: var(--ax, 0) var(--ay, 0) var(--az, 1) var(--aa, 0deg); }
+@media (prefers-reduced-motion: reduce) { main[data-home] [data-tilt] { rotate: none; } }

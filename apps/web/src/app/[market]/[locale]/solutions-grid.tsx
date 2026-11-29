@@ -16,6 +16,17 @@ const icons: Record<string, string> = {
   commerce: "M4 8h16l-1.5 12h-13zM9 8a3 3 0 0 1 6 0"
 };
 
+const tagsAr: Record<string, string> = {
+  erp: "ERPNext · ERP Circle · الأتمتة",
+  mobile: "iOS · Android · متعدد المنصات",
+  web: "مواقع الشركات · المتاجر · المنصات",
+  crm: "تجربة العميل · مسارات العمل",
+  cloud: "الاستضافة · التكامل · الأمان",
+  transformation: "الاستشارات · البيانات · الاستراتيجية",
+  inspection: "الفحص · الفرق الميدانية",
+  commerce: "التجارة الإلكترونية · ERP · API"
+};
+
 export default function SolutionsGrid({ market, locale }: { market: MarketCode; locale: LocaleCode }) {
   const isArabic = locale === "ar";
   const [openId, setOpenId] = useState<string | null>(null);
@@ -30,9 +41,9 @@ export default function SolutionsGrid({ market, locale }: { market: MarketCode; 
         {solutions.map((item, index) => {
           const open = openId === item.id;
           return (
-            <article className={`${styles.solution} ${open ? styles.solutionOpen : ""}`} key={item.id} data-reveal data-spot style={{ transitionDelay: `${(index % 4) * 80}ms` }}>
+            <article className={`${styles.solution} ${open ? styles.solutionOpen : ""}`} key={item.id} data-reveal data-spot data-tilt style={{ transitionDelay: `${(index % 4) * 80}ms` }}>
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d={icons[item.id]} /></svg>
-              <p className={styles.tags} dir="ltr">{item.tags}</p>
+              <p className={styles.tags} dir={isArabic ? "rtl" : "ltr"}>{isArabic ? tagsAr[item.id] ?? item.tags : item.tags}</p>
               <h3>{item.title[locale]}</h3>
               <p>{item.body[locale]}</p>
               <div className={styles.solutionMore} id={`solution-${item.id}`}>

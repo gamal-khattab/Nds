@@ -40,7 +40,7 @@ const ar: Dict = {
     search: "ابحث في لوحة التحكم", searchMenu: "ابحث في القائمة", mainMenu: "القائمة الرئيسية",
     noResults: "لا توجد نتائج مطابقة.", authorized: "حساب مصرّح", controlPanel: "لوحة التحكم",
     verifiedSession: "جلسة موثقة", openSite: "فتح الموقع", signOut: "تسجيل الخروج",
-    previewSite: "معاينة الموقع", close: "إغلاق", switchLang: "English"
+    previewSite: "معاينة الموقع", close: "إغلاق", switchLang: "English", newContent: "إنشاء محتوى جديد"
   }
 };
 
@@ -77,7 +77,7 @@ const en: Dict = {
     search: "Search the control center", searchMenu: "Search the menu", mainMenu: "Main menu",
     noResults: "No matching results.", authorized: "Authorized account", controlPanel: "Control panel",
     verifiedSession: "Verified session", openSite: "Open site", signOut: "Sign out",
-    previewSite: "Preview site", close: "Close", switchLang: "العربية"
+    previewSite: "Preview site", close: "Close", switchLang: "العربية", newContent: "New content"
   }
 };
 
@@ -96,7 +96,11 @@ export const overviewText: Record<AdminLocale, Record<string, string>> = {
     upcomingTitle: "قائمة النشر القادمة", upcomingSub: "المحتوى الذي تم تحديد موعد نشره.", viewAll: "عرض الكل ←",
     activityTitle: "آخر الأنشطة", activitySub: "آخر العمليات المسجلة في سجل التدقيق.", activityLog: "سجل النشاط ←",
     quickTitle: "إجراءات سريعة", quickSub: "ابدأ المهمة التالية مباشرة.",
-    loadError: "تعذر تحميل مؤشرات لوحة التحكم.", loadErrorShort: "تعذر تحميل المؤشرات."
+    loadError: "تعذر تحميل مؤشرات لوحة التحكم.", loadErrorShort: "تعذر تحميل المؤشرات.",
+    loading: "جارٍ التحميل...", noDate: "موعد غير محدد", scheduledBadge: "مجدول", noScheduled: "لا توجد عناصر مجدولة حاليًا.",
+    noActivity: "لا توجد أنشطة متاحة أو لا تملك صلاحية عرض السجل.", systemActor: "النظام",
+    qaPagesTitle: "إنشاء صفحة جديدة", qaPagesSub: "صفحة بمحتوى عربي وإنجليزي", qaMediaTitle: "رفع وسائط", qaMediaSub: "إضافة صور وملفات للمكتبة",
+    qaLeadsTitle: "مراجعة طلبات التواصل", qaLeadsSub: "متابعة العملاء المحتملين"
   },
   en: {
     welcome: "Welcome to the NDS control center", welcomeSub: "Everything you need to manage NDS Technology's digital presence — in one place.",
@@ -110,6 +114,10 @@ export const overviewText: Record<AdminLocale, Record<string, string>> = {
     upcomingTitle: "Upcoming publishing queue", upcomingSub: "Content with a scheduled publish time.", viewAll: "View all →",
     activityTitle: "Recent activity", activitySub: "The latest operations recorded in the audit log.", activityLog: "Activity log →",
     quickTitle: "Quick actions", quickSub: "Start your next task right away.",
-    loadError: "Could not load the dashboard indicators.", loadErrorShort: "Could not load the indicators."
+    loadError: "Could not load the dashboard indicators.", loadErrorShort: "Could not load the indicators.",
+    loading: "Loading...", noDate: "No date set", scheduledBadge: "Scheduled", noScheduled: "No scheduled items right now.",
+    noActivity: "No activity available, or you do not have permission to view the log.", systemActor: "System",
+    qaPagesTitle: "Create a new page", qaPagesSub: "A page with Arabic and English content", qaMediaTitle: "Upload media", qaMediaSub: "Add images and files to the library",
+    qaLeadsTitle: "Review contact requests", qaLeadsSub: "Follow up on leads"
   }
 };

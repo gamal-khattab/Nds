@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getPublicContent, getPublicSite } from "@/lib/content-api";
 import styles from "../page.module.css";
+import HomeHeader from "../home-header";
+import SiteFooter from "../site-footer";
 import ThemeToggle from "../theme-toggle";
 
 type Market = "sa" | "eg";
@@ -151,14 +153,7 @@ export default async function LocalizedContentPage({ params }: Props) {
 
   return (
     <main className={styles.site} lang={locale} dir={direction}>
-      <header className={styles.header}>
-        <a className={styles.logo} href={"/" + market + "/" + locale}>{page.brand_name || "NDS"}<span>.</span></a>
-        <nav className={styles.nav} aria-label={locale === "ar" ? "التنقل الرئيسي" : "Main navigation"}>
-          {(page.navigation ?? []).map((item) => <a href={item.href} key={item.href}>{item.label}</a>)}
-          <a href={"/" + market + "/" + locale}>{locale === "ar" ? "الرئيسية" : "Home"}</a>
-          <ThemeToggle locale={locale} />
-        </nav>
-      </header>
+      <HomeHeader locale={locale} brand={page.brand_name || "NDS Technology"} solid />
       <article className={styles.detail}>
         <p className={styles.eyebrow}>{page.type.toUpperCase()} · {market.toUpperCase()}</p>
         <h1>{page.title}</h1>
@@ -171,13 +166,7 @@ export default async function LocalizedContentPage({ params }: Props) {
           </section>
         ))}
       </article>
-      <footer className={styles.footer}>
-        {page.footer_text || "© " + new Date().getFullYear() + " NDS Technology"}
-        <div className={styles.footerContacts}>
-          {page.site_settings?.contact_email && <a href={"mailto:" + page.site_settings.contact_email}>{page.site_settings.contact_email}</a>}
-          {page.site_settings?.contact_phone && <a href={"tel:" + page.site_settings.contact_phone} dir="ltr">{page.site_settings.contact_phone}</a>}
-        </div>
-      </footer>
+      <SiteFooter locale={locale} brand={page.brand_name} settings={page.site_settings as Parameters<typeof SiteFooter>[0]["settings"]} footerText={page.footer_text} />
     </main>
   );
 }
@@ -187,14 +176,7 @@ function CollectionListing({ market, locale, collection, items, site, title }: N
 
   return (
     <main className={styles.site} lang={locale} dir={locale === "ar" ? "rtl" : "ltr"}>
-      <header className={styles.header}>
-        <a className={styles.logo} href={home}>{site?.brand_name || "NDS"}<span>.</span></a>
-        <nav className={styles.nav} aria-label={locale === "ar" ? "التنقل الرئيسي" : "Main navigation"}>
-          {(site?.navigation ?? []).map((item) => <a href={item.href} key={item.href}>{item.label}</a>)}
-          <a href={home}>{locale === "ar" ? "الرئيسية" : "Home"}</a>
-          <ThemeToggle locale={locale} />
-        </nav>
-      </header>
+      <HomeHeader locale={locale} brand={site?.brand_name || "NDS Technology"} solid />
       <section className={styles.contentSection}>
         <div className={styles.contentSectionHead}><h1>{title}</h1></div>
         {items.length === 0 ? (
@@ -211,7 +193,7 @@ function CollectionListing({ market, locale, collection, items, site, title }: N
           </div>
         )}
       </section>
-      <footer className={styles.footer}>{site?.footer_text || "© " + new Date().getFullYear() + " NDS Technology"}</footer>
+      <SiteFooter locale={locale} brand={site?.brand_name} settings={site?.site_settings} footerText={site?.footer_text} />
     </main>
   );
 }
