@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
+import { cookies } from "next/headers";
 import { getAdminSession } from "@/lib/admin-session";
 import AdminDashboard from "./admin-dashboard";
 import "./admin.css";
@@ -15,5 +16,6 @@ export default async function AdminPage() {
   if (!user) redirect("/admin/login");
   if (!["pages.view", "leads.view", "content.view", "media.view", "users.view", "seo.view", "settings.view", "activity.view"].some((permission) => user.permissions.includes(permission))) notFound();
 
-  return <AdminDashboard userName={user.name} permissions={user.permissions} />;
+  const initialLocale = (await cookies()).get("nds_admin_locale")?.value === "en" ? "en" : "ar";
+  return <AdminDashboard userName={user.name} permissions={user.permissions} initialLocale={initialLocale} />;
 }

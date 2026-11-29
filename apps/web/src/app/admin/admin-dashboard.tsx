@@ -11,6 +11,7 @@ import MarketSettingsModule from "./market-settings-module";
 import ActivityModule from "./activity-module";
 import PublishingModule from "./publishing-module";
 import SecurityModule from "./security-module";
+import { adminText, type AdminLocale } from "./admin-i18n";
 
 type PageListItem = { id: number; slug: string; type: string; status: string; market_scope: string[]; translations: Array<{ locale: string; title: string; summary?: string; body?: Record<string, unknown> | null; seo_title?: string | null; seo_description?: string | null }> };
 
@@ -59,7 +60,9 @@ const sectionDescriptions: Record<SectionKey, string> = {
   security: "فعّل التحقق بخطوتين لحماية حسابك.",
 };
 
-export default function AdminDashboard({ userName, permissions }: { userName: string; permissions: string[] }) {
+export default function AdminDashboard({ userName, permissions, initialLocale = "ar" }: { userName: string; permissions: string[]; initialLocale?: AdminLocale }) {
+  const [locale, setLocale] = useState<AdminLocale>(initialLocale);
+  const t = adminText[locale];
   const [active, setActive] = useState<SectionKey>("overview");
   const [search, setSearch] = useState("");
   const [menuOpen, setMenuOpen] = useState(false);
@@ -92,12 +95,18 @@ export default function AdminDashboard({ userName, permissions }: { userName: st
   const filteredNavigation = useMemo(
     () => navigation.filter((item) => {
       const requiredPermission = item.key === "overview" || item.key === "security" ? null : item.key === "leads" ? "leads.view" : item.key === "media" ? "media.view" : item.key === "users" ? "users.view" : item.key === "seo" ? "seo.view" : item.key === "markets" ? "settings.view" : item.key === "activity" ? "activity.view" : ["services", "industries", "projects", "news"].includes(item.key) ? "content.view" : "pages.view";
-      return (!requiredPermission || permissions.includes(requiredPermission)) && item.label.includes(search.trim());
+      return (!requiredPermission || permissions.includes(requiredPermission)) && t.nav[item.key].toLowerCase().includes(search.trim().toLowerCase());
     }),
-    [search, permissions]
+    [search, permissions, locale]
   );
 
-  const activeLabel = navigation.find((item) => item.key === active)?.label ?? "نظرة عامة";
+  const activeLabel = t.nav[active] ?? t.nav.overview;
+
+  function switchLocale() {
+    const next: AdminLocale = locale === "ar" ? "en" : "ar";
+    setLocale(next);
+    try { document.cookie = `nds_admin_locale=${next}; path=/; max-age=31536000; samesite=lax`; } catch {}
+  }
 
   useEffect(() => {
     if (active === "pages") void refreshPages();
@@ -335,61 +344,62 @@ export default function AdminDashboard({ userName, permissions }: { userName: st
   const groups = ["مساحة العمل", "إدارة المحتوى", "التسويق والنمو", "إعدادات النظام"];
 
   return (
-    <main className="admin-shell" dir="rtl">
+    <main className="admin-shell" dir={locale === "ar" ? "rtl" : "ltr"} lang={locale}>
       <aside className={`admin-sidebar ${menuOpen ? "is-open" : ""}`}>
         <div className="admin-brand">
           <div className="brand-mark">N<span>.</span></div>
           <div><strong>NDS TECHNOLOGY</strong><small>CONTROL CENTER</small></div>
-          <button className="sidebar-close" onClick={() => setMenuOpen(false)} aria-label="إغلاق القائمة">×</button>
+          <button className="sidebar-close" onClick={() => setMenuOpen(false)} aria-label={t.ui.closeMenu}>×</button>
         </div>
         <div className="workspace-switcher">
           <div className="workspace-avatar">N</div>
-          <div><strong>الموقع الرئيسي</strong><small>Saudi Arabia · Egypt</small></div>
+          <div><strong>{t.ui.mainSite}</strong><small>{t.ui.marketsLine}</small></div>
         </div>
         <div className="sidebar-search">
           <span>⌕</span>
-          <input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="ابحث في لوحة التحكم" aria-label="ابحث في القائمة" />
+          <input value={search} onChange={(event) => setSearch(event.target.value)} placeholder={t.ui.search} aria-label={t.ui.searchMenu} />
           <kbd>⌘ K</kbd>
         </div>
-        <nav className="admin-nav" aria-label="القائمة الرئيسية">
+        <nav className="admin-nav" aria-label={t.ui.mainMenu}>
           {groups.map((group) => {
             const items = filteredNavigation.filter((item) => item.group === group);
             if (!items.length) return null;
             return <div className="nav-group" key={group}>
-              <p className="nav-group-title">{group}</p>
+              <p className="nav-group-title">{t.groups[group]}</p>
               {items.map((item) => <button key={item.key} className={`nav-item ${active === item.key ? "active" : ""}`} onClick={() => selectSection(item.key)}>
-                <span className="nav-icon">{item.icon}</span><span>{item.label}</span>
+                <span className="nav-icon">{item.icon}</span><span>{t.nav[item.key]}</span>
               </button>)}
             </div>;
           })}
-          {filteredNavigation.length === 0 && <p className="no-results">لا توجد نتائج مطابقة.</p>}
+          {filteredNavigation.length === 0 && <p className="no-results">{t.ui.noResults}</p>}
         </nav>
         <div className="sidebar-bottom">
-          <div className="admin-profile"><div className="profile-avatar">ND</div><div><strong>{userName}</strong><small>Authorized account</small></div></div>
+          <div className="admin-profile"><div className="profile-avatar">ND</div><div><strong>{userName}</strong><small>{t.ui.authorized}</small></div></div>
         </div>
       </aside>
 
       <section className="admin-main">
         <header className="admin-topbar">
           <div className="topbar-start">
-            <button className="mobile-menu" onClick={() => setMenuOpen(true)} aria-label="فتح القائمة">☰</button>
-            <div className="breadcrumb">NDS <span>/</span> لوحة التحكم <span>/</span> <strong>{activeLabel}</strong></div>
+            <button className="mobile-menu" onClick={() => setMenuOpen(true)} aria-label={t.ui.openMenu}>☰</button>
+            <div className="breadcrumb">NDS <span>/</span> {t.ui.controlPanel} <span>/</span> <strong>{activeLabel}</strong></div>
           </div>
           <div className="topbar-actions">
-            <div className="environment-pill"><i /> جلسة موثقة</div>
-            <button className="icon-button" aria-label="فتح الموقع" onClick={() => window.open("/", "_blank", "noopener,noreferrer")}>↗</button>
+            <div className="environment-pill"><i /> {t.ui.verifiedSession}</div>
+            <button className="icon-button" aria-label={t.ui.openSite} onClick={() => window.open("/", "_blank", "noopener,noreferrer")}>↗</button>
+            <button className="icon-button lang-button" onClick={switchLocale} aria-label={t.ui.switchLang} title={t.ui.switchLang}><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18" /></svg><span>{locale === "ar" ? "EN" : "ع"}</span></button>
             <div className="topbar-divider" />
-            <div className="topbar-user"><div className="profile-avatar small">ND</div><span>{userName}</span><button className="logout-button" onClick={signOut}>تسجيل الخروج</button></div>
+            <div className="topbar-user"><div className="profile-avatar small">ND</div><span>{userName}</span><button className="logout-button" onClick={signOut}>{t.ui.signOut}</button></div>
           </div>
         </header>
 
         <div className="admin-content">
           <div className="page-heading">
-            <div><div className="eyebrow-admin">NDS WEBSITE MANAGEMENT <span>•</span> CONTROL CENTER</div><h1>{activeLabel}</h1><p>{sectionDescriptions[active]}</p></div>
-            <div className="heading-actions"><button className="outline-button" onClick={() => window.open("/", "_blank", "noopener,noreferrer")}>↗ <span>معاينة الموقع</span></button><button className="gold-button" onClick={() => selectSection("pages")}>＋ <span>إنشاء محتوى جديد</span></button></div>
+            <div><div className="eyebrow-admin">NDS WEBSITE MANAGEMENT <span>•</span> CONTROL CENTER</div><h1>{activeLabel}</h1><p>{t.desc[active]}</p></div>
+            <div className="heading-actions"><button className="outline-button" onClick={() => window.open("/", "_blank", "noopener,noreferrer")}>↗ <span>{t.ui.previewSite}</span></button><button className="gold-button" onClick={() => selectSection("pages")}>＋ <span>إنشاء محتوى جديد</span></button></div>
           </div>
 
-          {notice && <div className="notice-banner" role="status"><span>ⓘ</span>{notice}<button onClick={() => setNotice("")} aria-label="إغلاق">×</button></div>}
+          {notice && <div className="notice-banner" role="status"><span>ⓘ</span>{notice}<button onClick={() => setNotice("")} aria-label={t.ui.close}>×</button></div>}
 
           {active === "overview" ? <Overview onNavigate={selectSection} /> : active === "pages" ? (
             <>
