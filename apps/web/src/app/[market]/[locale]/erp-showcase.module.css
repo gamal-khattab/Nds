@@ -9,7 +9,7 @@
 .orbA{width:440px;height:440px;background:#164e8f88;inset-block-start:-140px;inset-inline-start:-100px;animation:orbFloat 18s ease-in-out infinite}
 .orbB{width:360px;height:360px;background:#d4af3730;inset-block-end:-120px;inset-inline-end:6%;animation:orbFloat 22s ease-in-out infinite reverse}
 
-.wrap{position:relative;z-index:1;max-width:1240px;margin:0 auto}
+.wrap{position:relative;z-index:1;max-width: var(--wide);margin:0 auto}
 .head{max-width:760px}
 .eyebrow{margin:0;color:#e6cd7a;font-size:12px;font-weight:800;letter-spacing:.16em}
 .head h2{margin:14px 0 12px;color:#fff;font-size:clamp(28px,4.4vw,52px);line-height:1.3}

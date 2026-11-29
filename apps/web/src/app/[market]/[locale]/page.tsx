@@ -20,6 +20,8 @@ import HeroBackdrop from "./hero-backdrop";
 import { getHeroAppearance } from "@/lib/appearance-store";
 import { heroVars } from "@/lib/appearance-shared";
 import "./hero-appearance.css";
+import "./site-polish.css";
+import SiteFx from "./site-fx";
 import WhyNds from "./why-nds";
 import ErpShowcase from "./erp-showcase";
 import { getHomeAlternates, organizationJsonLd } from "@/lib/seo";
@@ -132,6 +134,7 @@ export default async function LocalizedHomePage({ params }: PageProps) {
       <HomeHeader market={market} locale={locale} brand={site.brand_name ?? "NDS"} navigation={site.navigation ?? []} />
       <section className={home.hero} id="top" data-hero style={heroVars(look, direction === "rtl") as CSSProperties}>
         <HeroBackdrop look={look} />
+        <div className={home.spot} aria-hidden="true" />
         <div className={home.aurora} data-hx="aurora" aria-hidden="true" />
         <div className={home.heroInner}>
           <div className={home.heroText}>
@@ -152,9 +155,13 @@ export default async function LocalizedHomePage({ params }: PageProps) {
                 : <a className={home.primary} data-hx="primary" href={proposal} data-magnetic>{copyOver.primaryCta.trim() || (isArabic ? "ناقش احتياجات شركتك" : "Discuss your needs")}</a>}
               <a className={home.secondary} data-hx="secondary" href="#erp-demo" data-magnetic>{copyOver.secondaryCta.trim() || (isArabic ? "استكشف حلول ERP" : "Explore ERP solutions")}</a>
             </div>
+            <ul className={home.trust}>
+              {ticker[market].slice(0, 4).map((item) => <li key={item}>{item}</li>)}
+            </ul>
           </div>
           <HeroGlobe locale={locale} />
         </div>
+        <a className={home.cue} href="#about" aria-label={isArabic ? "انزل للأسفل" : "Scroll down"}><i /></a>
         <div className={home.ticker} data-hx="ticker" dir="ltr" aria-hidden="true">
           <div>
             {[0, 1].map((copy) => <ul key={copy}>{ticker[market].map((item) => <li key={item}>{item}</li>)}</ul>)}
@@ -199,6 +206,7 @@ export default async function LocalizedHomePage({ params }: PageProps) {
       <HomeMotion />
       <HeroDepth />
       <Tilt3D />
+      <SiteFx />
     </main>
   );
 }

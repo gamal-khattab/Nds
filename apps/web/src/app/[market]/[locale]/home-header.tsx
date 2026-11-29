@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { LocaleCode, MarketCode, PublicNavigationItem } from "@/lib/content-api";
 import { headerCta, headerMenu } from "./header-menu";
 import styles from "./home.module.css";
@@ -13,6 +13,22 @@ export default function HomeHeader({ locale, brand, solid }: { market?: MarketCo
   const switchTo = isArabic ? "/en" : "/";
   const [open, setOpen] = useState(false);
   const [group, setGroup] = useState<number | null>(null);
+  const [compact, setCompact] = useState(false);
+  const navRef = useRef<HTMLElement>(null);
+  const menuRef = useRef<HTMLButtonElement>(null);
+
+  // Compact = the menu is collapsed (hamburger or bottom bar); the theme icon then lives in the tools row.
+  useEffect(() => {
+    const check = () => {
+      const nav = navRef.current;
+      const menu = menuRef.current;
+      if (!nav || !menu) return;
+      setCompact(getComputedStyle(menu).display !== "none" || getComputedStyle(nav).display === "none");
+    };
+    check();
+    window.addEventListener("resize", check);
+    return () => window.removeEventListener("resize", check);
+  }, []);
 
   const href = (value: string) => (value === "" ? homeHref : value.startsWith("#") ? `${homeHref}${value}` : `${prefix}${value}`);
   const closeAll = () => { setOpen(false); setGroup(null); };
@@ -37,12 +53,12 @@ export default function HomeHeader({ locale, brand, solid }: { market?: MarketCo
         </a>
         <div className={styles.headerTools}>
           <a className={styles.mobileLanguage} href={switchTo} lang={isArabic ? "en" : "ar"} aria-label={isArabic ? "English" : "العربية"}>{isArabic ? "EN" : "ع"}</a>
-          <ThemeToggle locale={locale} onDark />
-          <button type="button" className={styles.menuButton} aria-expanded={open} aria-controls="home-nav" aria-label={isArabic ? "القائمة" : "Menu"} onClick={() => setOpen(!open)}>
+          {compact && <ThemeToggle locale={locale} onDark />}
+          <button type="button" ref={menuRef} className={styles.menuButton} aria-expanded={open} aria-controls="home-nav" aria-label={isArabic ? "القائمة" : "Menu"} onClick={() => setOpen(!open)}>
             <i /><i />
           </button>
         </div>
-        <nav id="home-nav" className={styles.nav} aria-label={isArabic ? "التنقل الرئيسي" : "Main navigation"}>
+        <nav id="home-nav" ref={navRef} className={styles.nav} aria-label={isArabic ? "التنقل الرئيسي" : "Main navigation"}>
           {headerMenu.map((item, index) => item.children ? (
             <div className={styles.navGroup} data-navgroup data-open={group === index ? "" : undefined} key={index}>
               <span className={styles.navGroupHead}>
@@ -67,7 +83,12 @@ export default function HomeHeader({ locale, brand, solid }: { market?: MarketCo
             <a href={href(item.href)} key={index} onClick={closeAll}>{item.label[locale]}</a>
           ))}
           <a className={styles.language} href={switchTo} lang={isArabic ? "en" : "ar"} aria-label={isArabic ? "English" : "العربية"} title={isArabic ? "English" : "العربية"}><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18" /></svg><span>{isArabic ? "EN" : "ع"}</span></a>
+          {!compact && <ThemeToggle locale={locale} onDark />}
           <a className={styles.headerCta} href={href(headerCta.href)} onClick={closeAll}>{headerCta.label[locale]}</a>
+          <a className={`${styles.loginIcon} ${compact ? styles.loginWide : ""}`} href="/admin/login" data-tip={isArabic ? "تسجيل الدخول" : "Sign in"} aria-label={isArabic ? "تسجيل الدخول" : "Sign in"} onClick={closeAll}>
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4" /><path d="M4 21a8 8 0 0 1 16 0" /></svg>
+            <span className={styles.loginLabel}>{isArabic ? "تسجيل الدخول" : "Sign in"}</span>
+          </a>
         </nav>
       </div>
       <span className={styles.progressBar} aria-hidden="true" />

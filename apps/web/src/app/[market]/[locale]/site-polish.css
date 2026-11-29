@@ -1,0 +1,15 @@
+/* NDS public home: full-width sections + global polish */
+html { scroll-behavior: smooth; scrollbar-width: thin; scrollbar-color: #164e8f transparent; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+::selection { background: #d4af37; color: #0a2342; }
+main[data-home] :focus-visible { outline: 2px solid #d4af37; outline-offset: 3px; }
+
+main[data-home] > section:not(#top),
+main[data-home] > dl,
+main[data-home] > footer { padding-inline: var(--gutter); }
+
+main[data-home] [data-tilt] { transition: box-shadow .35s, border-color .35s; }
+main[data-home] [data-tilt]:hover { box-shadow: 0 44px 80px -40px #0a2342aa, 0 0 0 1px #d4af3770; border-color: #d4af3799; }
+
+.sfx-glow { position: fixed; inset: 0; z-index: 2; pointer-events: none; opacity: 0; transition: opacity .5s; background: radial-gradient(440px circle at var(--gx, 50%) var(--gy, 30%), #d4af3717, #2bb3a90d 42%, transparent 72%); }
+html[data-fx="on"] .sfx-glow { opacity: 1; }

@@ -1,9 +1,9 @@
-.impact { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); max-width: 1000px; margin: 0 auto; padding: 56px 22px 0; text-align: center; }
+.impact { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); max-width: var(--wide); margin: 0 auto; padding: 56px 22px 0; text-align: center; }
 .impact div { display: flex; flex-direction: column-reverse; gap: 6px; }
 .impact dd { margin: 0; color: #164e8f; font-size: clamp(28px, 5vw, 52px); font-weight: 900; }
 .impact dt { color: #5b6c83; font-size: 13px; }
 
-.about, .stories, .faq { max-width: 1240px; margin: 0 auto; padding: 100px 42px; scroll-margin-top: 60px; }
+.about, .stories, .faq { max-width: var(--wide); margin: 0 auto; padding: 100px 42px; scroll-margin-top: 60px; }
 .about { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); align-items: center; gap: 40px; }
 .text { color: #5b6c83; font-size: 16px; line-height: 2.1; }
 .pair { display: grid; gap: 16px; }
@@ -24,7 +24,7 @@
 .rail p { margin: 0 0 14px; color: #d3deec; font-size: 14px; line-height: 1.9; }
 .rail a { display: inline-flex; align-items: center; min-height: 44px; color: #f4d978; font-size: 13px; font-weight: 800; }
 
-.compliance, .apps { max-width: 1240px; margin: 0 auto; padding: 30px 42px; }
+.compliance, .apps { max-width: var(--wide); margin: 0 auto; padding: 30px 42px; }
 .complianceCard, .appsCard { position: relative; overflow: hidden; padding: clamp(28px, 5vw, 60px); border-radius: 28px; background: radial-gradient(460px circle at var(--mx, 85%) var(--my, 0), #1d68b8, #0a2342 62%); color: #fff; }
 .complianceCard > p, .appsCard > div > p:first-child { margin: 0; color: #e9d183; font-size: 12px; font-weight: 800; letter-spacing: .14em; }
 .complianceCard h2, .appsCard h2 { margin: 14px 0 20px; font-size: clamp(26px, 3.6vw, 42px); line-height: 1.4; }
@@ -40,7 +40,7 @@
 .phone span { height: 68px; border-radius: 16px; background: #ffffff17; }
 .phone em { grid-column: 1 / -1; height: 42px; margin-top: 8px; border-radius: 999px; background: #2272c4; }
 
-.faq { max-width: 900px; }
+.faq { max-width: var(--wide); }
 .faq details { margin-bottom: 12px; border: 1px solid #e2e9f2; border-radius: 18px; background: #fff; }
 .faq details[open] { border-color: #d4af37; }
 .faq summary { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 64px; padding: 12px 20px; color: #0a2342; font-weight: 800; line-height: 1.7; list-style: none; cursor: pointer; }
