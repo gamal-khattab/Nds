@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useId, useMemo, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
 import { Icon } from "./admin-icons";
 import { loadLeads, loadOverview, type LeadRow, type OverviewData } from "./admin-data";
+import { useLeads } from "./admin-leads-live";
 import type { AdminLocale } from "./admin-i18n";
 
 const STATUS = ["draft", "in_review", "approved", "scheduled", "published"] as const;
@@ -20,7 +21,7 @@ const ar = {
   pipeline: "مسار النشر", mix: "توزيع الحالات", draft: "مسودة", in_review: "مراجعة", approved: "معتمد", scheduled: "مجدول", published: "منشور",
   leadStatus: "حالة الطلبات", markets: "الأسواق", sa: "السعودية", eg: "مصر",
   new: "جديد", contacted: "تم التواصل", qualified: "مؤهل", converted: "تحويل", closed: "مغلق",
-  activity: "النشاط الأخير", queue: "قائمة النشر", quick: "اختصارات", empty: "لا شيء هنا بعد", locked: "غير متاح لحسابك", open: "فتح", system: "النظام",
+  requests: "آخر الطلبات", noRequests: "لا توجد طلبات بعد", activity: "النشاط الأخير", queue: "قائمة النشر", quick: "اختصارات", empty: "لا شيء هنا بعد", locked: "غير متاح لحسابك", open: "فتح", system: "النظام",
   shortcuts: [
     { key: "pages", icon: "plus", label: "صفحة جديدة" }, { key: "media", icon: "upload", label: "رفع وسائط" },
     { key: "leads", icon: "inbox", label: "الطلبات" }, { key: "publishing", icon: "send", label: "النشر" },
@@ -35,7 +36,7 @@ const en: typeof ar = {
   pipeline: "Publishing pipeline", mix: "Status mix", draft: "Draft", in_review: "Review", approved: "Approved", scheduled: "Scheduled", published: "Published",
   leadStatus: "Request status", markets: "Markets", sa: "Saudi Arabia", eg: "Egypt",
   new: "New", contacted: "Contacted", qualified: "Qualified", converted: "Converted", closed: "Closed",
-  activity: "Recent activity", queue: "Publishing queue", quick: "Shortcuts", empty: "Nothing here yet", locked: "Not available for your account", open: "Open", system: "System",
+  requests: "Latest requests", noRequests: "No requests yet", activity: "Recent activity", queue: "Publishing queue", quick: "Shortcuts", empty: "Nothing here yet", locked: "Not available for your account", open: "Open", system: "System",
   shortcuts: [
     { key: "pages", icon: "plus", label: "New page" }, { key: "media", icon: "upload", label: "Upload media" },
     { key: "leads", icon: "inbox", label: "Requests" }, { key: "publishing", icon: "send", label: "Publishing" },
@@ -287,7 +288,8 @@ export default function Overview({ onNavigate, locale }: { onNavigate: (key: str
   const t = T[locale];
   const intlLocale = locale === "ar" ? "ar-EG-u-nu-latn" : "en-US";
   const [data, setData] = useState<OverviewData | null>(null);
-  const [leads, setLeads] = useState<LeadRow[]>([]);
+  const live = useLeads();
+  const leads = live.leads;
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState(false);
@@ -302,10 +304,6 @@ export default function Overview({ onNavigate, locale }: { onNavigate: (key: str
       setData(overview);
       setError(false);
       setUpdated(new Date());
-      if (overview.leads) {
-        const rows = await loadLeads();
-        if (alive.current) setLeads(rows);
-      }
     } catch {
       if (alive.current) setError(true);
     } finally {
@@ -352,7 +350,7 @@ export default function Overview({ onNavigate, locale }: { onNavigate: (key: str
   const totalAll = (pages?.total ?? 0) + (content?.total ?? 0);
   const publishRate = totalAll ? Math.round((count("published") / totalAll) * 100) : 0;
   const translation = data?.translation_completion ?? 0;
-  const newLeads = data?.leads?.new ?? 0;
+  const newLeads = live.loaded ? leads.filter((lead) => lead.status === "new").length : (data?.leads?.new ?? 0);
   const review = data?.pending_review ?? 0;
   const dateFmt = useMemo(() => new Intl.DateTimeFormat(intlLocale, { weekday: "long", day: "numeric", month: "long" }), [intlLocale]);
   const timeFmt = useMemo(() => new Intl.DateTimeFormat(intlLocale, { hour: "2-digit", minute: "2-digit" }), [intlLocale]);
@@ -360,6 +358,7 @@ export default function Overview({ onNavigate, locale }: { onNavigate: (key: str
   const go = onNavigate;
   const activity = (data?.activity ?? []).slice(0, 6);
   const queue = (data?.scheduled ?? []).slice(0, 5);
+  const recent = leads.slice(0, 6);
   const flow = [
     { k: "draft", icon: "edit" }, { k: "in_review", icon: "clock" }, { k: "approved", icon: "check" },
     { k: "scheduled", icon: "calendar" }, { k: "published", icon: "send" }
@@ -374,6 +373,7 @@ export default function Overview({ onNavigate, locale }: { onNavigate: (key: str
         <div className="ov-error" role="alert"><Icon name="x" size={16} /><span>{t.error}</span><button type="button" onClick={() => void run(true)}>{t.retry}</button></div>
       )}
 
+      <div className="ov-first">
       <section className="ov-hero" style={rise(0)}>
         <i className="ov-blob a" aria-hidden="true" />
         <i className="ov-blob b" aria-hidden="true" />
@@ -402,7 +402,7 @@ export default function Overview({ onNavigate, locale }: { onNavigate: (key: str
       <div className="ov-kpis">
         <Kpi i={1} icon="file" tone="blue" label={t.pages} value={pages?.total} loading={loading} newWord={t.newWord} onGo={() => go("pages")}><Mix src={pages} /></Kpi>
         <Kpi i={2} icon="layers" tone="violet" label={t.content} value={content?.total} loading={loading} newWord={t.newWord} onGo={() => go("services")}><Mix src={content} /></Kpi>
-        <Kpi i={3} icon="inbox" tone="teal" label={t.leads} value={data?.leads?.total} badge={newLeads} loading={loading} newWord={t.newWord} onGo={() => go("leads")}>{leads.length > 0 ? <Spark values={stats.series} /> : <span className="ov-mini"><i className="empty" /></span>}</Kpi>
+        <Kpi i={3} icon="inbox" tone="teal" label={t.leads} value={live.loaded && data?.leads ? live.total : data?.leads?.total} badge={newLeads} loading={loading} newWord={t.newWord} onGo={() => go("leads")}>{leads.length > 0 ? <Spark values={stats.series} /> : <span className="ov-mini"><i className="empty" /></span>}</Kpi>
         <Kpi i={4} icon="image" tone="amber" label={t.media} value={data?.media?.total} loading={loading} newWord={t.newWord} onGo={() => go("media")}><span className="ov-mini"><i className="empty" /></span></Kpi>
         <Kpi i={5} icon="users" tone="rose" label={t.team} value={data?.users?.total} loading={loading} newWord={t.newWord} onGo={() => go("users")}><span className="ov-mini"><i className="empty" /></span></Kpi>
         <Kpi i={6} icon="translate" tone="green" label={t.translation} value={data ? translation : undefined} suffix="%" loading={loading} newWord={t.newWord} onGo={() => go("pages")}>
@@ -410,8 +410,8 @@ export default function Overview({ onNavigate, locale }: { onNavigate: (key: str
         </Kpi>
       </div>
 
-      <div className="ov-row a">
-        <section className="ov-card" style={rise(7)}>
+      <div className="ov-screen">
+<section className="ov-card ov-c-leads" style={rise(7)}>
           <Head icon="trend" tone="teal" title={t.leadsTitle} sub={t.last14} onGo={() => go("leads")} open={t.open} />
           <div className="ov-stats">
             <span><b><Num value={stats.sum} /></b><small>{t.total}</small></span>
@@ -419,8 +419,7 @@ export default function Overview({ onNavigate, locale }: { onNavigate: (key: str
           </div>
           {loading ? <div className="ov-skel" style={{ height: 230 }} /> : <AreaChart values={stats.series} labels={stats.labels} empty={stats.sum === 0} emptyText={data?.leads ? t.noLeads : t.locked} unit={t.unit} />}
         </section>
-
-        <section className="ov-card" style={rise(8)}>
+<section className="ov-card ov-c-mix" style={rise(8)}>
           <Head icon="sparkles" tone="violet" title={t.mix} sub={`${totalAll}`} />
           <div className="ov-mixwrap">
             <Donut segs={STATUS.map((k) => ({ value: count(k), color: STATUS_COLOR[k] }))} size={148} stroke={17}>
@@ -431,27 +430,7 @@ export default function Overview({ onNavigate, locale }: { onNavigate: (key: str
             </ul>
           </div>
         </section>
-      </div>
-
-      <div className="ov-row b">
-        <section className="ov-card" style={rise(9)}>
-          <Head icon="send" tone="blue" title={t.pipeline} onGo={() => go("publishing")} open={t.open} />
-          <ol className="ov-flow">
-            {flow.map((s) => (
-              <li key={s.k} className={`st-${s.k}`}>
-                <span className="ov-node"><Icon name={s.icon} size={17} /></span>
-                <b><Num value={count(s.k)} /></b>
-                <small>{t[s.k]}</small>
-              </li>
-            ))}
-          </ol>
-          <div className="ov-bars">
-            <Bars label={t.pages} icon="file" src={pages} t={t} />
-            <Bars label={t.content} icon="layers" src={content} t={t} />
-          </div>
-        </section>
-
-        <section className="ov-card" style={rise(10)}>
+<section className="ov-card ov-c-status" style={rise(10)}>
           <Head icon="inbox" tone="teal" title={t.leadStatus} sub={data?.leads ? `${data.leads.total}` : undefined} onGo={() => go("leads")} open={t.open} />
           <div className="ov-mixwrap">
             <Donut segs={leadSegs} size={116} stroke={14}>
@@ -469,10 +448,57 @@ export default function Overview({ onNavigate, locale }: { onNavigate: (key: str
             </div>
           )}
         </section>
+<section className="ov-card ov-c-pipe" style={rise(9)}>
+          <Head icon="send" tone="blue" title={t.pipeline} onGo={() => go("publishing")} open={t.open} />
+          <ol className="ov-flow">
+            {flow.map((s) => (
+              <li key={s.k} className={`st-${s.k}`}>
+                <span className="ov-node"><Icon name={s.icon} size={17} /></span>
+                <b><Num value={count(s.k)} /></b>
+                <small>{t[s.k]}</small>
+              </li>
+            ))}
+          </ol>
+          <div className="ov-bars">
+            <Bars label={t.pages} icon="file" src={pages} t={t} />
+            <Bars label={t.content} icon="layers" src={content} t={t} />
+          </div>
+        </section>
+<section className="ov-card ov-c-quick" style={rise(13)}>
+          <Head icon="sparkles" tone="amber" title={t.quick} />
+          <div className="ov-quick">
+            {t.shortcuts.map((s, index) => (
+              <button type="button" key={s.key} className={`ov-q tone-${["blue", "amber", "teal", "violet", "rose", "green"][index % 6]}`} onClick={() => go(s.key)}>
+                <span className="ov-chip"><Icon name={s.icon} size={18} /></span>
+                <span>{s.label}</span>
+              </button>
+            ))}
+          </div>
+        </section>
       </div>
-
-      <div className="ov-row c">
-        <section className="ov-card" style={rise(11)}>
+      </div>
+<section className="ov-card ov-req" style={rise(11)}>
+        <Head icon="inbox" tone="teal" title={t.requests} sub={`${live.loaded ? live.total : "…"}`} onGo={() => go("leads")} open={t.open} />
+        <span className="ov-livepill"><i />{t.live}</span>
+        {!live.loaded ? <div className="ov-skel" style={{ height: 120 }} /> : recent.length === 0 ? (
+          <p className="ov-empty"><Icon name="inbox" size={22} />{t.noRequests}</p>
+        ) : (
+          <ul className="ov-reqlist">
+            {recent.map((lead) => (
+              <li key={lead.id}>
+                <a className={`ov-reqrow ls-${lead.status}`} href={`/admin/leads/${lead.id}`}>
+                  <span className="ov-reqav">{(lead.name || "?").trim().charAt(0).toUpperCase()}{lead.status === "new" && <i />}</span>
+                  <span className="ov-reqtx"><strong>{lead.name}</strong><small>{lead.service_interest || lead.company || lead.email}</small></span>
+                  <span className="ls-badge">{t[lead.status]}</span>
+                  <span className="ov-reqtime">{rel(lead.created_at, locale)}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+      <div className="ov-below">
+<section className="ov-card" style={rise(11)}>
           <Head icon="pulse" tone="rose" title={t.activity} onGo={() => go("activity")} open={t.open} />
           {loading ? <div className="ov-skel" style={{ height: 180 }} /> : activity.length === 0 ? (
             <p className="ov-empty"><Icon name="pulse" size={22} />{t.empty}</p>
@@ -487,8 +513,7 @@ export default function Overview({ onNavigate, locale }: { onNavigate: (key: str
             </ol>
           )}
         </section>
-
-        <section className="ov-card" style={rise(12)}>
+<section className="ov-card" style={rise(12)}>
           <Head icon="calendar" tone="violet" title={t.queue} onGo={() => go("publishing")} open={t.open} />
           {loading ? <div className="ov-skel" style={{ height: 180 }} /> : queue.length === 0 ? (
             <p className="ov-empty"><Icon name="calendar" size={22} />{t.empty}</p>
@@ -505,18 +530,6 @@ export default function Overview({ onNavigate, locale }: { onNavigate: (key: str
               })}
             </ul>
           )}
-        </section>
-
-        <section className="ov-card" style={rise(13)}>
-          <Head icon="sparkles" tone="amber" title={t.quick} />
-          <div className="ov-quick">
-            {t.shortcuts.map((s, index) => (
-              <button type="button" key={s.key} className={`ov-q tone-${["blue", "amber", "teal", "violet", "rose", "green"][index % 6]}`} onClick={() => go(s.key)}>
-                <span className="ov-chip"><Icon name={s.icon} size={18} /></span>
-                <span>{s.label}</span>
-              </button>
-            ))}
-          </div>
         </section>
       </div>
     </div>

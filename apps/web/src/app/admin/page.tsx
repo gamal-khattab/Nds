@@ -5,11 +5,13 @@ import { getAdminSession } from "@/lib/admin-session";
 import AdminDashboard from "./admin-dashboard";
 import AdminFx from "./admin-fx";
 import AdminChrome from "./admin-chrome";
+import LeadToast from "./admin-lead-toast";
 import "./admin.css";
 import "./admin-3d.css";
 import "./admin-nav.css";
 import "./admin-pro.css";
 import "./admin-fit.css";
+import "./admin-leads.css";
 
 export const metadata: Metadata = {
   title: "Admin Dashboard | NDS Technology",
@@ -25,5 +27,5 @@ export default async function AdminPage() {
   if (!["pages.view", "leads.view", "content.view", "media.view", "users.view", "seo.view", "settings.view", "activity.view"].some((permission) => user.permissions.includes(permission))) notFound();
 
   const initialLocale = (await cookies()).get("nds_admin_locale")?.value === "en" ? "en" : "ar";
-  return <><script dangerouslySetInnerHTML={{ __html: prefsScript }} /><AdminDashboard userName={user.name} permissions={user.permissions} initialLocale={initialLocale} /><AdminFx /><AdminChrome /></>;
+  return <><script dangerouslySetInnerHTML={{ __html: prefsScript }} /><AdminDashboard userName={user.name} permissions={user.permissions} initialLocale={initialLocale} /><AdminFx /><AdminChrome /><LeadToast /></>;
 }

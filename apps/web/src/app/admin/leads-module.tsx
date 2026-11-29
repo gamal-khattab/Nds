@@ -1,117 +1,103 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { tr } from "./admin-tr";
+import { useMemo, useState } from "react";
+import { Icon } from "./admin-icons";
+import { useAdminLocale } from "./admin-locale";
+import { LEAD_STATUSES, refreshLeads, useLeads, type Lead } from "./admin-leads-live";
 
-type Lead = {
-  id: number;
-  name: string;
-  email: string;
-  phone?: string | null;
-  company?: string | null;
-  market: "sa" | "eg";
-  locale: "ar" | "en";
-  service_interest?: string | null;
-  message: string;
-  status: "new" | "contacted" | "qualified" | "converted" | "closed";
-  created_at: string;
-  assignee?: { id: number; name: string; email: string } | null;
+const T = {
+  ar: {
+    title: "طلبات التواصل", sub: "تتحدث تلقائيًا كل بضع ثوانٍ", live: "مباشر", refresh: "تحديث",
+    total: "الإجمالي", new: "جديد", contacted: "تم التواصل", qualified: "مؤهل", converted: "تحويل ناجح", closed: "مغلق",
+    all: "الكل", search: "ابحث بالاسم أو البريد أو الشركة أو الخدمة", markets: "كل الأسواق", sa: "السعودية", eg: "مصر",
+    empty: "لا توجد طلبات مطابقة", loading: "جارٍ تحميل الطلبات...", error: "تعذر تحميل الطلبات", open: "فتح الطلب", none: "—", shown: "معروض"
+  },
+  en: {
+    title: "Contact requests", sub: "Updates automatically every few seconds", live: "Live", refresh: "Refresh",
+    total: "Total", new: "New", contacted: "Contacted", qualified: "Qualified", converted: "Converted", closed: "Closed",
+    all: "All", search: "Search by name, email, company or service", markets: "All markets", sa: "Saudi Arabia", eg: "Egypt",
+    empty: "No matching requests", loading: "Loading requests...", error: "Could not load the requests", open: "Open request", none: "—", shown: "shown"
+  }
 };
 
-const statusLabels: Record<Lead["status"], string> = {
-  get new() { return tr("جديد"); },
-  get contacted() { return tr("تم التواصل"); },
-  get qualified() { return tr("مؤهل"); },
-  get converted() { return tr("تحويل ناجح"); },
-  get closed() { return tr("مغلق"); }
-};
+function ago(iso: string, locale: "ar" | "en"): string {
+  const diff = new Date(iso).getTime() - Date.now();
+  if (Number.isNaN(diff)) return "";
+  const f = new Intl.RelativeTimeFormat(locale === "ar" ? "ar-EG-u-nu-latn" : "en", { numeric: "auto" });
+  const abs = Math.abs(diff);
+  if (abs < 3600000) return f.format(Math.round(diff / 60000), "minute");
+  if (abs < 86400000) return f.format(Math.round(diff / 3600000), "hour");
+  return f.format(Math.round(diff / 86400000), "day");
+}
 
 export default function LeadsModule({ canManage }: { canManage: boolean }) {
-  const [leads, setLeads] = useState<Lead[]>([]);
-  const [market, setMarket] = useState("");
+  void canManage;
+  const locale = useAdminLocale();
+  const t = T[locale];
+  const { leads, total, loaded, error } = useLeads();
   const [status, setStatus] = useState("");
-  const [search, setSearch] = useState("");
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
-  const [savingId, setSavingId] = useState<number | null>(null);
+  const [market, setMarket] = useState("");
+  const [query, setQuery] = useState("");
 
-  useEffect(() => {
-    let active = true;
-    async function load() {
-      setLoading(true);
-      setError("");
-      const query = new URLSearchParams({ per_page: "50" });
-      if (market) query.set("market", market);
-      if (status) query.set("status", status);
-      if (search.trim()) query.set("q", search.trim());
+  const counts = useMemo(() => {
+    const out: Record<string, number> = {};
+    leads.forEach((lead) => { out[lead.status] = (out[lead.status] ?? 0) + 1; });
+    return out;
+  }, [leads]);
 
-      try {
-        const response = await fetch(`/api/admin/leads?${query.toString()}`);
-        const payload = await response.json();
-        if (!response.ok) throw new Error(payload.message ?? tr("تعذر تحميل طلبات التواصل."));
-        if (active) setLeads(Array.isArray(payload.data) ? payload.data : []);
-      } catch (caught) {
-        if (active) setError(caught instanceof Error ? caught.message : tr("تعذر تحميل طلبات التواصل."));
-      } finally {
-        if (active) setLoading(false);
-      }
-    }
-    void load();
-    return () => { active = false; };
-  }, [market, status, search]);
-
-  async function updateStatus(leadId: number, nextStatus: Lead["status"]) {
-    setSavingId(leadId);
-    setError("");
-    try {
-      const response = await fetch(`/api/admin/leads/${leadId}`, {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json", Accept: "application/json" },
-        body: JSON.stringify({ status: nextStatus })
-      });
-      const payload = await response.json();
-      if (!response.ok) throw new Error(payload.message ?? tr("تعذر تحديث حالة الطلب."));
-      setLeads((current) => current.map((lead) => lead.id === leadId ? payload.data : lead));
-    } catch (caught) {
-      setError(caught instanceof Error ? caught.message : tr("تعذر تحديث حالة الطلب."));
-    } finally {
-      setSavingId(null);
-    }
-  }
+  const rows = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    return leads.filter((lead: Lead) =>
+      (!status || lead.status === status) && (!market || lead.market === market) &&
+      (!q || [lead.name, lead.email, lead.company, lead.phone, lead.service_interest, lead.message].some((v) => (v ?? "").toLowerCase().includes(q)))
+    );
+  }, [leads, status, market, query]);
 
   return (
-    <section className="leads-module">
-      <div className="leads-toolbar">
-        <input value={search} onChange={(event) => setSearch(event.target.value)} placeholder={tr("ابحث بالاسم أو البريد أو الشركة")} aria-label={tr("البحث في العملاء المحتملين")} />
-        <select value={market} onChange={(event) => setMarket(event.target.value)} aria-label={tr("فلترة السوق")}>
-          <option value="">{tr("كل الأسواق")}</option><option value="sa">{tr("السعودية")}</option><option value="eg">{tr("مصر")}</option>
-        </select>
-        <select value={status} onChange={(event) => setStatus(event.target.value)} aria-label={tr("فلترة الحالة")}>
-          <option value="">{tr("كل الحالات")}</option>
-          {Object.entries(statusLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
-        </select>
+    <section className="lm">
+      <header className="lm-head">
+        <div><h2>{t.title}</h2><p>{t.sub}</p></div>
+        <span className="lm-live"><i />{t.live}</span>
+        <button type="button" className="lm-refresh" onClick={() => void refreshLeads()} aria-label={t.refresh} title={t.refresh}><Icon name="refresh" size={15} /></button>
+      </header>
+
+      <div className="lm-stats">
+        <button type="button" className={`lm-stat ${status === "" ? "is-on" : ""}`} onClick={() => setStatus("")}><b>{loaded ? total : "…"}</b><small>{t.total}</small></button>
+        {LEAD_STATUSES.map((key) => (
+          <button type="button" key={key} className={`lm-stat ls-${key} ${status === key ? "is-on" : ""}`} onClick={() => setStatus(status === key ? "" : key)}>
+            <b>{counts[key] ?? 0}</b><small>{t[key]}</small>
+          </button>
+        ))}
       </div>
-      {error && <p className="leads-error" role="alert">{error}</p>}
-      {loading ? <p className="leads-empty">{tr("جارٍ تحميل الطلبات...")}</p> : leads.length === 0 ? <p className="leads-empty">{tr("لا توجد طلبات مطابقة للفلاتر الحالية.")}</p> : (
-        <div className="leads-table-wrap">
-          <table className="leads-table">
-            <thead><tr><th>{tr("جهة التواصل")}</th><th>{tr("السوق")}</th><th>{tr("الخدمة")}</th><th>{tr("الرسالة")}</th><th>{tr("تاريخ الاستلام")}</th><th>{tr("الحالة")}</th></tr></thead>
-            <tbody>
-              {leads.map((lead) => (
-                <tr key={lead.id}>
-                  <td><strong>{lead.name}</strong><small>{lead.email}</small>{lead.company && <small>{lead.company}</small>}{lead.phone && <small dir="ltr">{lead.phone}</small>}</td>
-                  <td>{lead.market.toUpperCase()} · {lead.locale.toUpperCase()}</td>
-                  <td>{lead.service_interest || "—"}</td>
-                  <td className="lead-message">{lead.message}</td>
-                  <td>{new Date(lead.created_at).toLocaleDateString(lead.locale === "ar" ? "ar-EG" : "en-GB")}</td>
-                  <td><select value={lead.status} disabled={!canManage || savingId === lead.id} onChange={(event) => updateStatus(lead.id, event.target.value as Lead["status"])} aria-label={tr("حالة الطلب {x}").replace("{x}", String(lead.id))}>{Object.entries(statusLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+
+      <div className="lm-tools">
+        <label className="lm-search"><Icon name="search" size={16} /><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder={t.search} /></label>
+        <select value={market} onChange={(event) => setMarket(event.target.value)} aria-label={t.markets}>
+          <option value="">{t.markets}</option><option value="sa">{t.sa}</option><option value="eg">{t.eg}</option>
+        </select>
+        <span className="lm-count">{rows.length} {t.shown}</span>
+      </div>
+
+      {error && !leads.length && <p className="lm-note err" role="alert">{t.error}</p>}
+      {!loaded ? <div className="lm-skel"><i /><i /><i /></div> : rows.length === 0 ? (
+        <p className="lm-note"><Icon name="inbox" size={22} />{t.empty}</p>
+      ) : (
+        <ul className="lm-list">
+          {rows.map((lead) => (
+            <li key={lead.id}>
+              <a className={`lm-row ls-${lead.status}`} href={`/admin/leads/${lead.id}`} title={t.open}>
+                <span className="lm-av">{(lead.name || "?").trim().charAt(0).toUpperCase()}{lead.status === "new" && <i />}</span>
+                <span className="lm-main"><strong>{lead.name}</strong><small>{[lead.company, lead.email].filter(Boolean).join(" · ")}</small></span>
+                <span className="lm-svc">{lead.service_interest || t.none}</span>
+                <span className="lm-mk">{lead.market.toUpperCase()} · {lead.locale.toUpperCase()}</span>
+                <span className="ls-badge">{t[lead.status]}</span>
+                <span className="lm-time">{ago(lead.created_at, locale)}</span>
+                <Icon name="arrow" size={15} className="lm-go" />
+              </a>
+            </li>
+          ))}
+        </ul>
       )}
-      <p className="leads-footnote">{canManage ? tr("تغييرات الحالة تُحفظ مباشرة في قاعدة البيانات.") : tr("صلاحية القراءة فقط — لا يمكنك تعديل حالة الطلبات.")}</p>
     </section>
   );
 }

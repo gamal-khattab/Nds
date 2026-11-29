@@ -194,6 +194,12 @@ export default function AdminDashboard({ userName, permissions, initialLocale = 
     setNotice("");
   }
 
+  useEffect(() => {
+    const hash = window.location.hash.slice(1);
+    if (hash && navigation.some((item) => item.key === hash)) selectSection(hash as SectionKey);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   function selectSection(key: SectionKey) {
     const requiredPermission = key === "overview" || key === "security" ? null : key === "leads" ? "leads.view" : key === "media" ? "media.view" : key === "users" ? "users.view" : key === "seo" ? "seo.view" : key === "markets" ? "settings.view" : key === "activity" ? "activity.view" : ["services", "industries", "projects", "news"].includes(key) ? "content.view" : "pages.view";
     if (requiredPermission && !permissions.includes(requiredPermission)) return;
