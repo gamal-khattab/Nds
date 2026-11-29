@@ -42,6 +42,8 @@ const paths: Record<string, ReactNode> = {
   copy: <><rect x="9" y="9" width="11" height="11" rx="2" /><path d="M5 15V6a2 2 0 0 1 2-2h9" /></>,
   chevl: <path d="M15 6l-6 6 6 6" />,
   chevr: <path d="M9 6l6 6-6 6" />,
+  palette: <><path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.8-.9 1.5-1.9-.3-1 .3-2.1 1.4-2.1H17a4 4 0 0 0 4-4c0-5-4-10-9-10z" /><circle cx="7.5" cy="11" r="1" /><circle cx="10.5" cy="7.5" r="1" /><circle cx="15" cy="8" r="1" /></>,
+  type: <path d="M5 6V4h14v2M12 4v16M9 20h6" />,
   dot: <circle cx="12" cy="12" r="3" />
 };
 
@@ -56,5 +58,5 @@ export function Icon({ name, size = 18, className }: { name: string; size?: numb
 export const navIcon: Record<string, string> = {
   overview: "grid", pages: "file", navigation: "menu", services: "layers", industries: "building",
   projects: "briefcase", news: "news", media: "image", leads: "inbox", seo: "link",
-  markets: "globe", users: "users", publishing: "send", activity: "pulse", security: "shield"
+  markets: "globe", users: "users", publishing: "send", activity: "pulse", security: "shield", appearance: "palette"
 };

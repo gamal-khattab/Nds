@@ -283,7 +283,7 @@ export default function ContentModule({ kind, label, permissions }: { kind: Cont
             <label><input type="checkbox" checked={marketScope.includes("eg")} onChange={(event) => setMarketScope((current) => event.target.checked ? [...current, "eg"] : current.filter((item) => item !== "eg"))} /> {tr("مصر")}</label>
           </div>
           <div className="content-translation-grid">
-            <div dir="rtl"><h4>العربية</h4><label>{tr("العنوان")}<input value={arabicTitle} onChange={(event) => setArabicTitle(event.target.value)} /></label><label>{tr("الوصف")}<textarea rows={4} value={arabicSummary} onChange={(event) => setArabicSummary(event.target.value)} /></label></div>
+            <div dir="rtl"><h4>{tr("العربية")}</h4><label>{tr("العنوان")}<input value={arabicTitle} onChange={(event) => setArabicTitle(event.target.value)} /></label><label>{tr("الوصف")}<textarea rows={4} value={arabicSummary} onChange={(event) => setArabicSummary(event.target.value)} /></label></div>
             <div dir="ltr"><h4>English</h4><label>Title<input value={englishTitle} onChange={(event) => setEnglishTitle(event.target.value)} /></label><label>Summary<textarea rows={4} value={englishSummary} onChange={(event) => setEnglishSummary(event.target.value)} /></label></div>
           </div>
           <div className="content-translation-grid">

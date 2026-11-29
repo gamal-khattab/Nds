@@ -1,0 +1,19 @@
+/* Hero look driven by the admin "Site appearance" section (CSS variables set on [data-hero]). */
+[data-hero]{position:relative;isolation:isolate}
+[data-hero] .hx-bg{position:absolute;inset:0;z-index:-1;overflow:hidden;pointer-events:none;background:#06162c}
+[data-hero] .hx-media{position:absolute;inset:-4% 0;will-change:transform}
+[data-hero] .hx-shade{position:absolute;inset:0;background:var(--hx-overlay)}
+[data-hero] [data-hx="aurora"]{opacity:.3;mix-blend-mode:screen}
+
+[data-hero] [data-hx="badge"]{font-family:var(--hx-body-font);color:var(--hx-accent);border-color:color-mix(in srgb,var(--hx-accent) 55%,transparent);background:color-mix(in srgb,var(--hx-accent) 14%,transparent)}
+[data-hero] [data-hx="title"]{font-family:var(--hx-heading-font);font-weight:var(--hx-weight);font-size:calc(clamp(2.1rem,1.2rem + 3.2vw,4.4rem) * var(--hx-scale));line-height:1.2;color:var(--hx-heading);text-shadow:0 2px 26px rgba(0,0,0,.35)}
+[dir="rtl"] [data-hero] [data-hx="title"]{letter-spacing:0}
+[dir="ltr"] [data-hero] [data-hx="title"]{letter-spacing:-.02em}
+[data-hero] [data-hx="title"] > span{color:inherit;background:none;-webkit-text-fill-color:currentColor}
+[data-hero] [data-hx="title"] > span[data-accent]{color:var(--hx-accent);-webkit-text-fill-color:var(--hx-accent)}
+[data-hero] [data-hx="lead"]{font-family:var(--hx-body-font);color:var(--hx-text);text-shadow:0 1px 14px rgba(0,0,0,.3)}
+[data-hero] [data-hx="tagline"]{font-family:var(--hx-body-font);color:var(--hx-accent)}
+[data-hero] [data-hx="primary"]{font-family:var(--hx-body-font);background:var(--hx-btn-bg)!important;color:var(--hx-btn-text)!important;border-color:transparent!important}
+[data-hero] [data-hx="secondary"]{font-family:var(--hx-body-font);color:var(--hx-heading)!important;border:1px solid color-mix(in srgb,var(--hx-heading) 45%,transparent)!important;background:color-mix(in srgb,#fff 10%,transparent)!important;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+[data-hero] [data-hx="ticker"]{background:#06162c66;border-top:1px solid #ffffff22;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+[data-hero] [data-hx="ticker"] li{color:#dce6f2}

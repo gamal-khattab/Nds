@@ -18,6 +18,8 @@ import { Icon, navIcon } from "./admin-icons";
 import AdminSearch from "./admin-search";
 import AdminBell from "./admin-bell";
 import Overview from "./admin-overview";
+import AppearanceModule from "./admin-appearance";
+import SiteBackgroundField from "./site-background-field";
 import { requestLead } from "./admin-nav-state";
 import { tr, setAdminLocale } from "./admin-tr";
 
@@ -74,6 +76,8 @@ export default function AdminDashboard({ userName, permissions, initialLocale = 
   const t = adminText[locale];
   const [active, setActive] = useState<SectionKey>("overview");
   const [search, setSearch] = useState("");
+  const [siteMode, setSiteMode] = useState(false);
+  const [siteSeen, setSiteSeen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [slug, setSlug] = useState("home");
   const [marketScope, setMarketScope] = useState<Array<"sa" | "eg">>(["sa", "eg"]);
@@ -109,7 +113,7 @@ export default function AdminDashboard({ userName, permissions, initialLocale = 
     [search, permissions, locale]
   );
 
-  const activeLabel = t.nav[active] ?? t.nav.overview;
+  const activeLabel = siteMode ? (locale === "ar" ? "مظهر الواجهة" : "Site appearance") : (t.nav[active] ?? t.nav.overview);
 
   function switchLocale() {
     const next: AdminLocale = locale === "ar" ? "en" : "ar";
@@ -198,6 +202,7 @@ export default function AdminDashboard({ userName, permissions, initialLocale = 
   useEffect(() => {
     const apply = () => {
       const [key, extra] = window.location.hash.slice(1).split("/");
+      if (key === "appearance") { openAppearance(); return; }
       if (!key || !navigation.some((item) => item.key === key)) return;
       if (key === "leads") requestLead(extra && /^\d+$/.test(extra) ? Number(extra) : null);
       selectSection(key as SectionKey);
@@ -208,7 +213,16 @@ export default function AdminDashboard({ userName, permissions, initialLocale = 
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  function openAppearance() {
+    setSiteSeen(true);
+    setSiteMode(true);
+    setMenuOpen(false);
+    try { window.history.replaceState(null, "", "#appearance"); } catch {}
+  }
+
   function selectSection(key: SectionKey) {
+    setSiteMode(false);
+    if (window.location.hash === "#appearance") { try { window.history.replaceState(null, "", window.location.pathname); } catch {} }
     const requiredPermission = key === "overview" || key === "security" ? null : key === "leads" ? "leads.view" : key === "media" ? "media.view" : key === "users" ? "users.view" : key === "seo" ? "seo.view" : key === "markets" ? "settings.view" : key === "activity" ? "activity.view" : ["services", "industries", "projects", "news"].includes(key) ? "content.view" : "pages.view";
     if (requiredPermission && !permissions.includes(requiredPermission)) return;
     setActive(key);
@@ -375,12 +389,18 @@ export default function AdminDashboard({ userName, permissions, initialLocale = 
           <button className="sidebar-close" onClick={() => setMenuOpen(false)} aria-label={t.ui.closeMenu}>×</button>
         </div>
         <nav className="admin-nav" aria-label={t.ui.mainMenu}>
+          <div className="nav-group nav-group-site">
+            <p className="nav-group-title">{locale === "ar" ? "واجهة الموقع" : "Website"}</p>
+            <button type="button" className={`nav-item nav-site ${siteMode ? "active" : ""}`} onClick={openAppearance}>
+              <span className="nav-icon"><Icon name="palette" size={17} /></span><span>{locale === "ar" ? "مظهر الواجهة" : "Site appearance"}</span>
+            </button>
+          </div>
           {groups.map((group) => {
             const items = filteredNavigation.filter((item) => item.group === group);
             if (!items.length) return null;
             return <div className="nav-group" key={group}>
               <p className="nav-group-title">{t.groups[group]}</p>
-              {items.map((item) => <button key={item.key} className={`nav-item ${active === item.key ? "active" : ""}`} onClick={() => selectSection(item.key)}>
+              {items.map((item) => <button key={item.key} className={`nav-item ${active === item.key && !siteMode ? "active" : ""}`} onClick={() => selectSection(item.key)}>
                 <span className="nav-icon"><Icon name={navIcon[item.key] ?? "grid"} size={17} /></span><span>{t.nav[item.key]}</span>
               </button>)}
             </div>;
@@ -397,13 +417,13 @@ export default function AdminDashboard({ userName, permissions, initialLocale = 
           <div className="topbar-start">
             <button className="mobile-menu" onClick={() => setMenuOpen(true)} aria-label={t.ui.openMenu}><Icon name="menu" size={18} /></button>
             <div className="tb-crumb">
-              <span className="tb-crumb-ic"><Icon name={navIcon[active] ?? "grid"} size={17} /></span>
+              <span className="tb-crumb-ic"><Icon name={siteMode ? "palette" : (navIcon[active] ?? "grid")} size={17} /></span>
               <div><small>NDS · {t.ui.controlPanel}</small><strong>{activeLabel}</strong></div>
             </div>
           </div>
           <AdminSearch
-            items={filteredNavigation.map((item) => ({ key: item.key, label: t.nav[item.key], group: t.groups[item.group] }))}
-            onSelect={(key) => selectSection(key as SectionKey)}
+            items={[{ key: "appearance", label: locale === "ar" ? "مظهر الواجهة" : "Site appearance", group: locale === "ar" ? "واجهة الموقع" : "Website" }, ...filteredNavigation.map((item) => ({ key: item.key, label: t.nav[item.key], group: t.groups[item.group] }))]}
+            onSelect={(key) => (key === "appearance" ? openAppearance() : selectSection(key as SectionKey))}
           />
           <div className="topbar-actions">
             <button className="tb-cta" onClick={() => selectSection("pages")} title={t.ui.newContent}><Icon name="plus" size={16} /><span>{t.ui.newContent}</span></button>
@@ -420,7 +440,8 @@ export default function AdminDashboard({ userName, permissions, initialLocale = 
           </div>
         </header>
 
-        <div className={`admin-content ${active === "overview" ? "is-overview" : ""}`}>
+        {siteSeen && <div className={`admin-content ap-content ${siteMode ? "" : "is-hidden"}`}><AppearanceModule /></div>}
+        <div className={`admin-content ${active === "overview" ? "is-overview" : ""} ${siteMode ? "is-hidden" : ""}`}>
           <div className="page-heading">
             <div><div className="eyebrow-admin">NDS WEBSITE MANAGEMENT <span>•</span> CONTROL CENTER</div><h1>{activeLabel}</h1><p>{t.desc[active]}</p></div>
             <div className="heading-actions"><button className="outline-button" onClick={() => window.open("/", "_blank", "noopener,noreferrer")}>↗ <span>{t.ui.previewSite}</span></button><button className="gold-button" onClick={() => selectSection("pages")}>＋ <span>{t.ui.newContent}</span></button></div>
@@ -428,6 +449,7 @@ export default function AdminDashboard({ userName, permissions, initialLocale = 
 
           {notice && <div className="notice-banner" role="status"><span>ⓘ</span>{notice}<button onClick={() => setNotice("")} aria-label={t.ui.close}>×</button></div>}
 
+          {active === "pages" && <SiteBackgroundField />}
           {active === "overview" ? <Overview onNavigate={(key) => selectSection(key as SectionKey)} locale={locale} userName={userName} /> : active === "pages" ? (
             <>
             <div className="pages-library-card">
@@ -452,7 +474,7 @@ export default function AdminDashboard({ userName, permissions, initialLocale = 
                 <div className="card-heading"><div><span className="step-tag">CONTENT EDITOR</span><h2>{tr("محرر المحتوى ثنائي اللغة")}</h2><p>{tr("أدخل الترجمتين العربية والإنجليزية بالتوازي دون التنقل بين تبويبات.")}</p></div><span className="draft-status"><i /> {({ draft: tr("مسودة"), in_review: tr("قيد المراجعة"), approved: tr("معتمد"), scheduled: tr("مجدول"), published: tr("منشور"), archived: tr("مؤرشف") } as Record<string, string>)[pageStatus] ?? pageStatus}</span></div>
                 <div className="editor-toolbar"><div className="field-label">{tr("محتوى الصفحة")} <span className="required">*</span></div><label className="slug-field">{tr("رابط الصفحة")}<input value={slug} onChange={(event) => setSlug(event.target.value)} dir="ltr" placeholder="page-slug" /></label><div className="toolbar-meta">{savedPageId ? `${tr("مسودة محفوظة")} #${savedPageId}` : tr("لم يتم الحفظ بعد")}</div></div>
                 <div className="translation-grid">
-                  <TranslationPanel locale="ar" title="العربية" subtitle="Arabic content" direction="rtl" valueTitle={arabicTitle} valueSummary={arabicSummary} onTitle={setArabicTitle} onSummary={setArabicSummary} />
+                  <TranslationPanel locale="ar" title={tr("العربية")} subtitle="Arabic content" direction="rtl" valueTitle={arabicTitle} valueSummary={arabicSummary} onTitle={setArabicTitle} onSummary={setArabicSummary} />
                   <TranslationPanel locale="en" title="English" subtitle="English content" direction="ltr" valueTitle={englishTitle} valueSummary={englishSummary} onTitle={setEnglishTitle} onSummary={setEnglishSummary} />
                 </div>
                 <div className="editor-section">
@@ -499,5 +521,5 @@ function TranslationPanel({ locale, title, subtitle, direction, valueTitle, valu
 
 function TranslationStatus({ locale, title, summary }: { locale: string; title: string; summary: string }) {
   const complete = Boolean(title.trim() && summary.trim());
-  return <div className="translation-status"><div className="status-top"><span>{locale === "ar" ? "العربية" : "English"}</span><strong>{complete ? tr("مكتمل") : tr("ناقص")}</strong></div><div className="progress-track"><i style={{ width: complete ? "100%" : "25%" }} /></div><small>{complete ? tr("العنوان والوصف متوفران") : tr("أضف العنوان والوصف لاستكمال الترجمة")}</small></div>;
+  return <div className="translation-status"><div className="status-top"><span>{locale === "ar" ? tr("العربية") : "English"}</span><strong>{complete ? tr("مكتمل") : tr("ناقص")}</strong></div><div className="progress-track"><i style={{ width: complete ? "100%" : "25%" }} /></div><small>{complete ? tr("العنوان والوصف متوفران") : tr("أضف العنوان والوصف لاستكمال الترجمة")}</small></div>;
 }

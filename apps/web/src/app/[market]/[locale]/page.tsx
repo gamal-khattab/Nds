@@ -3,7 +3,7 @@ import SiteFooter from "./site-footer";
 import HeroDepth from "./hero-depth";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { Fragment } from "react";
+import { Fragment, type CSSProperties } from "react";
 import { getPublicContent, getPublicSite, type LocaleCode, type MarketCode, type PublicContentItem } from "@/lib/content-api";
 import styles from "./page.module.css";
 import home from "./home.module.css";
@@ -16,6 +16,10 @@ import { footerLists, ticker } from "./home-content";
 import { About, Compliance, Faq, ImpactNumbers, MobileApps, Offices, Stories } from "./home-sections";
 import ContactForm from "./contact-form";
 import HeroGlobe from "./hero-globe";
+import HeroBackdrop from "./hero-backdrop";
+import { getHeroAppearance } from "@/lib/appearance-store";
+import { heroVars } from "@/lib/appearance-shared";
+import "./hero-appearance.css";
 import WhyNds from "./why-nds";
 import ErpShowcase from "./erp-showcase";
 import { getHomeAlternates, organizationJsonLd } from "@/lib/seo";
@@ -115,37 +119,43 @@ export default async function LocalizedHomePage({ params }: PageProps) {
   const proposal = `${base}/request-proposal`;
   const settings = site.site_settings;
   // Highlights the last words of the headline; the text itself stays the CMS title.
-  const words = hero.title.split(" ");
+  const look = await getHeroAppearance(market);
+  const copyOver = look.texts[locale];
+  const heroTitle = copyOver.title.trim() || hero.title;
+  const heroSummary = copyOver.summary.trim() || hero.summary;
+  const heroEyebrow = copyOver.eyebrow.trim() || hero.eyebrow;
+  const words = heroTitle.split(" ");
 
   return (
     <main className={`${styles.site} ${home.page}`} lang={locale} dir={direction} data-home>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: organizationJsonLd(site, `/${market}/${locale}`) }} />
       <HomeHeader market={market} locale={locale} brand={site.brand_name ?? "NDS"} navigation={site.navigation ?? []} />
-      <section className={home.hero} id="top">
-        <div className={home.aurora} aria-hidden="true" />
+      <section className={home.hero} id="top" data-hero style={heroVars(look, direction === "rtl") as CSSProperties}>
+        <HeroBackdrop look={look} />
+        <div className={home.aurora} data-hx="aurora" aria-hidden="true" />
         <div className={home.heroInner}>
           <div className={home.heroText}>
-            {hero.eyebrow && <p className={home.badge}>{hero.eyebrow}</p>}
-            <h1>
+            {heroEyebrow && <p className={home.badge} data-hx="badge">{heroEyebrow}</p>}
+            <h1 data-hx="title">
               {words.map((word, index) => (
                 <Fragment key={index}>
-                  <span className={index >= Math.ceil(words.length / 2) ? home.accentWord : home.word} style={{ animationDelay: `${index * 70}ms` }}>{word}</span>
+                  <span className={index >= Math.ceil(words.length / 2) ? home.accentWord : home.word} data-accent={index >= Math.ceil(words.length / 2) ? "" : undefined} style={{ animationDelay: `${index * 70}ms` }}>{word}</span>
                   {index < words.length - 1 ? " " : ""}
                 </Fragment>
               ))}
             </h1>
-            <p className={home.lead}>{hero.summary}</p>
-            {site.tagline && <p className={home.tagline}>{site.tagline}</p>}
+            <p className={home.lead} data-hx="lead">{heroSummary}</p>
+            {site.tagline && <p className={home.tagline} data-hx="tagline">{site.tagline}</p>}
             <div className={home.actions}>
               {hero.primary_cta_label && hero.primary_cta_url
-                ? <a className={home.primary} href={hero.primary_cta_url} data-magnetic>{hero.primary_cta_label}</a>
-                : <a className={home.primary} href={proposal} data-magnetic>{isArabic ? "ناقش احتياجات شركتك" : "Discuss your needs"}</a>}
-              <a className={home.secondary} href="#erp-demo" data-magnetic>{isArabic ? "استكشف حلول ERP" : "Explore ERP solutions"}</a>
+                ? <a className={home.primary} data-hx="primary" href={hero.primary_cta_url} data-magnetic>{copyOver.primaryCta.trim() || hero.primary_cta_label}</a>
+                : <a className={home.primary} data-hx="primary" href={proposal} data-magnetic>{copyOver.primaryCta.trim() || (isArabic ? "ناقش احتياجات شركتك" : "Discuss your needs")}</a>}
+              <a className={home.secondary} data-hx="secondary" href="#erp-demo" data-magnetic>{copyOver.secondaryCta.trim() || (isArabic ? "استكشف حلول ERP" : "Explore ERP solutions")}</a>
             </div>
           </div>
           <HeroGlobe locale={locale} />
         </div>
-        <div className={home.ticker} dir="ltr" aria-hidden="true">
+        <div className={home.ticker} data-hx="ticker" dir="ltr" aria-hidden="true">
           <div>
             {[0, 1].map((copy) => <ul key={copy}>{ticker[market].map((item) => <li key={item}>{item}</li>)}</ul>)}
           </div>

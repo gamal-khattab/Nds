@@ -13,6 +13,7 @@ import "./admin-pro.css";
 import "./admin-fit.css";
 import "./admin-leads.css";
 import "./admin-v3.css";
+import "./admin-appearance.css";
 
 export const metadata: Metadata = {
   title: "Admin Dashboard | NDS Technology",
