@@ -407,3 +407,54 @@
 
 @media (max-width: 900px), (max-height: 700px) { .cue { display: none; } }
 @media (prefers-reduced-motion: reduce) { .spot::after, .hero .accentWord, .cue i { animation: none; } }
+
+/* ===== v5: sections polish ===== */
+@keyframes sheen { to { background-position: -200% 0; } }
+
+/* خلفية خفيفة للأقسام الفاتحة بدل الأبيض المسطح */
+.solutions { background: radial-gradient(60% 40% at 90% 0%, #164e8f0f, transparent 70%), radial-gradient(50% 40% at 0% 100%, #d4af3714, transparent 70%); }
+
+/* بطاقات الحلول */
+.solution { transition: translate .3s, box-shadow .35s, border-color .3s; }
+.solution::after { content: ""; position: absolute; inset-inline: 0; top: 0; height: 3px; background: linear-gradient(90deg, #d4af37, #40cfc9); transform: scaleX(0); transform-origin: left; transition: transform .45s cubic-bezier(.2,.8,.2,1); }
+[dir="rtl"] .solution::after { transform-origin: right; }
+.solution:hover::after, .solutionOpen::after { transform: scaleX(1); }
+@media (hover: hover) { .solution:hover { translate: 0 -6px; box-shadow: 0 40px 70px -38px #0a2342bb; } }
+.solution svg { width: 54px; height: 54px; }
+
+/* قطاعات */
+.sectorPanel { box-shadow: 0 40px 80px -48px #0a2342cc; }
+.sectorTabs button { border-color: #e3eaf2; background: #fff; }
+.sectorTabs button[aria-selected="true"] { border-color: #d4af37; box-shadow: 0 18px 34px -22px #0a2342; }
+.challenges li { transition: translate .25s, background .25s, border-color .25s; }
+.challenges li:hover { translate: 0 -3px; background: #ffffff1c; border-color: #d4af3788; }
+
+/* لماذا NDS */
+.why { position: relative; isolation: isolate; }
+.why::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; background-image: linear-gradient(#ffffff08 1px, transparent 1px), linear-gradient(90deg, #ffffff08 1px, transparent 1px); background-size: 44px 44px; mask-image: radial-gradient(70% 80% at 50% 30%, #000, transparent 75%); }
+.why li { transition: translate .3s, border-color .3s, background .3s; }
+.why li:hover { translate: 0 -6px; background: #ffffff12; }
+.why li span { background: linear-gradient(135deg, #f5df94, #d4af37); -webkit-background-clip: text; background-clip: text; color: transparent; }
+
+/* رحلة العمل */
+.timeline li span { background: linear-gradient(135deg, #164e8f, #0a2342); box-shadow: 0 0 0 8px #fff, 0 16px 28px -12px #164e8f; transition: scale .25s, background .25s; }
+.timeline li:hover span { scale: 1.1; background: linear-gradient(135deg, #d4af37, #f0d477); color: #0a2342; }
+
+/* الختام */
+.finaleCard { box-shadow: 0 50px 90px -50px #0a2342; }
+.finaleCard::before { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(105deg, transparent 38%, #ffffff12 50%, transparent 62%); background-size: 220% 100%; animation: sheen 9s linear infinite; }
+.marketCards a { backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+
+/* الفوتر */
+.footer { background: linear-gradient(180deg, #06162c, #040f1f); border-top: 1px solid #d4af3733; }
+.footerList h3 a { transition: color .2s; }
+.footerList h3 a:hover { color: #d4af37; }
+
+@media (prefers-reduced-motion: reduce) {
+  .solution, .why li, .challenges li, .timeline li span { transition: none; }
+  .solution:hover, .why li:hover, .challenges li:hover { translate: none; }
+  .finaleCard::before { animation: none; }
+}
+:global(html[data-theme="dark"]) .solutions { background: radial-gradient(60% 40% at 90% 0%, #164e8f33, transparent 70%); }
+:global(html[data-theme="dark"]) .sectorTabs button:not([aria-selected="true"]) { background: #0d213f; border-color: #1f3a5f; }
+:global(html[data-theme="dark"]) .timeline li span { box-shadow: 0 0 0 8px #07142a, 0 16px 28px -12px #164e8f; }

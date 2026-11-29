@@ -87,3 +87,24 @@
 :global(html[data-theme="dark"]) .faq details[open] { border-color: #d4af37; }
 :global(html[data-theme="dark"]) .faq summary { color: #f3f6fa; }
 :global(html[data-theme="dark"]) .faq summary::after { background: #d4af37; color: #0a2342; }
+
+/* ===== v5: sections polish ===== */
+.impact { gap: 0; margin-top: -1px; }
+.impact div { padding: 28px 12px; border-inline-end: 1px solid #e2e9f2; }
+.impact div:last-child { border-inline-end: 0; }
+.impact dd { background: linear-gradient(135deg, #164e8f, #2bb3a9); -webkit-background-clip: text; background-clip: text; color: transparent; }
+
+.pair article { transition: translate .3s, box-shadow .3s; }
+.pair article:hover { translate: 0 -4px; box-shadow: 0 34px 60px -36px #0a2342aa; }
+
+.rail article { transition: translate .35s, box-shadow .35s; }
+.rail article:hover { translate: 0 -8px; box-shadow: 0 44px 80px -40px #0a2342cc; }
+
+.complianceCard, .appsCard { box-shadow: 0 50px 90px -52px #0a2342; }
+.faq details { transition: border-color .25s, box-shadow .25s; }
+.faq details:hover { box-shadow: 0 18px 36px -26px #0a234288; }
+.faq details[open] { box-shadow: 0 24px 44px -28px #d4af3788; }
+
+@media (max-width: 680px) { .impact div { border-inline-end: 0; border-bottom: 1px solid #e2e9f2; } .impact div:last-child { border-bottom: 0; } }
+@media (prefers-reduced-motion: reduce) { .pair article, .rail article { transition: none; } .pair article:hover, .rail article:hover { translate: none; } }
+:global(html[data-theme="dark"]) .impact div { border-color: #1f3a5f; }
