@@ -1,3 +1,6 @@
+import { existsSync } from "fs";
+import { join } from "path";
+import "./apps-v8.css";
 import type { LocaleCode, MarketCode } from "@/lib/content-api";
 import { about, compliance, faqs, impact, offices, salesEmail, stories } from "./home-content";
 import styles from "./home-sections.module.css";
@@ -80,18 +83,60 @@ export function Compliance({ market, locale }: Props) {
 
 export function MobileApps({ market, locale }: Props) {
   const isArabic = locale === "ar";
+  const tax = market === "sa" ? "ZATCA" : "ETA";
+  const money = market === "sa" ? "SAR" : "EGP";
+  const photo = existsSync(join(process.cwd(), "public", "images", "nds-phone.png"));
+  const ic = { viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 2, strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": true } as const;
+  const chips = isArabic
+    ? ["iOS و Android بتجربة أصلية", "مزامنة لحظية مع ERP", `فوترة إلكترونية ${tax}`, "يعمل بدون اتصال"]
+    : ["Native iOS & Android", "Real-time ERP sync", `${tax} e-invoicing`, "Works offline"];
+  const icons = [
+    <svg {...ic} key="a"><rect x="7" y="3" width="10" height="18" rx="2.5" /><path d="M11 18h2" /></svg>,
+    <svg {...ic} key="b"><path d="M20 12a8 8 0 0 0-14-5M4 12a8 8 0 0 0 14 5M6 3v4h4M18 21v-4h-4" /></svg>,
+    <svg {...ic} key="c"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6" /></svg>,
+    <svg {...ic} key="d"><path d="M3 12h4l3-8 4 16 3-8h4" /></svg>
+  ];
+  const rows = isArabic ? [["الطلبات", "24"], ["الفواتير", "18 ✓"], ["المخزون", "1,240"]] : [["Orders", "24"], ["Invoices", "18 ✓"], ["Stock", "1,240"]];
 
   return (
     <section className={styles.apps} aria-labelledby="apps-title">
-      <div className={styles.appsCard} data-reveal>
-        <div>
-          <p dir="ltr">iOS · Android</p>
+      <div className={`ap8 ${photo ? "has-photo" : ""}`} data-reveal data-spot>
+        <div className="ap8-tx">
+          <p className="ap8-eb" dir="ltr"><i />iOS · Android</p>
           <h2 id="apps-title">{isArabic ? "نقرّب أعمالك من عملائك" : "Bring your business closer to customers"}</h2>
-          <p>{isArabic ? "تطبيقات أصلية ومتعددة المنصات تسهّل تقديم الخدمات ومتابعة العمليات من أي مكان، مربوطة بنظام ERP الخاص بك." : "Native and cross-platform apps to deliver services and follow operations from anywhere, connected to your ERP."}</p>
-          <a className={home.primary} href={`/${market}/${locale}/request-proposal`}>{isArabic ? "اطلب تطبيقك" : "Plan your app"}</a>
+          <p className="ap8-lead">{isArabic ? "تطبيقات أصلية ومتعددة المنصات تسهّل تقديم الخدمات ومتابعة العمليات من أي مكان، مربوطة بنظام ERP الخاص بك." : "Native and cross-platform apps to deliver services and follow operations from anywhere, connected to your ERP."}</p>
+          <ul className="ap8-chips">{chips.map((label, i) => <li key={label}><b>{icons[i]}</b>{label}</li>)}</ul>
+          <div className="ap8-act">
+            <a className={home.primary} href={`/${market}/${locale}/request-proposal`}>{isArabic ? "اطلب تطبيقك" : "Plan your app"}</a>
+            <a className="ap8-ghost" href={isArabic ? "/#solutions" : "/en#solutions"}>{isArabic ? "استكشف الحلول" : "Explore solutions"}</a>
+          </div>
         </div>
-        <div className={styles.phone} aria-hidden="true">
-          <i /><b /><span /><span /><span /><span /><em />
+
+        {photo && <div className="ap8-photo" aria-hidden="true"><img src="/images/nds-phone.png" alt="" loading="lazy" /></div>}
+
+        <div className="ap8-vis" aria-hidden="true">
+          <i className="ap8-glow" /><i className="ap8-ring" /><i className="ap8-ring r2" /><i className="ap8-floor" />
+          <div className="ap8-phone">
+            <div className="ap8-scr" dir={isArabic ? "rtl" : "ltr"}>
+              <i className="ap8-isl" />
+              <div className="ap8-sb" dir="ltr"><span>9:41</span><span>●●● 5G</span></div>
+              <div className="ap8-hd"><div><small>{isArabic ? "صباح الخير" : "Good morning"}</small><strong>NDS Business</strong></div><span className="ap8-av">N</span></div>
+              <div className="ap8-kpi">
+                <small>{isArabic ? "مبيعات اليوم" : "Today's sales"}</small>
+                <b dir="ltr">128,450 <small>{money}</small></b>
+                <em dir="ltr">▲ 12.4%</em>
+                <svg viewBox="0 0 100 44" preserveAspectRatio="none">
+                  <defs><linearGradient id="ap8g" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stopColor="#40cfc9" /><stop offset="1" stopColor="#f2d676" /></linearGradient></defs>
+                  <path d="M0 38 C12 34 18 40 30 28 S52 30 62 18 S84 22 100 6" pathLength={1} />
+                </svg>
+              </div>
+              <div className="ap8-rows">{rows.map(([label, value]) => <div key={label}><i /><span>{label}</span><b dir="ltr">{value}</b></div>)}</div>
+              <div className="ap8-tabs"><i /><i /><i /><i /></div>
+            </div>
+          </div>
+          <div className="ap8-fc f1"><b>✓</b><span><strong>{isArabic ? "تم اعتماد الفاتورة" : "Invoice cleared"}</strong><small>{tax}</small></span></div>
+          <div className="ap8-fc f2"><b>⟳</b><span><strong>{isArabic ? "مزامنة ERPNext" : "ERPNext sync"}</strong><small>{isArabic ? "الآن" : "just now"}</small></span></div>
+          <div className="ap8-fc f3"><b>#</b><span><strong>{isArabic ? "طلب جديد" : "New order"}</strong><small dir="ltr">#2048</small></span></div>
         </div>
       </div>
     </section>
