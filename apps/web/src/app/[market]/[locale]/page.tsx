@@ -1,7 +1,15 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { Fragment } from "react";
 import { getPublicContent, getPublicSite, type LocaleCode, type MarketCode, type PublicContentItem } from "@/lib/content-api";
 import styles from "./page.module.css";
+import home from "./home.module.css";
+import HomeHeader from "./home-header";
+import HomeMotion from "./home-motion";
+import SolutionsGrid from "./solutions-grid";
+import SectorExplorer from "./sector-explorer";
+import Journey from "./journey";
+import { ticker } from "./home-content";
 import ContactForm from "./contact-form";
 import HeroGlobe from "./hero-globe";
 import WhyNds from "./why-nds";
@@ -98,62 +106,104 @@ export default async function LocalizedHomePage({ params }: PageProps) {
     getPublicContent("articles", market, locale)
   ]);
 
+  const isArabic = locale === "ar";
+  const base = `/${market}/${locale}`;
+  const proposal = `${base}/request-proposal`;
+  const settings = site.site_settings;
+  // Highlights the last words of the headline; the text itself stays the CMS title.
+  const words = hero.title.split(" ");
+
   return (
-    <main className={styles.site} lang={locale} dir={direction}>
+    <main className={`${styles.site} ${home.page}`} lang={locale} dir={direction} data-home>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: organizationJsonLd(site, `/${market}/${locale}`) }} />
-      <div className={styles.stage}>
-      <header className={styles.header}>
-        <a className={styles.logo} href={`/${market}/${locale}`}>
-          {site.brand_name ?? "NDS"}<span>.</span>
-        </a>
-        <nav className={styles.nav} aria-label={locale === "ar" ? "التنقل الرئيسي" : "Main navigation"}>
-          {(site.navigation ?? []).map((item) => (
-            <a href={item.href} key={item.href}>{item.label}</a>
-          ))}
-        </nav>
-      </header>
-      <section className={styles.hero} id="top">
-        <div className={styles.heroText}>
-        {hero.eyebrow && <p className={styles.eyebrow}>{hero.eyebrow}</p>}
-        <h1>{hero.title}</h1>
-        <p className={styles.summary}>{hero.summary}</p>
-        {site.tagline && <p className={styles.tagline}>{site.tagline}</p>}
-        {hero.primary_cta_label && hero.primary_cta_url && (
-          <a className={styles.cta} href={hero.primary_cta_url}>{hero.primary_cta_label}</a>
-        )}
-        <nav className={styles.markets} aria-label={locale === "ar" ? "الأسواق" : "Markets"}>
-          <a href={`/sa/${locale}`}>{locale === "ar" ? "السعودية" : "Saudi Arabia"}</a>
-          <a href={`/eg/${locale}`}>{locale === "ar" ? "مصر" : "Egypt"}</a>
-        </nav>
+      <HomeHeader market={market} locale={locale} brand={site.brand_name ?? "NDS"} navigation={site.navigation ?? []} />
+      <section className={home.hero} id="top">
+        <div className={home.aurora} aria-hidden="true" />
+        <div className={home.heroInner}>
+          <div className={home.heroText}>
+            {hero.eyebrow && <p className={home.badge}>{hero.eyebrow}</p>}
+            <h1>
+              {words.map((word, index) => (
+                <Fragment key={index}>
+                  <span className={index >= Math.ceil(words.length / 2) ? home.accentWord : home.word} style={{ animationDelay: `${index * 70}ms` }}>{word}</span>
+                  {index < words.length - 1 ? " " : ""}
+                </Fragment>
+              ))}
+            </h1>
+            <p className={home.lead}>{hero.summary}</p>
+            {site.tagline && <p className={home.tagline}>{site.tagline}</p>}
+            <div className={home.actions}>
+              {hero.primary_cta_label && hero.primary_cta_url
+                ? <a className={home.primary} href={hero.primary_cta_url} data-magnetic>{hero.primary_cta_label}</a>
+                : <a className={home.primary} href="#solutions" data-magnetic>{isArabic ? "اكتشف حلولنا" : "Explore our solutions"}</a>}
+              <a className={home.secondary} href={proposal} data-magnetic>{isArabic ? "احجز استشارة" : "Book a consultation"}</a>
+            </div>
+            <nav className={home.markets} aria-label={isArabic ? "الأسواق" : "Markets"}>
+              <a href={`/sa/${locale}`} aria-current={market === "sa" ? "true" : undefined}>{isArabic ? "السعودية" : "Saudi Arabia"}</a>
+              <a href={`/eg/${locale}`} aria-current={market === "eg" ? "true" : undefined}>{isArabic ? "مصر" : "Egypt"}</a>
+            </nav>
+          </div>
+          <HeroGlobe locale={locale} />
         </div>
-        <HeroGlobe locale={locale} />
+        <div className={home.ticker} dir="ltr" aria-hidden="true">
+          <div>
+            {[0, 1].map((copy) => <ul key={copy}>{ticker[market].map((item) => <li key={item}>{item}</li>)}</ul>)}
+          </div>
+        </div>
       </section>
-      </div>
       {site.body_content && <section className={styles.detailBody}>{site.body_content}</section>}
-      <ContentSection id="services" title={locale === "ar" ? "خدماتنا وحلولنا" : "Services & Solutions"} items={services} market={market} locale={locale} collection="services" />
-      <ContentSection id="industries" title={locale === "ar" ? "القطاعات التي نخدمها" : "Industries"} items={industries} market={market} locale={locale} collection="industries" />
-      <ContentSection id="projects" title={locale === "ar" ? "مشروعات مختارة" : "Selected Projects"} items={projects} market={market} locale={locale} collection="projects" />
-      <ContentSection id="articles" title={locale === "ar" ? "الأخبار والرؤى" : "News & Insights"} items={articles} market={market} locale={locale} collection="articles" />
+      <SolutionsGrid market={market} locale={locale} />
+      <ContentSection id="services" title={isArabic ? "خدماتنا وحلولنا" : "Services & Solutions"} items={services} market={market} locale={locale} collection="services" />
+      <SectorExplorer market={market} locale={locale} />
+      <ContentSection id="industries" title={isArabic ? "القطاعات التي نخدمها" : "Industries"} items={industries} market={market} locale={locale} collection="industries" />
       <ErpDemo market={market} locale={locale} />
+      <ContentSection id="projects" title={isArabic ? "مشروعات مختارة" : "Selected Projects"} items={projects} market={market} locale={locale} collection="projects" />
+      <Journey locale={locale} />
       <WhyNds locale={locale} />
-      <section className={styles.proposalBanner}>
-        <h2>{locale === "ar" ? "جاهز لبدء مشروعك؟" : "Ready to start your project?"}</h2>
-        <a href={`/${market}/${locale}/request-proposal`}>{locale === "ar" ? "اطلب عرض سعر" : "Request a proposal"}</a>
+      <ContentSection id="articles" title={isArabic ? "الأخبار والرؤى" : "News & Insights"} items={articles} market={market} locale={locale} collection="articles" />
+      <section className={home.finale} aria-labelledby="finale-title">
+        <div className={home.finaleCard} data-reveal data-spot>
+          <h2 id="finale-title">{isArabic ? "جاهز لبدء مشروعك؟" : "Ready to start your project?"}</h2>
+          <p>{isArabic ? "اختر سوقك، وأرسل احتياجك في ثلاث خطوات قصيرة." : "Choose your market and tell us what you need in three short steps."}</p>
+          <div className={home.marketCards}>
+            {(["sa", "eg"] as const).map((code) => (
+              <a href={`/${code}/${locale}/request-proposal`} key={code} aria-current={code === market ? "true" : undefined}>
+                <strong>{code === "sa" ? (isArabic ? "السعودية" : "Saudi Arabia") : (isArabic ? "مصر" : "Egypt")}</strong>
+                <span dir="ltr">{code === "sa" ? "SAR · ZATCA" : "EGP · ETA"}</span>
+                <em>{isArabic ? "اطلب عرض سعر" : "Request a proposal"}</em>
+              </a>
+            ))}
+          </div>
+          {settings?.whatsapp_url && <a className={home.secondary} href={settings.whatsapp_url} target="_blank" rel="noreferrer">{isArabic ? "تحدث معنا عبر واتساب" : "Chat with us on WhatsApp"}</a>}
+        </div>
       </section>
       <ContactForm market={market} locale={locale} />
-      <footer className={styles.footer}>
-        <div className={styles.footerBrand}>{site.footer_text ?? `© ${new Date().getFullYear()} NDS Technology`}</div>
-        <div className={styles.footerContacts}>
-          {site.site_settings?.contact_email && <a href={`mailto:${site.site_settings.contact_email}`}>{site.site_settings.contact_email}</a>}
-          {site.site_settings?.contact_phone && <a href={`tel:${site.site_settings.contact_phone.replace(/[^+\\d]/g, "")}`} dir="ltr">{site.site_settings.contact_phone}</a>}
-          {site.site_settings?.address && <span>{site.site_settings.address}</span>}
+      <footer className={home.footer}>
+        <div className={home.footerTop}>
+          <div>
+            <a className={home.logo} href={base}>{site.brand_name ?? "NDS"}<span>.</span></a>
+            <div className={home.footerContacts}>
+              {settings?.contact_email && <a href={`mailto:${settings.contact_email}`}>{settings.contact_email}</a>}
+              {settings?.contact_phone && <a href={`tel:${settings.contact_phone.replace(/[^+\d]/g, "")}`} dir="ltr">{settings.contact_phone}</a>}
+              {settings?.address && <span>{settings.address}</span>}
+            </div>
+          </div>
+          <nav aria-label={isArabic ? "روابط الموقع" : "Site links"}>
+            <a href={`${base}/services`}>{isArabic ? "الخدمات" : "Services"}</a>
+            <a href={`${base}/industries`}>{isArabic ? "القطاعات" : "Industries"}</a>
+            <a href={`${base}/projects`}>{isArabic ? "المشروعات" : "Projects"}</a>
+            <a href={`${base}/articles`}>{isArabic ? "المقالات" : "Insights"}</a>
+            <a href={proposal}>{isArabic ? "عرض سعر" : "Proposal"}</a>
+          </nav>
+          <nav aria-label={isArabic ? "روابط التواصل الاجتماعي" : "Social links"}>
+            {settings?.whatsapp_url && <a href={settings.whatsapp_url} target="_blank" rel="noreferrer">WhatsApp</a>}
+            {settings?.linkedin_url && <a href={settings.linkedin_url} target="_blank" rel="noreferrer">LinkedIn</a>}
+            {settings?.instagram_url && <a href={settings.instagram_url} target="_blank" rel="noreferrer">Instagram</a>}
+          </nav>
         </div>
-        <nav className={styles.footerSocial} aria-label={locale === "ar" ? "روابط التواصل الاجتماعي" : "Social links"}>
-          {site.site_settings?.whatsapp_url && <a href={site.site_settings.whatsapp_url} target="_blank" rel="noreferrer">WhatsApp</a>}
-          {site.site_settings?.linkedin_url && <a href={site.site_settings.linkedin_url} target="_blank" rel="noreferrer">LinkedIn</a>}
-          {site.site_settings?.instagram_url && <a href={site.site_settings.instagram_url} target="_blank" rel="noreferrer">Instagram</a>}
-        </nav>
+        <p>{site.footer_text ?? `© ${new Date().getFullYear()} NDS Technology`}</p>
       </footer>
+      <HomeMotion />
     </main>
   );
 }
@@ -163,7 +213,7 @@ function ContentSection({ id, title, items, market, locale, collection }: { id: 
   if (items.length === 0) return null;
 
   return (
-    <section className={styles.contentSection} id={id}>
+    <section className={styles.contentSection} id={id} data-reveal>
       <div className={styles.contentSectionHead}><h2><a href={`/${market}/${locale}/${collection}`}>{title}</a></h2><span>{String(items.length).padStart(2, "0")}</span></div>
       <div className={styles.contentGrid}>
         {items.map((item) => (

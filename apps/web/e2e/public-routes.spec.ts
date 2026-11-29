@@ -206,3 +206,47 @@ test("an industry page renders only its filled sections and links to a proposal"
   await expect(page.getByRole("heading", { name: "Relevant systems and modules" })).toHaveCount(0);
   await expect(page.getByRole("link", { name: "Request a proposal" })).toHaveAttribute("href", "/sa/en/request-proposal");
 });
+
+test("home page is interactive: globe, solution cards and sector tabs", async ({ page }) => {
+  const errors: string[] = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  await page.goto("/sa/en");
+  await expect(page.locator("canvas[data-ready]")).toBeVisible();
+
+  const details = page.getByRole("button", { name: /Details/ }).first();
+  await details.click();
+  await expect(page.getByRole("button", { name: /Hide details/ })).toHaveAttribute("aria-expanded", "true");
+
+  const tabs = page.getByRole("tablist", { name: "Industries" }).getByRole("tab");
+  await expect(tabs).toHaveCount(9);
+  await tabs.nth(1).click();
+  await expect(tabs.nth(1)).toHaveAttribute("aria-selected", "true");
+  await expect(page.getByRole("tabpanel").getByRole("heading", { level: 3 })).toHaveText((await tabs.nth(1).innerText()).trim());
+  await page.keyboard.press("ArrowDown");
+  await expect(tabs.nth(2)).toBeFocused();
+  expect(errors).toEqual([]);
+});
+
+test("home menu opens and closes on a phone", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/eg/ar");
+  const menu = page.getByRole("button", { name: "القائمة" });
+  await menu.click();
+  await expect(menu).toHaveAttribute("aria-expanded", "true");
+  await expect(page.getByRole("navigation", { name: "التنقل الرئيسي" })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(menu).toHaveAttribute("aria-expanded", "false");
+});
+
+test("home content stays visible when reduced motion is requested", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/sa/ar");
+  await expect(page.locator("#solutions article").first()).toHaveCSS("opacity", "1");
+  await expect(page.locator("#sectors")).toBeVisible();
+});
+
+test("gateway keeps its dark stage and market links", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.locator("main")).toHaveCSS("color", "rgb(255, 255, 255)");
+  await expect(page.getByRole("link", { name: "Egypt · English" })).toHaveAttribute("href", "/eg/en");
+});

@@ -19,6 +19,7 @@ Market and locale are separate dimensions. The public website renders only the s
 
 ## Administration dashboard
 The administration platform includes:
+- Interactive bilingual home page (canvas globe, solution cards, industry explorer, project journey, ERP demo with fictional data), with reduced-motion support and no extra animation libraries.
 - Page management with bilingual editing, previews, revisions, review, approval, publishing and safe draft-copy promotion.
 - Shared content managers for services, industries, projects and articles, including draft-copy promotion.
 - Bilingual navigation and footer editor.

@@ -1,25 +1,43 @@
-.demo { max-width: 1240px; margin: 0 auto; padding: 64px 42px; border-top: 1px solid #e5eaf0; }
+.demo { max-width: 1240px; margin: 0 auto; padding: 96px 42px; scroll-margin-top: 70px; }
 .eyebrow { margin: 0; color: #164e8f; font-size: 12px; font-weight: 800; letter-spacing: .16em; }
-.intro h2 { margin: 14px 0 10px; color: #0a2342; font-size: clamp(26px, 4vw, 42px); line-height: 1.35; }
+.intro h2 { margin: 14px 0 10px; color: #0a2342; font-size: clamp(28px, 4vw, 46px); line-height: 1.35; }
 .notice { margin: 0 0 28px; color: #7a6220; font-size: 13px; line-height: 1.8; }
 .tabs { display: flex; flex-wrap: wrap; gap: 8px; }
-.tabs button { padding: 10px 16px; border: 1px solid #dfe6ee; border-radius: 999px; background: #fff; color: #334a66; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; transition: background .2s, border-color .2s, color .2s; }
+.tabs button { padding: 11px 18px; border: 1px solid #dfe6ee; border-radius: 999px; background: #fff; color: #334a66; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; transition: background .2s, border-color .2s, color .2s, transform .2s; }
+.tabs button:hover { transform: translateY(-2px); }
 .tabs button.linked { border-color: #d4af37; }
 .tabs button[aria-pressed="true"] { background: #0a2342; border-color: #0a2342; color: #fff; }
-.panel { margin-top: 18px; padding: clamp(20px, 3vw, 34px); border-radius: 12px; background: linear-gradient(145deg, #0a2342, #12396b); color: #fff; }
+.workspace { display: grid; grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); gap: 8px; margin-top: 20px; padding: 8px; border-radius: 22px; background: radial-gradient(90% 120% at 20% 20%, #12457f, #081d38 70%); box-shadow: 0 30px 80px -35px #0a2342aa; }
+.map { width: 100%; align-self: center; }
+.map ellipse { fill: none; stroke: #ffffff1c; stroke-dasharray: 2 6; }
+.map path { fill: none; stroke: #d4af37; stroke-width: 1.6; stroke-dasharray: 6 6; animation: flow 1.2s linear infinite; }
+.map circle { fill: #36557c; transition: r .3s, fill .3s; }
+.map text { fill: #9fb4cd; font-size: 11px; font-weight: 700; }
+.mapActive circle { fill: #d4af37; filter: drop-shadow(0 0 10px #d4af37); }
+.mapLinked circle { fill: #fff; }
+.mapActive text, .mapLinked text { fill: #fff; }
+.panel { min-width: 0; padding: clamp(20px, 3vw, 34px); border-radius: 16px; background: #ffffff0f; color: #fff; }
 .panel h3 { margin: 0 0 6px; font-size: 22px; }
 .panel > p { margin: 0; color: #c9d6e6; font-size: 14px; line-height: 1.9; }
+.panel > p.srOnly { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 24px 0; }
-.stats div { padding: 16px; border: 1px solid #ffffff24; border-radius: 8px; background: #ffffff0d; }
+.stats div { min-width: 0; padding: 16px 12px; border: 1px solid #ffffff24; border-radius: 10px; background: #ffffff0d; }
 .stats dt { color: #c9d6e6; font-size: 12px; }
-.stats dd { margin: 8px 0 0; font-size: clamp(18px, 2.6vw, 28px); font-weight: 800; text-align: start; }
+.stats dd { margin: 8px 0 0; font-size: clamp(15px, 1.35vw, 19px); white-space: nowrap; font-weight: 800; text-align: start; font-variant-numeric: tabular-nums; }
 .chart { display: flex; align-items: flex-end; gap: 10px; height: 140px; margin-bottom: 18px; direction: ltr; }
-.chart span { flex: 1; border-radius: 4px 4px 0 0; background: linear-gradient(#d4af37, #d4af3740); transition: height .4s ease; }
+.chart span { flex: 1; border-radius: 6px 6px 0 0; background: linear-gradient(#d4af37, #d4af3730); transition: height .6s cubic-bezier(.2, .8, .2, 1); }
 .panel > p.related { color: #e6cd7a; }
+@keyframes flow { to { stroke-dashoffset: -24; } }
 @media (prefers-reduced-motion: reduce) {
-  .tabs button, .chart span { transition: none; }
+  .tabs button, .chart span, .map circle { transition: none; }
+  .tabs button:hover { transform: none; }
+  .map path { animation: none; }
+}
+@media (max-width: 900px) {
+  .workspace { grid-template-columns: minmax(0, 1fr); }
+  .map { max-width: 440px; justify-self: center; }
 }
 @media (max-width: 680px) {
-  .demo { padding: 48px 22px; }
+  .demo { padding: 64px 22px; }
   .stats { grid-template-columns: 1fr; }
 }

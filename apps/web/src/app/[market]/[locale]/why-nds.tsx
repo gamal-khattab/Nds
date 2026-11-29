@@ -1,5 +1,5 @@
 import type { LocaleCode } from "@/lib/content-api";
-import styles from "./page.module.css";
+import styles from "./home.module.css";
 
 const copy = {
   ar: {
@@ -31,11 +31,13 @@ export default function WhyNds({ locale }: { locale: LocaleCode }) {
 
   return (
     <section className={styles.why} id="why">
-      <p className={styles.whyEyebrow}>{t.eyebrow}</p>
+      <div className={styles.sectionHead} data-reveal>
+      <p className={styles.kicker}>{t.eyebrow}</p>
       <h2>{t.title}</h2>
+      </div>
       <ol className={styles.whyGrid}>
         {t.items.map(([title, body], index) => (
-          <li key={title}>
+          <li key={title} data-reveal data-spot style={{ transitionDelay: `${index * 70}ms` }}>
             <span>{String(index + 1).padStart(2, "0")}</span>
             <h3>{title}</h3>
             <p>{body}</p>

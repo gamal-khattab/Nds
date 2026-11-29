@@ -1,0 +1,36 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import type { LocaleCode, MarketCode, PublicNavigationItem } from "@/lib/content-api";
+import { homeNav } from "./home-content";
+import styles from "./home.module.css";
+
+export default function HomeHeader({ market, locale, brand, navigation }: { market: MarketCode; locale: LocaleCode; brand: string; navigation: PublicNavigationItem[] }) {
+  const isArabic = locale === "ar";
+  const [open, setOpen] = useState(false);
+  const links = navigation.length > 0 ? navigation : homeNav.map((item) => ({ href: item.href, label: item.label[locale] }));
+
+  useEffect(() => {
+    if (!open) return;
+    const close = (event: KeyboardEvent) => { if (event.key === "Escape") setOpen(false); };
+    window.addEventListener("keydown", close);
+    return () => window.removeEventListener("keydown", close);
+  }, [open]);
+
+  return (
+    <header className={`${styles.header} ${open ? styles.headerOpen : ""}`}>
+      <div className={styles.headerRow}>
+        <a className={styles.logo} href={`/${market}/${locale}`}>{brand}<span>.</span></a>
+        <button type="button" className={styles.menuButton} aria-expanded={open} aria-controls="home-nav" aria-label={isArabic ? "القائمة" : "Menu"} onClick={() => setOpen(!open)}>
+          <i /><i />
+        </button>
+        <nav id="home-nav" className={styles.nav} aria-label={isArabic ? "التنقل الرئيسي" : "Main navigation"}>
+          {links.map((item) => <a href={item.href} key={item.href} onClick={() => setOpen(false)}>{item.label}</a>)}
+          <a className={styles.language} href={`/${market}/${isArabic ? "en" : "ar"}`} lang={isArabic ? "en" : "ar"}>{isArabic ? "English" : "العربية"}</a>
+          <a className={styles.headerCta} href={`/${market}/${locale}/request-proposal`}>{isArabic ? "ابدأ مشروعك" : "Start a project"}</a>
+        </nav>
+      </div>
+      <span className={styles.progressBar} aria-hidden="true" />
+    </header>
+  );
+}

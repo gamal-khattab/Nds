@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { LocaleCode, MarketCode } from "@/lib/content-api";
 import styles from "./erp-demo.module.css";
 
@@ -102,12 +102,65 @@ const modules: Module[] = [
   }
 ];
 
+/** Counts towards the new figure when the module changes. */
+function CountUp({ value }: { value: number }) {
+  const [shown, setShown] = useState(value);
+  const current = useRef(value);
+
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      current.current = value;
+      setShown(value);
+      return;
+    }
+    const from = current.current;
+    const start = performance.now();
+    let frame = requestAnimationFrame(function step(time) {
+      const t = Math.min(1, Math.max(0, (time - start) / 650));
+      current.current = Math.round(from + (value - from) * (1 - (1 - t) ** 3));
+      setShown(current.current);
+      if (t < 1) frame = requestAnimationFrame(step);
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [value]);
+
+  return <>{shown.toLocaleString("en-US")}</>;
+}
+
+/** Picture of how the active module connects to the others; the buttons above carry the same information. */
+function ModuleMap({ active, locale }: { active: Module; locale: LocaleCode }) {
+  const position = (index: number) => {
+    const angle = (index / modules.length) * Math.PI * 2 - Math.PI / 2;
+    return { x: 200 + Math.cos(angle) * 132, y: 160 + Math.sin(angle) * 112 };
+  };
+  const from = position(modules.findIndex((item) => item.id === active.id));
+
+  return (
+    <svg className={styles.map} viewBox="0 0 400 320" aria-hidden="true">
+      <ellipse cx="200" cy="160" rx="132" ry="112" />
+      {active.links.map((id) => {
+        const to = position(modules.findIndex((item) => item.id === id));
+        return <path key={`${active.id}-${id}`} d={`M${from.x} ${from.y} Q200 160 ${to.x} ${to.y}`} />;
+      })}
+      {modules.map((item, index) => {
+        const { x, y } = position(index);
+        const state = item.id === active.id ? styles.mapActive : active.links.includes(item.id) ? styles.mapLinked : undefined;
+        return (
+          <g key={item.id} className={state}>
+            <circle cx={x} cy={y} r={item.id === active.id ? 13 : 8} />
+            <text x={x} y={y + 30} textAnchor="middle">{item.name[locale]}</text>
+          </g>
+        );
+      })}
+    </svg>
+  );
+}
+
 export default function ErpDemo({ market, locale }: { market: MarketCode; locale: LocaleCode }) {
   const isArabic = locale === "ar";
   const [activeId, setActiveId] = useState(modules[0].id);
   const active = modules.find((item) => item.id === activeId) ?? modules[0];
   const currency = market === "sa" ? "SAR" : "EGP";
-  const format = (value: number, money?: boolean) => `${value.toLocaleString("en-US")}${money ? ` ${currency}` : ""}`;
 
   return (
     <section className={styles.demo} id="erp-demo" aria-labelledby="erp-demo-title">
@@ -129,14 +182,17 @@ export default function ErpDemo({ market, locale }: { market: MarketCode; locale
           </button>
         ))}
       </div>
-      <div className={styles.panel} aria-live="polite">
+      <div className={styles.workspace}>
+      <ModuleMap active={active} locale={locale} />
+      <div className={styles.panel}>
+        <p className={styles.srOnly} role="status">{active.name[locale]}</p>
         <h3>{active.name[locale]}</h3>
         <p>{active.flow[locale]}</p>
         <dl className={styles.stats}>
           {active.stats.map((stat) => (
             <div key={stat.label.en}>
               <dt>{stat.label[locale]}</dt>
-              <dd dir="ltr">{format(stat.value, stat.money)}</dd>
+              <dd dir="ltr"><CountUp value={stat.value} />{stat.money ? ` ${currency}` : ""}</dd>
             </div>
           ))}
         </dl>
@@ -147,6 +203,7 @@ export default function ErpDemo({ market, locale }: { market: MarketCode; locale
           {isArabic ? "مرتبطة مع: " : "Connected to: "}
           {active.links.map((id) => modules.find((item) => item.id === id)?.name[locale]).join(isArabic ? "، " : ", ")}
         </p>
+      </div>
       </div>
     </section>
   );
