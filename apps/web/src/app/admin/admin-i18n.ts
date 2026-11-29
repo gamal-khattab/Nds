@@ -82,3 +82,34 @@ const en: Dict = {
 };
 
 export const adminText: Record<AdminLocale, Dict> = { ar, en };
+
+export const overviewText: Record<AdminLocale, Record<string, string>> = {
+  ar: {
+    welcome: "مرحبًا بك في مركز تحكم NDS", welcomeSub: "كل ما تحتاجه لإدارة حضور NDS Technology الرقمي — في مكان واحد.",
+    siteOverview: "نظرة عامة على الموقع", liveIndicators: "مؤشرات مباشرة من قاعدة بيانات الموقع.",
+    updating: "جارٍ تحديث البيانات", updateFailed: "تعذر تحديث البيانات", liveData: "بيانات تشغيلية مباشرة",
+    totalPages: "إجمالي الصفحات", published: "منشور", drafts: "مسودات", noView: "لا توجد صلاحية عرض",
+    pendingReview: "بانتظار المراجعة", contentWord: "المحتوى", pagesAndContent: "الصفحات والمحتوى",
+    contactRequests: "طلبات التواصل", newCount: "جديد", translationCompletion: "اكتمال الترجمة", arAndEn: "العربية والإنجليزية",
+    healthTitle: "صحة المحتوى والترجمة", healthSub: "حالة السجلات المحفوظة فعليًا.", manageContent: "إدارة المحتوى ←",
+    complete: "مكتمل", publishedPages: "صفحات منشورة", publishedContent: "محتوى منشور",
+    upcomingTitle: "قائمة النشر القادمة", upcomingSub: "المحتوى الذي تم تحديد موعد نشره.", viewAll: "عرض الكل ←",
+    activityTitle: "آخر الأنشطة", activitySub: "آخر العمليات المسجلة في سجل التدقيق.", activityLog: "سجل النشاط ←",
+    quickTitle: "إجراءات سريعة", quickSub: "ابدأ المهمة التالية مباشرة.",
+    loadError: "تعذر تحميل مؤشرات لوحة التحكم.", loadErrorShort: "تعذر تحميل المؤشرات."
+  },
+  en: {
+    welcome: "Welcome to the NDS control center", welcomeSub: "Everything you need to manage NDS Technology's digital presence — in one place.",
+    siteOverview: "Site overview", liveIndicators: "Live indicators from the site database.",
+    updating: "Updating data", updateFailed: "Could not update data", liveData: "Live operational data",
+    totalPages: "Total pages", published: "Published", drafts: "Drafts", noView: "No view permission",
+    pendingReview: "Pending review", contentWord: "Content", pagesAndContent: "Pages and content",
+    contactRequests: "Contact requests", newCount: "New", translationCompletion: "Translation completion", arAndEn: "Arabic and English",
+    healthTitle: "Content and translation health", healthSub: "Status of the records actually saved.", manageContent: "Manage content →",
+    complete: "Complete", publishedPages: "Published pages", publishedContent: "Published content",
+    upcomingTitle: "Upcoming publishing queue", upcomingSub: "Content with a scheduled publish time.", viewAll: "View all →",
+    activityTitle: "Recent activity", activitySub: "The latest operations recorded in the audit log.", activityLog: "Activity log →",
+    quickTitle: "Quick actions", quickSub: "Start your next task right away.",
+    loadError: "Could not load the dashboard indicators.", loadErrorShort: "Could not load the indicators."
+  }
+};
