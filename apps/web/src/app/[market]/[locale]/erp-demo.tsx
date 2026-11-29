@@ -165,8 +165,8 @@ export default function ErpDemo({ market, locale }: { market: MarketCode; locale
   return (
     <section className={styles.demo} id="erp-demo" aria-labelledby="erp-demo-title">
       <div className={styles.intro}>
-        <p className={styles.eyebrow}>{isArabic ? "تجربة تفاعلية" : "INTERACTIVE DEMO"}</p>
-        <h2 id="erp-demo-title">{isArabic ? "شاهد كيف تترابط إدارات شركتك" : "See how your departments connect"}</h2>
+        <p className={styles.eyebrow}>{isArabic ? "ERPNext · ERP Circle · تجربة تفاعلية" : "ERPNext · ERP Circle · INTERACTIVE DEMO"}</p>
+        <h2 id="erp-demo-title">{isArabic ? "حلول ERP لإدارة موارد مؤسستك" : "ERP solutions to run your business"}</h2>
         <p className={styles.notice}>{isArabic ? "بيانات تجريبية ثابتة وافتراضية، وليست بيانات عملاء ولا اتصالًا بنظام حقيقي." : "Static, fictional demo data. No customer data and no connection to a live system."}</p>
       </div>
       <div className={styles.tabs} role="group" aria-label={isArabic ? "وحدات النظام" : "System modules"}>

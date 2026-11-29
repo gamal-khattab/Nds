@@ -11,7 +11,9 @@ const icons: Record<string, string> = {
   web: "M3 5h18v14H3zM3 9h18M9 13l-2 2 2 2M15 13l2 2-2 2",
   crm: "M12 8a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM5 22a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19 22a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM11 8l-5 8M13 8l5 8M8 19h8",
   cloud: "M7 18h10a4 4 0 0 0 .5-8 6 6 0 0 0-11.4 1.4A3.3 3.3 0 0 0 7 18z",
-  transformation: "M4 17l5-5 4 4 7-8M14 8h6v6"
+  transformation: "M4 17l5-5 4 4 7-8M14 8h6v6",
+  inspection: "M9 4h6v3H9zM9 5H5v16h14V5h-4M9 14l2 2 4-4",
+  commerce: "M4 8h16l-1.5 12h-13zM9 8a3 3 0 0 1 6 0"
 };
 
 export default function SolutionsGrid({ market, locale }: { market: MarketCode; locale: LocaleCode }) {
@@ -28,7 +30,7 @@ export default function SolutionsGrid({ market, locale }: { market: MarketCode; 
         {solutions.map((item, index) => {
           const open = openId === item.id;
           return (
-            <article className={`${styles.solution} ${open ? styles.solutionOpen : ""}`} key={item.id} data-reveal data-spot style={{ transitionDelay: `${(index % 3) * 80}ms` }}>
+            <article className={`${styles.solution} ${open ? styles.solutionOpen : ""}`} key={item.id} data-reveal data-spot style={{ transitionDelay: `${(index % 4) * 80}ms` }}>
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d={icons[item.id]} /></svg>
               <p className={styles.tags} dir="ltr">{item.tags}</p>
               <h3>{item.title[locale]}</h3>

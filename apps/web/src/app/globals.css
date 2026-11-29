@@ -17,3 +17,8 @@ body {
 }
 a { color: inherit; text-decoration: none; }
 :lang(ar) { font-family: "Alexandria Variable", "Manrope Variable", Arial, sans-serif; }
+
+@media (max-width: 900px) {
+  html { -webkit-tap-highlight-color: transparent; }
+  body:has([data-mobile-nav]) main > footer { padding-bottom: calc(112px + env(safe-area-inset-bottom)); }
+}

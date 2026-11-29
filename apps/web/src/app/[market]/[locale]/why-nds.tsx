@@ -4,24 +4,24 @@ import styles from "./home.module.css";
 const copy = {
   ar: {
     eyebrow: "لماذا NDS",
-    title: "شريك تقني يفهم أعمالك وسوقك",
+    title: "شريك لنمو أعمالك، لا مجرد مورّد نظام",
     items: [
-      ["نهج يبدأ من الأعمال", "نبدأ من هدف الشركة وعملياتها، ثم نختار التقنية المناسبة."],
-      ["خبرة بالسوق المحلي", "فهم لمتطلبات السوقين السعودي والمصري في التشغيل والامتثال."],
-      ["هندسة مؤسسية", "أنظمة قابلة للتوسع والتكامل مع ما تستخدمه الشركة اليوم."],
-      ["الأمان والامتثال", "ضوابط وصلاحيات وسجلات تدقيق منذ التصميم الأول."],
-      ["شراكة مستمرة", "دعم وتطوير بعد التسليم، وليس مجرد تنفيذ مشروع."]
+      ["شريك لنمو أعمالك", "نجمع بين العمق الفني وفهم بيئة الأعمال المحلية لنقدم حلولًا رقمية تصنع فارقًا حقيقيًا ومستدامًا."],
+      ["تصميم وامتثال", "واجهات مصممة للمستخدم العربي، وأنظمة تدعم العربية وتتوافق مع متطلبات الفوترة الإلكترونية واللوائح المحلية."],
+      ["حلول مخصصة لقطاعك", "أنظمة ERP مرنة تناسب التصنيع والمقاولات والتجزئة والرعاية الصحية وغيرها من الأنشطة."],
+      ["أمان واستضافة محلية", "بنية تقنية آمنة تساعد على حماية بيانات شركتك والحفاظ على خصوصيتها واستمرارية أعمالك."],
+      ["شراكة ودعم فني مستمر", "تدريب احترافي ودعم فني متخصص ومتابعة مستمرة لضمان كفاءة تشغيل الأنظمة."]
     ]
   },
   en: {
     eyebrow: "WHY NDS",
-    title: "A technology partner that understands your business and market",
+    title: "A partner for your growth, not just a system vendor",
     items: [
-      ["Business-First Approach", "We start from your goals and operations, then choose the right technology."],
-      ["Local Market Expertise", "Hands-on understanding of Saudi and Egyptian operating and compliance needs."],
-      ["Enterprise Engineering", "Scalable systems that integrate with what your company already runs."],
-      ["Security & Compliance", "Access control, permissions and audit trails designed in from day one."],
-      ["Continuous Partnership", "Support and evolution after delivery, not just a one-off project."]
+      ["A partner for growth", "Technical depth combined with local business understanding, for solutions that make a lasting difference."],
+      ["Design and compliance", "Interfaces designed for Arabic users and systems aligned with local e-invoicing rules and regulations."],
+      ["Fitted to your industry", "Flexible ERP for manufacturing, construction, retail, healthcare and more."],
+      ["Security and local hosting", "Secure infrastructure that helps protect your data, privacy and business continuity."],
+      ["Continuous support", "Professional training, specialist support and follow-up to keep systems running well."]
     ]
   }
 };

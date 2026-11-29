@@ -9,7 +9,8 @@ import HomeMotion from "./home-motion";
 import SolutionsGrid from "./solutions-grid";
 import SectorExplorer from "./sector-explorer";
 import Journey from "./journey";
-import { ticker } from "./home-content";
+import { footerLists, ticker } from "./home-content";
+import { About, Compliance, Faq, ImpactNumbers, MobileApps, Offices, Stories } from "./home-sections";
 import ContactForm from "./contact-form";
 import HeroGlobe from "./hero-globe";
 import WhyNds from "./why-nds";
@@ -135,8 +136,8 @@ export default async function LocalizedHomePage({ params }: PageProps) {
             <div className={home.actions}>
               {hero.primary_cta_label && hero.primary_cta_url
                 ? <a className={home.primary} href={hero.primary_cta_url} data-magnetic>{hero.primary_cta_label}</a>
-                : <a className={home.primary} href="#solutions" data-magnetic>{isArabic ? "اكتشف حلولنا" : "Explore our solutions"}</a>}
-              <a className={home.secondary} href={proposal} data-magnetic>{isArabic ? "احجز استشارة" : "Book a consultation"}</a>
+                : <a className={home.primary} href={proposal} data-magnetic>{isArabic ? "ناقش احتياجات شركتك" : "Discuss your needs"}</a>}
+              <a className={home.secondary} href="#erp-demo" data-magnetic>{isArabic ? "استكشف حلول ERP" : "Explore ERP solutions"}</a>
             </div>
             <nav className={home.markets} aria-label={isArabic ? "الأسواق" : "Markets"}>
               <a href={`/sa/${locale}`} aria-current={market === "sa" ? "true" : undefined}>{isArabic ? "السعودية" : "Saudi Arabia"}</a>
@@ -152,19 +153,25 @@ export default async function LocalizedHomePage({ params }: PageProps) {
         </div>
       </section>
       {site.body_content && <section className={styles.detailBody}>{site.body_content}</section>}
+      <ImpactNumbers locale={locale} />
+      <About locale={locale} />
+      <ErpDemo market={market} locale={locale} />
       <SolutionsGrid market={market} locale={locale} />
       <ContentSection id="services" title={isArabic ? "خدماتنا وحلولنا" : "Services & Solutions"} items={services} market={market} locale={locale} collection="services" />
+      <WhyNds locale={locale} />
+      <Journey locale={locale} />
+      {projects.length === 0 && <Stories market={market} locale={locale} />}
+      <ContentSection id="projects" title={isArabic ? "مشروعات مختارة" : "Selected Projects"} items={projects} market={market} locale={locale} collection="projects" />
       <SectorExplorer market={market} locale={locale} />
       <ContentSection id="industries" title={isArabic ? "القطاعات التي نخدمها" : "Industries"} items={industries} market={market} locale={locale} collection="industries" />
-      <ErpDemo market={market} locale={locale} />
-      <ContentSection id="projects" title={isArabic ? "مشروعات مختارة" : "Selected Projects"} items={projects} market={market} locale={locale} collection="projects" />
-      <Journey locale={locale} />
-      <WhyNds locale={locale} />
+      <Compliance market={market} locale={locale} />
+      <MobileApps market={market} locale={locale} />
+      <Faq market={market} locale={locale} />
       <ContentSection id="articles" title={isArabic ? "الأخبار والرؤى" : "News & Insights"} items={articles} market={market} locale={locale} collection="articles" />
       <section className={home.finale} aria-labelledby="finale-title">
         <div className={home.finaleCard} data-reveal data-spot>
-          <h2 id="finale-title">{isArabic ? "جاهز لبدء مشروعك؟" : "Ready to start your project?"}</h2>
-          <p>{isArabic ? "اختر سوقك، وأرسل احتياجك في ثلاث خطوات قصيرة." : "Choose your market and tell us what you need in three short steps."}</p>
+          <h2 id="finale-title">{isArabic ? "لديك عمليات معقدة أو أنظمة غير مترابطة؟" : "Complex operations or disconnected systems?"}</h2>
+          <p>{isArabic ? "ابدأ بمناقشة التحدي وسنحدد معك المسار التقني الأنسب. اختر سوقك وأرسل احتياجك لجلسة استشارية وعرض حي مجانًا." : "Start with the challenge and we will map the right path with you. Choose your market for a free consultation and live demo."}</p>
           <div className={home.marketCards}>
             {(["sa", "eg"] as const).map((code) => (
               <a href={`/${code}/${locale}/request-proposal`} key={code} aria-current={code === market ? "true" : undefined}>
@@ -175,6 +182,7 @@ export default async function LocalizedHomePage({ params }: PageProps) {
             ))}
           </div>
           {settings?.whatsapp_url && <a className={home.secondary} href={settings.whatsapp_url} target="_blank" rel="noreferrer">{isArabic ? "تحدث معنا عبر واتساب" : "Chat with us on WhatsApp"}</a>}
+          <Offices market={market} locale={locale} />
         </div>
       </section>
       <ContactForm market={market} locale={locale} />
@@ -188,6 +196,12 @@ export default async function LocalizedHomePage({ params }: PageProps) {
               {settings?.address && <span>{settings.address}</span>}
             </div>
           </div>
+          {footerLists.map((list) => (
+            <div className={home.footerList} key={list.href}>
+              <h3><a href={list.href}>{list.title[locale]}</a></h3>
+              <ul>{list.items[locale].map((item) => <li key={item}>{item}</li>)}</ul>
+            </div>
+          ))}
           <nav aria-label={isArabic ? "روابط الموقع" : "Site links"}>
             <a href={`${base}/services`}>{isArabic ? "الخدمات" : "Services"}</a>
             <a href={`${base}/industries`}>{isArabic ? "القطاعات" : "Industries"}</a>

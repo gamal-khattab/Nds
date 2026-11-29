@@ -22,7 +22,9 @@ export default function HomeHeader({ market, locale, brand, navigation }: { mark
     <header className={`${styles.header} ${open ? styles.headerOpen : ""}`}>
       <div className={styles.headerRow}>
         <a className={styles.logo} href={`/${market}/${locale}`}>{brand}<span>.</span></a>
-        <div className={styles.headerTools}><ThemeToggle locale={locale} onDark />
+        <div className={styles.headerTools}>
+          <a className={styles.mobileLanguage} href={`/${market}/${isArabic ? "en" : "ar"}`} lang={isArabic ? "en" : "ar"} aria-label={isArabic ? "English" : "العربية"}>{isArabic ? "EN" : "ع"}</a>
+          <ThemeToggle locale={locale} onDark />
         <button type="button" className={styles.menuButton} aria-expanded={open} aria-controls="home-nav" aria-label={isArabic ? "القائمة" : "Menu"} onClick={() => setOpen(!open)}>
           <i /><i />
         </button></div>

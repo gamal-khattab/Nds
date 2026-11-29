@@ -8,8 +8,8 @@ export default function Journey({ locale }: { locale: LocaleCode }) {
   return (
     <section className={styles.journey} aria-labelledby="journey-title">
       <div className={styles.sectionHead} data-reveal>
-        <p className={styles.kicker}>{isArabic ? "رحلة المشروع" : "PROJECT JOURNEY"}</p>
-        <h2 id="journey-title">{isArabic ? "من الفكرة إلى التشغيل" : "From idea to operation"}</h2>
+        <p className={styles.kicker}>{isArabic ? "طريقة عملنا" : "HOW WE WORK"}</p>
+        <h2 id="journey-title">{isArabic ? "من فهم النشاط إلى الدعم والتطوير" : "From understanding to continuous support"}</h2>
       </div>
       <ol className={styles.timeline} data-progress>
         {journey.map((step, index) => (

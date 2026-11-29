@@ -218,7 +218,7 @@ test("home page is interactive: globe, solution cards and sector tabs", async ({
   await expect(page.getByRole("button", { name: /Hide details/ })).toHaveAttribute("aria-expanded", "true");
 
   const tabs = page.getByRole("tablist", { name: "Industries" }).getByRole("tab");
-  await expect(tabs).toHaveCount(9);
+  await expect(tabs).toHaveCount(10);
   await tabs.nth(1).click();
   await expect(tabs.nth(1)).toHaveAttribute("aria-selected", "true");
   await expect(page.getByRole("tabpanel").getByRole("heading", { level: 3 })).toHaveText((await tabs.nth(1).innerText()).trim());
@@ -227,8 +227,8 @@ test("home page is interactive: globe, solution cards and sector tabs", async ({
   expect(errors).toEqual([]);
 });
 
-test("home menu opens and closes on a phone", async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 844 });
+test("home menu opens and closes on a narrow desktop window", async ({ page }) => {
+  await page.setViewportSize({ width: 1000, height: 800 });
   await page.goto("/eg/ar");
   const menu = page.getByRole("button", { name: "القائمة" });
   await menu.click();
@@ -237,6 +237,40 @@ test("home menu opens and closes on a phone", async ({ page }) => {
   await page.keyboard.press("Escape");
   await expect(menu).toHaveAttribute("aria-expanded", "false");
 });
+
+test("phones get a bottom bar that follows the section and opens all sections", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/sa/en");
+  const bar = page.getByRole("navigation", { name: "Quick navigation" });
+  await expect(bar).toBeInViewport();
+  await expect(bar.getByRole("link", { name: "Home" })).toHaveAttribute("aria-current", "page");
+  await bar.getByRole("link", { name: "Industries" }).click();
+  await expect(bar.getByRole("link", { name: "Industries" })).toHaveAttribute("aria-current", "page");
+  await bar.getByRole("button", { name: "More" }).click();
+  const sheet = page.getByRole("dialog", { name: "All sections" });
+  await expect(sheet.getByRole("link", { name: "ERP demo" })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(sheet).toBeHidden();
+  await bar.getByRole("link", { name: "Proposal" }).click();
+  await expect(page).toHaveURL(/\/sa\/en\/request-proposal$/);
+  await expect(bar.getByRole("link", { name: "Proposal" })).toHaveAttribute("aria-current", "page");
+});
+
+test("the bottom bar stays off wide screens and the admin", async ({ page }) => {
+  await page.goto("/sa/en");
+  await expect(page.getByRole("navigation", { name: "Quick navigation" })).toBeHidden();
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/admin/login");
+  await expect(page.locator("[data-mobile-nav]")).toHaveCount(0);
+});
+
+for (const path of ["/", "/sa/ar", "/eg/en/services", "/sa/ar/industries/e2e-factories", "/sa/ar/about-us", "/sa/ar/request-proposal"]) {
+  test(`${path} fits a 360px phone`, async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 780 });
+    await page.goto(path);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
+  });
+}
 
 test("home content stays visible when reduced motion is requested", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
@@ -264,4 +298,15 @@ test("theme follows the system, can be switched and is remembered", async ({ pag
   await expect(page.locator("main")).toHaveCSS("background-color", "rgb(255, 255, 255)");
   await page.goto("/sa/en/request-proposal");
   await expect(html).toHaveAttribute("data-theme", "light");
+});
+
+test("home page carries each market's offices, compliance and FAQ without unapproved figures", async ({ page }) => {
+  await page.goto("/eg/en");
+  await expect(page.getByRole("heading", { name: "Built for Egyptian e-invoicing" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "+20 104 436 6008" })).toHaveAttribute("href", "tel:+201044366008");
+  const question = page.getByText("Where are your offices?");
+  await question.click();
+  await expect(page.getByText("In Riyadh, Saudi Arabia", { exact: false })).toBeVisible();
+  await expect(page.getByText("27+")).toHaveCount(0);
+  await expect(page.getByText("Circles Law", { exact: false })).toHaveCount(0);
 });

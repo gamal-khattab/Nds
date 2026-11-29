@@ -165,3 +165,44 @@
 :global(html[data-theme="dark"]) .stepActions .back { background: transparent; color: #eef4fb; border: 1px solid #2a4770; }
 :global(html[data-theme="dark"]) .success { background: #10321f; color: #8fe0ae; }
 :global(html[data-theme="dark"]) .error { background: #3a1b18; color: #ffb4a8; }
+
+/* Phones and small tablets */
+@media (max-width: 900px) {
+  .contactForm input, .contactForm textarea, .proposal select, .proposal input, .proposal textarea { font-size: 16px; }
+  .contactForm input, .proposal select { min-height: 50px; border-radius: 12px; }
+  .contactForm textarea { border-radius: 12px; }
+  .contactForm button { justify-self: stretch; height: 52px; }
+  .consent { min-height: 44px; }
+  .consent input { width: 20px; height: 20px; min-height: 0; }
+  .stepActions button { flex: 1; }
+}
+@media (max-width: 680px) {
+  .site:not(.stage) .header { position: sticky; top: 0; z-index: 20; flex-direction: row; align-items: center; min-height: 64px; gap: 14px; padding: 8px 16px; background: #ffffffeb; backdrop-filter: blur(14px); }
+  :global(html[data-theme="dark"]) .site:not(.stage) .header { background: #07142aeb; }
+  .logo { flex: none; font-size: 21px; white-space: nowrap; }
+  .site:not(.stage) .nav { flex-wrap: nowrap; min-width: 0; overflow-x: auto; gap: 16px; white-space: nowrap; scrollbar-width: none; }
+  .nav::-webkit-scrollbar { display: none; }
+  .nav a { display: inline-flex; align-items: center; min-height: 44px; }
+  .contact { padding: 44px 16px 52px; }
+  .contentSection { padding: 36px 16px; }
+  .contentCard { border-radius: 18px; padding: 16px; }
+  .cardImage { border-radius: 12px; }
+  .contentCard h3 a::after { content: ""; position: absolute; inset: 0; }
+  .contentCard { position: relative; }
+  .site[data-home] .contentGrid { display: flex; gap: 12px; margin-inline: -16px; padding: 4px 16px 14px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: 16px; scrollbar-width: none; }
+  .site[data-home] .contentCard { flex: 0 0 82%; scroll-snap-align: start; }
+  .detail { min-height: 0; padding: 32px 16px 44px; }
+  .detail h1 { font-size: clamp(28px, 9vw, 40px); line-height: 1.35; }
+  .detailImage { border-radius: 18px; margin-top: 24px; }
+  .detailSection { margin-top: 30px; padding-top: 22px; }
+  .proposalBanner { flex-direction: column; align-items: stretch; margin: 0 12px 24px; padding: 28px 18px; border: 1px solid #d4af3755; border-radius: 22px; text-align: center; }
+  .proposalBanner a { border-radius: 999px; }
+  .footer { padding-inline: 16px; }
+  .site:not(.stage) .nav > button { position: sticky; inset-inline-end: 0; background: #fff; }
+  :global(html[data-theme="dark"]) .site:not(.stage) .nav > button { background: #07142a; }
+  .gateway .hero { gap: 10px; padding: 18px 16px 40px; text-align: center; }
+  .gateway canvas { max-width: min(52vw, 26svh); }
+  .gateway .hero h1 { margin: 12px 0; font-size: 32px; line-height: 1.4; }
+  .gateway .markets { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 14px; }
+  .gateway .markets a { display: grid; place-items: center; min-height: 48px; }
+}

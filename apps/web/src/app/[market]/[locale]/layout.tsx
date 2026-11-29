@@ -1,0 +1,19 @@
+import { getPublicSite } from "@/lib/content-api";
+import MobileNav from "./mobile-nav";
+
+type Props = { children: React.ReactNode; params: Promise<{ market: string; locale: string }> };
+
+export default async function LocalizedLayout({ children, params }: Props) {
+  const { market, locale } = await params;
+  if ((market !== "sa" && market !== "eg") || (locale !== "ar" && locale !== "en")) return children;
+
+  const result = await getPublicSite(market, locale);
+  const site = result.kind === "ready" ? result.data : null;
+
+  return (
+    <>
+      {children}
+      <MobileNav market={market} locale={locale} navigation={site?.navigation ?? []} whatsapp={site?.site_settings?.whatsapp_url} />
+    </>
+  );
+}

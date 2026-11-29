@@ -22,6 +22,8 @@ Interactive bilingual home page (canvas globe, solution cards, industry explorer
 
 Public pages support light and dark themes: the system preference is followed until the visitor chooses one, which is stored in the browser.
 
+On screens up to 900px a bottom navigation bar replaces the header menu. Static home content lives in `apps/web/src/app/[market]/[locale]/home-content.ts`; impact figures stay hidden until `impact.approved` is set to `true`.
+
 ## Administration dashboard
 The administration platform includes:
 - Page management with bilingual editing, previews, revisions, review, approval, publishing and safe draft-copy promotion.
