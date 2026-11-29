@@ -84,7 +84,7 @@ export default function MediaModule({ permissions }: { permissions: string[] }) 
   }
 
   async function removeAsset(asset: MediaAsset) {
-    if (!window.confirm(`هل تريد حذف الملف ${asset.original_name}؟`)) return;
+    if (!window.confirm(tr("هل تريد حذف الملف {x}؟").replace("{x}", asset.original_name))) return;
     try {
       const response = await fetch(`/api/admin/media/${asset.id}`, { method: "DELETE" });
       const payload = await response.json();
@@ -110,7 +110,7 @@ export default function MediaModule({ permissions }: { permissions: string[] }) 
       </div>}
       {notice && <p className="media-notice" role="status">{notice}</p>}
       <div className="media-library-heading"><div><h2>{tr("مكتبة الملفات")}</h2><p>{tr("الملفات المخزنة على مساحة الوسائط الخاصة بالموقع.")}</p></div><span>{assets.length} {tr("ملف")}</span></div>
-      {loading ? <p className="media-empty">جارٍ تحميل الملفات...</p> : assets.length === 0 ? <p className="media-empty">لا توجد ملفات حتى الآن.</p> : (
+      {loading ? <p className="media-empty">{tr("جارٍ تحميل الملفات...")}</p> : assets.length === 0 ? <p className="media-empty">{tr("لا توجد ملفات حتى الآن.")}</p> : (
         <div className="media-grid">
           {assets.map((asset) => (
             <article className="media-card" key={asset.id}>
@@ -118,7 +118,7 @@ export default function MediaModule({ permissions }: { permissions: string[] }) 
                 {asset.mime_type.startsWith("image/") ? <img src={asset.url} alt={asset.translations.find((item) => item.locale === "ar")?.alt_text ?? asset.original_name} /> : <span className="media-pdf">PDF</span>}
               </div>
               <div className="media-card-info"><strong title={asset.original_name}>{asset.original_name}</strong><small>{formatBytes(asset.file_size)} · {asset.width && asset.height ? `${asset.width}×${asset.height}` : asset.mime_type}</small></div>
-              <div className="media-card-actions"><a href={asset.url} target="_blank" rel="noreferrer">فتح الملف ↗</a>{canDelete && <button onClick={() => removeAsset(asset)}>حذف</button>}</div>
+              <div className="media-card-actions"><a href={asset.url} target="_blank" rel="noreferrer">{tr("فتح الملف ↗")}</a>{canDelete && <button onClick={() => removeAsset(asset)}>{tr("حذف")}</button>}</div>
             </article>
           ))}
         </div>

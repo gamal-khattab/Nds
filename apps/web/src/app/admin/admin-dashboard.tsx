@@ -38,10 +38,10 @@ const navigation: { key: SectionKey; label: string; icon: string; group: string 
 ];
 
 const workflowSteps = [
-  { status: "draft", label: "مسودة", hint: "التحرير متاح" },
-  { status: "in_review", label: "قيد المراجعة", hint: "بانتظار الاعتماد" },
-  { status: "approved", label: "معتمد", hint: "موافقة المراجع" },
-  { status: "published", label: "منشور", hint: "متاح للزوار" }
+  { status: "draft", get label() { return tr("مسودة"); }, get hint() { return tr("التحرير متاح"); } },
+  { status: "in_review", get label() { return tr("قيد المراجعة"); }, get hint() { return tr("بانتظار الاعتماد"); } },
+  { status: "approved", get label() { return tr("معتمد"); }, get hint() { return tr("موافقة المراجع"); } },
+  { status: "published", get label() { return tr("منشور"); }, get hint() { return tr("متاح للزوار"); } }
 ];
 
 const sectionDescriptions: Record<SectionKey, string> = {
@@ -232,7 +232,7 @@ export default function AdminDashboard({ userName, permissions, initialLocale = 
       }
       setSavedPageId(result.data.id);
       setPageStatus(result.data.status);
-      setNotice(`تم حفظ المسودة بنجاح. رقم الصفحة: ${result.data.id} · تم تسجيل إصدار جديد.`);
+      setNotice(`${tr("تم حفظ المسودة بنجاح. رقم الصفحة:")} ${result.data.id} · تم تسجيل إصدار جديد.`);
       await refreshPages();
     } catch {
       setNotice(tr("تعذر الاتصال بخدمة الحفظ. حاول مرة أخرى."));
@@ -426,7 +426,7 @@ export default function AdminDashboard({ userName, permissions, initialLocale = 
             <div className="editor-layout">
               <div className="editor-main-card">
                 <div className="card-heading"><div><span className="step-tag">CONTENT EDITOR</span><h2>{tr("محرر المحتوى ثنائي اللغة")}</h2><p>{tr("أدخل الترجمتين العربية والإنجليزية بالتوازي دون التنقل بين تبويبات.")}</p></div><span className="draft-status"><i /> {({ draft: "مسودة", in_review: "قيد المراجعة", approved: "معتمد", scheduled: tr("مجدول"), published: "منشور", archived: tr("مؤرشف") } as Record<string, string>)[pageStatus] ?? pageStatus}</span></div>
-                <div className="editor-toolbar"><div className="field-label">{tr("محتوى الصفحة")} <span className="required">*</span></div><label className="slug-field">{tr("رابط الصفحة")}<input value={slug} onChange={(event) => setSlug(event.target.value)} dir="ltr" placeholder="page-slug" /></label><div className="toolbar-meta">{savedPageId ? `مسودة محفوظة #${savedPageId}` : tr("لم يتم الحفظ بعد")}</div></div>
+                <div className="editor-toolbar"><div className="field-label">{tr("محتوى الصفحة")} <span className="required">*</span></div><label className="slug-field">{tr("رابط الصفحة")}<input value={slug} onChange={(event) => setSlug(event.target.value)} dir="ltr" placeholder="page-slug" /></label><div className="toolbar-meta">{savedPageId ? `${tr("مسودة محفوظة")} #${savedPageId}` : tr("لم يتم الحفظ بعد")}</div></div>
                 <div className="translation-grid">
                   <TranslationPanel locale="ar" title="العربية" subtitle="Arabic content" direction="rtl" valueTitle={arabicTitle} valueSummary={arabicSummary} onTitle={setArabicTitle} onSummary={setArabicSummary} />
                   <TranslationPanel locale="en" title="English" subtitle="English content" direction="ltr" valueTitle={englishTitle} valueSummary={englishSummary} onTitle={setEnglishTitle} onSummary={setEnglishSummary} />

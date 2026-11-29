@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { tr } from "./admin-tr";
 
 type Translation = { locale: string; title: string; summary?: string | null };
 type PageRecord = {
@@ -55,7 +56,7 @@ export default function PublishingModule({ permissions }: { permissions: string[
       if (statusFilter !== "all") query.set("status", statusFilter);
       const response = await fetch(`/api/admin/pages?${query.toString()}`, { cache: "no-store" });
       const payload = await response.json();
-      if (!response.ok) throw new Error(payload.message ?? "تعذر تحميل قائمة المحتوى.");
+      if (!response.ok) throw new Error(payload.message ?? tr("تعذر تحميل قائمة المحتوى."));
       const records = Array.isArray(payload.data) ? payload.data as PageRecord[] : [];
       setPages(records);
       if (selected) {
@@ -64,7 +65,7 @@ export default function PublishingModule({ permissions }: { permissions: string[
         else if (statusFilter !== "all") setSelected(null);
       }
     } catch (error) {
-      setNotice(error instanceof Error ? error.message : "تعذر تحميل قائمة المحتوى.");
+      setNotice(error instanceof Error ? error.message : tr("تعذر تحميل قائمة المحتوى."));
     } finally {
       setLoading(false);
     }
@@ -88,7 +89,7 @@ export default function PublishingModule({ permissions }: { permissions: string[
   async function perform(action: "submit-review" | "approve" | "publish" | "archive" | "schedule" | "return-to-draft" | "unschedule" | "unarchive") {
     if (!selected) return;
     if (action === "schedule" && !publishAt) {
-      setNotice("حدد موعد النشر أولًا.");
+      setNotice(tr("حدد موعد النشر أولًا."));
       return;
     }
     setBusy(true);
@@ -104,7 +105,7 @@ export default function PublishingModule({ permissions }: { permissions: string[
         const errors = payload.errors ? Object.values(payload.errors as Record<string, string[]>).flat().join(" · ") : payload.message;
         throw new Error(errors ?? "تعذر تنفيذ الإجراء.");
       }
-      setNotice("تم تنفيذ الإجراء بنجاح.");
+      setNotice(tr("تم تنفيذ الإجراء بنجاح."));
       await loadPages(false);
       if (payload.data) await loadRevisions(payload.data as PageRecord);
     } catch (error) {
@@ -124,7 +125,7 @@ export default function PublishingModule({ permissions }: { permissions: string[
       const payload = await response.json();
       if (!response.ok) throw new Error(payload.message ?? "تعذرت استعادة الإصدار كمسودة.");
       const draft = payload.data as PageRecord;
-      setNotice("تم إنشاء مسودة جديدة من الإصدار المحدد. النسخة المنشورة لم تتغير.");
+      setNotice(tr("تم إنشاء مسودة جديدة من الإصدار المحدد. النسخة المنشورة لم تتغير."));
       await loadPages(false);
       await loadRevisions(draft);
     } catch (error) {
@@ -141,36 +142,36 @@ export default function PublishingModule({ permissions }: { permissions: string[
 
   return <section className="publishing-module">
     <header className="publishing-head">
-      <div><span className="step-tag">PUBLISHING WORKFLOW</span><h2>النشر والإصدارات</h2><p>متابعة دورة المحتوى من المسودة إلى النشر، مع سجل الإصدارات ومواعيد النشر.</p></div>
-      <button className="outline-button" onClick={() => void loadPages()} disabled={loading}>تحديث القائمة ↻</button>
+      <div><span className="step-tag">PUBLISHING WORKFLOW</span><h2>النشر والإصدارات</h2><p>{tr("متابعة دورة المحتوى من المسودة إلى النشر، مع سجل الإصدارات ومواعيد النشر.")}</p></div>
+      <button className="outline-button" onClick={() => void loadPages()} disabled={loading}>{tr("تحديث القائمة ↻")}</button>
     </header>
     {notice && <p className="publishing-notice" role="status">{notice}</p>}
-    {!canView ? <p className="publishing-empty">لا تملك صلاحية عرض الصفحات.</p> : <div className="publishing-layout">
+    {!canView ? <p className="publishing-empty">{tr("لا تملك صلاحية عرض الصفحات.")}</p> : <div className="publishing-layout">
       <div className="publishing-list-card">
         <div className="publishing-toolbar">
-          <label>حالة المحتوى
+          <label>{tr("حالة المحتوى")}
             <select value={statusFilter} onChange={(event) => setStatusFilter(event.target.value)}>
               <option value="all">كل الحالات</option>
               {Object.entries(statusLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
             </select>
           </label>
-          <span>{pages.length} عنصر</span>
+          <span>{pages.length} {tr("عنصر")}</span>
         </div>
-        {loading ? <p className="publishing-empty">جارٍ تحميل المحتوى...</p> : pages.length === 0 ? <p className="publishing-empty">لا توجد عناصر في هذه الحالة.</p> : <div className="publishing-items">
+        {loading ? <p className="publishing-empty">{tr("جارٍ تحميل المحتوى...")}</p> : pages.length === 0 ? <p className="publishing-empty">{tr("لا توجد عناصر في هذه الحالة.")}</p> : <div className="publishing-items">
           {pages.map((page) => <button key={page.id} className={`publishing-item ${selected?.id === page.id ? "selected" : ""}`} onClick={() => void loadRevisions(page)}>
             <span className={`publishing-status status-${page.status}`}>{statusLabels[page.status] ?? page.status}</span>
             <strong>{titleOf(page)}</strong>
             <small dir="ltr">{page.slug} · {page.market_scope.join(" / ")}</small>
-            {page.published_at && <small>موعد النشر: {new Date(page.published_at).toLocaleString("ar-EG")}</small>}
+            {page.published_at && <small>{tr("موعد النشر:")} {new Date(page.published_at).toLocaleString("ar-EG")}</small>}
           </button>)}
         </div>}
       </div>
       <div className="publishing-detail-card">
-        {!selected ? <div className="publishing-empty detail-empty">اختر عنصرًا لعرض تفاصيل دورة النشر والإصدارات.</div> : <>
+        {!selected ? <div className="publishing-empty detail-empty">{tr("اختر عنصرًا لعرض تفاصيل دورة النشر والإصدارات.")}</div> : <>
           <div className="publishing-detail-head"><div><span className="step-tag">CONTENT #{selected.id}</span><h3>{titleOf(selected)}</h3><p dir="ltr">{selected.slug}</p></div><span className={`publishing-status status-${selected.status}`}>{statusLabels[selected.status] ?? selected.status}</span></div>
           <div className="publishing-actions">
             {selected.status === "draft" && canSubmit && <button className="outline-button" disabled={busy} onClick={() => void perform("submit-review")}>إرسال للمراجعة</button>}
-            {selected.status === "in_review" && canApprove && <button className="outline-button" disabled={busy} onClick={() => void perform("approve")}>اعتماد المحتوى</button>}
+            {selected.status === "in_review" && canApprove && <button className="outline-button" disabled={busy} onClick={() => void perform("approve")}>{tr("اعتماد المحتوى")}</button>}
             {selected.status === "approved" && canPublish && <button className="gold-button" disabled={busy} onClick={() => void perform("publish")}>نشر الآن</button>}
             {selected.status === "approved" && canPublish && <div className="publishing-schedule"><label>جدولة النشر<input type="datetime-local" value={publishAt} onChange={(event) => setPublishAt(event.target.value)} /></label><button className="outline-button" disabled={busy || !publishAt} onClick={() => void perform("schedule")}>جدولة</button></div>}
             {(selected.status === "in_review" || selected.status === "approved") && canApprove && <button className="outline-button" disabled={busy} onClick={() => void perform("return-to-draft")}>إرجاع إلى مسودة</button>}
@@ -179,8 +180,8 @@ export default function PublishingModule({ permissions }: { permissions: string[
             {selected.status !== "archived" && canArchive && <button className="danger-button" disabled={busy} onClick={() => void perform("archive")}>أرشفة</button>}
           </div>
           <div className="publishing-revisions-head"><h4>سجل الإصدارات</h4><span>{revisions.length} إصدار</span></div>
-          {revisions.length === 0 ? <p className="publishing-empty">لا توجد إصدارات مسجلة أو لم يتم تحميلها.</p> : <div className="publishing-revisions">
-            {revisions.map((revision) => <article key={revision.id}><div><strong>الإصدار {revision.version}</strong><span className={`publishing-status status-${revision.status}`}>{statusLabels[revision.status] ?? revision.status}</span></div><small>{new Date(revision.created_at).toLocaleString("ar-EG")}</small><details><summary>عرض بيانات النسخة</summary><pre>{JSON.stringify(revision.snapshot, null, 2)}</pre></details>{selected.status === "published" && canCreate && <button className="outline-button" disabled={busy} onClick={() => void restoreRevision(revision)}>استعادة كمسودة جديدة</button>}</article>)}
+          {revisions.length === 0 ? <p className="publishing-empty">{tr("لا توجد إصدارات مسجلة أو لم يتم تحميلها.")}</p> : <div className="publishing-revisions">
+            {revisions.map((revision) => <article key={revision.id}><div><strong>{tr("الإصدار")} {revision.version}</strong><span className={`publishing-status status-${revision.status}`}>{statusLabels[revision.status] ?? revision.status}</span></div><small>{new Date(revision.created_at).toLocaleString("ar-EG")}</small><details><summary>{tr("عرض بيانات النسخة")}</summary><pre>{JSON.stringify(revision.snapshot, null, 2)}</pre></details>{selected.status === "published" && canCreate && <button className="outline-button" disabled={busy} onClick={() => void restoreRevision(revision)}>استعادة كمسودة جديدة</button>}</article>)}
           </div>}
         </>}
       </div>

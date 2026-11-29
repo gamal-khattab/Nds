@@ -3,6 +3,7 @@
 import type { FormEvent } from "react";
 import { useEffect, useState } from "react";
 import styles from "./users-module.module.css";
+import { tr } from "./admin-tr";
 
 type Role = { id: number; name: string; slug: string; permissions?: Array<{ id: number; name: string; slug: string; module: string }> };
 type User = { id: number; name: string; email: string; roles: Array<{ id: number; name: string; slug: string }>; created_at: string; disabled_at?: string | null; markets?: string[] | null; mfa_enabled_at?: string | null };
@@ -33,12 +34,12 @@ export default function UsersModule({ permissions }: { permissions: string[] }) 
         fetch("/api/admin/roles", { cache: "no-store" })
       ]);
       const [usersPayload, rolesPayload] = await Promise.all([usersResponse.json(), rolesResponse.json()]);
-      if (!usersResponse.ok) throw new Error(usersPayload.message ?? "تعذر تحميل المستخدمين.");
-      if (!rolesResponse.ok) throw new Error(rolesPayload.message ?? "تعذر تحميل الأدوار.");
+      if (!usersResponse.ok) throw new Error(usersPayload.message ?? tr("تعذر تحميل المستخدمين."));
+      if (!rolesResponse.ok) throw new Error(rolesPayload.message ?? tr("تعذر تحميل الأدوار."));
       setUsers(Array.isArray(usersPayload.data) ? usersPayload.data : []);
       setRoles(Array.isArray(rolesPayload.data) ? rolesPayload.data : []);
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : "تعذر الاتصال بالخدمة.");
+      setError(cause instanceof Error ? cause.message : tr("تعذر الاتصال بالخدمة."));
     } finally {
       setLoading(false);
     }
@@ -59,13 +60,13 @@ export default function UsersModule({ permissions }: { permissions: string[] }) 
       const payload = await response.json();
       if (!response.ok) {
         const details = payload.errors ? Object.values(payload.errors as Record<string, string[]>).flat().join(" · ") : payload.message;
-        throw new Error(details ?? "تعذر إنشاء المستخدم.");
+        throw new Error(details ?? tr("تعذر إنشاء المستخدم."));
       }
       setName(""); setEmail(""); setPassword(""); setSelectedRoles([]); setMarket("");
-      setNotice("تم إنشاء حساب المستخدم وإسناد الأدوار بنجاح.");
+      setNotice(tr("تم إنشاء حساب المستخدم وإسناد الأدوار بنجاح."));
       await load();
     } catch (cause) {
-      setNotice(cause instanceof Error ? cause.message : "تعذر إنشاء المستخدم.");
+      setNotice(cause instanceof Error ? cause.message : tr("تعذر إنشاء المستخدم."));
     } finally {
       setSaving(false);
     }
@@ -81,10 +82,10 @@ export default function UsersModule({ permissions }: { permissions: string[] }) 
     const payload = await response.json();
     if (!response.ok) {
       const details = payload.errors ? Object.values(payload.errors as Record<string, string[]>).flat().join(" · ") : payload.message;
-      setNotice(details ?? "تعذر تحديث صلاحيات المستخدم.");
+      setNotice(details ?? tr("تعذر تحديث صلاحيات المستخدم."));
       return;
     }
-    setNotice("تم تحديث الأدوار بنجاح.");
+    setNotice(tr("تم تحديث الأدوار بنجاح."));
     await load();
   }
 
@@ -98,10 +99,10 @@ export default function UsersModule({ permissions }: { permissions: string[] }) 
     const payload = await response.json();
     if (!response.ok) {
       const details = payload.errors ? Object.values(payload.errors as Record<string, string[]>).flat().join(" · ") : payload.message;
-      setNotice(details ?? "تعذر تحديث حالة الحساب.");
+      setNotice(details ?? tr("تعذر تحديث حالة الحساب."));
       return;
     }
-    setNotice(user.disabled_at ? "تم تفعيل الحساب." : "تم تعطيل الحساب وإنهاء جلساته.");
+    setNotice(user.disabled_at ? tr("تم تفعيل الحساب.") : tr("تم تعطيل الحساب وإنهاء جلساته."));
     await load();
   }
 
@@ -115,7 +116,7 @@ export default function UsersModule({ permissions }: { permissions: string[] }) 
     const payload = await response.json();
     if (!response.ok) {
       const details = payload.errors ? Object.values(payload.errors as Record<string, string[]>).flat().join(" · ") : payload.message;
-      setNotice(details ?? "تعذر تحديث الحساب.");
+      setNotice(details ?? tr("تعذر تحديث الحساب."));
       return;
     }
     setNotice(success);
@@ -126,27 +127,27 @@ export default function UsersModule({ permissions }: { permissions: string[] }) 
 
   return <section className={styles.module}>
     <header className={styles.header}>
-      <div><span className={styles.eyebrow}>ACCESS CONTROL</span><h2>المستخدمون والصلاحيات</h2><p>إدارة حسابات فريق الموقع والأدوار الممنوحة لكل مستخدم.</p></div>
-      <div className={styles.count}><strong>{users.length}</strong><span>حساب إداري</span></div>
+      <div><span className={styles.eyebrow}>ACCESS CONTROL</span><h2>المستخدمون والصلاحيات</h2><p>{tr("إدارة حسابات فريق الموقع والأدوار الممنوحة لكل مستخدم.")}</p></div>
+      <div className={styles.count}><strong>{users.length}</strong><span>{tr("حساب إداري")}</span></div>
     </header>
     {notice && <div className={styles.notice} role="status">{notice}</div>}
     {canCreate && <form className={styles.createCard} onSubmit={createUser}>
-      <div className={styles.cardTitle}><h3>إضافة مستخدم إداري</h3><span>NEW ADMIN USER</span></div>
+      <div className={styles.cardTitle}><h3>{tr("إضافة مستخدم إداري")}</h3><span>NEW ADMIN USER</span></div>
       <div className={styles.fields}>
-        <label>الاسم<input value={name} onChange={(e) => setName(e.target.value)} required maxLength={120} /></label>
+        <label>{tr("الاسم")}<input value={name} onChange={(e) => setName(e.target.value)} required maxLength={120} /></label>
         <label>البريد الإلكتروني<input type="email" dir="ltr" value={email} onChange={(e) => setEmail(e.target.value)} required maxLength={255} /></label>
-        <label>كلمة مرور مؤقتة<input type="password" dir="ltr" value={password} onChange={(e) => setPassword(e.target.value)} required minLength={14} maxLength={128} autoComplete="new-password" /><small>14 حرفًا على الأقل.</small></label>
-        <label>نطاق الأسواق<select value={market} onChange={(e) => setMarket(e.target.value)}>{marketOptions.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}</select><small>لا ينطبق على Super Admin.</small></label>
+        <label>{tr("كلمة مرور مؤقتة")}<input type="password" dir="ltr" value={password} onChange={(e) => setPassword(e.target.value)} required minLength={14} maxLength={128} autoComplete="new-password" /><small>{tr("14 حرفًا على الأقل.")}</small></label>
+        <label>{tr("نطاق الأسواق")}<select value={market} onChange={(e) => setMarket(e.target.value)}>{marketOptions.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}</select><small>{tr("لا ينطبق على Super Admin.")}</small></label>
       </div>
-      <div className={styles.rolePicker}><strong>الأدوار الممنوحة</strong><div>{roles.map((role) => <label key={role.id}><input type="checkbox" checked={selectedRoles.includes(role.id)} onChange={(e) => setSelectedRoles((current) => e.target.checked ? [...current, role.id] : current.filter((id) => id !== role.id))} /><span>{role.name}</span></label>)}</div></div>
-      <button className={styles.primary} disabled={saving || selectedRoles.length === 0}>{saving ? "جارٍ الحفظ..." : "إنشاء الحساب"}</button>
+      <div className={styles.rolePicker}><strong>{tr("الأدوار الممنوحة")}</strong><div>{roles.map((role) => <label key={role.id}><input type="checkbox" checked={selectedRoles.includes(role.id)} onChange={(e) => setSelectedRoles((current) => e.target.checked ? [...current, role.id] : current.filter((id) => id !== role.id))} /><span>{role.name}</span></label>)}</div></div>
+      <button className={styles.primary} disabled={saving || selectedRoles.length === 0}>{saving ? "جارٍ الحفظ..." : tr("إنشاء الحساب")}</button>
     </form>}
     <div className={styles.listCard}>
-      <div className={styles.listHeader}><div><h3>حسابات الفريق</h3><p>إسناد الأدوار يتم عبر صلاحيات الخادم.</p></div><input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="بحث بالاسم أو البريد..." /></div>
-      {loading ? <p className={styles.empty}>جارٍ تحميل الحسابات...</p> : error ? <p className={styles.error}>{error}</p> : visibleUsers.length === 0 ? <p className={styles.empty}>لا توجد حسابات مطابقة.</p> : <div className={styles.tableWrap}><table><thead><tr><th>المستخدم</th><th>البريد الإلكتروني</th><th>الأدوار</th><th>الأسواق</th><th>تاريخ الإضافة</th><th>الحالة</th></tr></thead><tbody>{visibleUsers.map((user) => <tr key={user.id}><td><strong>{user.name}</strong></td><td dir="ltr">{user.email}</td><td><div className={styles.roleTags}>{user.roles.map((role) => <span key={role.id}>{role.name}</span>)}</div>{permissions.includes("users.assign_roles") && <details className={styles.roleEdit}><summary>تعديل الأدوار</summary><div>{roles.map((role) => <label key={role.id}><input type="checkbox" checked={user.roles.some((current) => current.id === role.id)} onChange={(e) => {
+      <div className={styles.listHeader}><div><h3>{tr("حسابات الفريق")}</h3><p>{tr("إسناد الأدوار يتم عبر صلاحيات الخادم.")}</p></div><input value={query} onChange={(e) => setQuery(e.target.value)} placeholder={tr("بحث بالاسم أو البريد...")} /></div>
+      {loading ? <p className={styles.empty}>{tr("جارٍ تحميل الحسابات...")}</p> : error ? <p className={styles.error}>{error}</p> : visibleUsers.length === 0 ? <p className={styles.empty}>{tr("لا توجد حسابات مطابقة.")}</p> : <div className={styles.tableWrap}><table><thead><tr><th>المستخدم</th><th>البريد الإلكتروني</th><th>{tr("الأدوار")}</th><th>{tr("الأسواق")}</th><th>{tr("تاريخ الإضافة")}</th><th>الحالة</th></tr></thead><tbody>{visibleUsers.map((user) => <tr key={user.id}><td><strong>{user.name}</strong></td><td dir="ltr">{user.email}</td><td><div className={styles.roleTags}>{user.roles.map((role) => <span key={role.id}>{role.name}</span>)}</div>{permissions.includes("users.assign_roles") && <details className={styles.roleEdit}><summary>{tr("تعديل الأدوار")}</summary><div>{roles.map((role) => <label key={role.id}><input type="checkbox" checked={user.roles.some((current) => current.id === role.id)} onChange={(e) => {
                       const next = e.target.checked ? [...user.roles.map((current) => current.id), role.id] : user.roles.filter((current) => current.id !== role.id).map((current) => current.id);
                       void changeRoles(user, next);
-                    }} /><span>{role.name}</span></label>)}</div></details>}</td><td>{permissions.includes("users.update") ? <select aria-label={`أسواق ${user.name}`} value={user.markets?.length === 1 ? user.markets[0] : ""} onChange={(e) => void updateUser(user, { markets: e.target.value ? [e.target.value] : null }, "تم تحديث نطاق الأسواق.")}>{marketOptions.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}</select> : marketOptions.find((option) => option.value === (user.markets?.length === 1 ? user.markets[0] : ""))?.label}</td><td>{new Date(user.created_at).toLocaleDateString("ar-EG")}</td><td>{user.disabled_at ? "معطل" : "نشط"}{permissions.includes("users.update") && <> · <button type="button" onClick={() => void toggleActive(user)}>{user.disabled_at ? "تفعيل" : "تعطيل"}</button></>}{user.mfa_enabled_at && permissions.includes("users.update") && <> · <button type="button" onClick={() => void updateUser(user, { reset_mfa: true }, "تمت إعادة ضبط التحقق بخطوتين وإنهاء الجلسات.")}>إعادة ضبط 2FA</button></>}</td></tr>)}</tbody></table></div>}
+                    }} /><span>{role.name}</span></label>)}</div></details>}</td><td>{permissions.includes("users.update") ? <select aria-label={tr("أسواق {x}").replace("{x}", String(user.name))} value={user.markets?.length === 1 ? user.markets[0] : ""} onChange={(e) => void updateUser(user, { markets: e.target.value ? [e.target.value] : null }, tr("تم تحديث نطاق الأسواق."))}>{marketOptions.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}</select> : marketOptions.find((option) => option.value === (user.markets?.length === 1 ? user.markets[0] : ""))?.label}</td><td>{new Date(user.created_at).toLocaleDateString("ar-EG")}</td><td>{user.disabled_at ? tr("معطل") : tr("نشط")}{permissions.includes("users.update") && <> · <button type="button" onClick={() => void toggleActive(user)}>{user.disabled_at ? tr("تفعيل") : tr("تعطيل")}</button></>}{user.mfa_enabled_at && permissions.includes("users.update") && <> · <button type="button" onClick={() => void updateUser(user, { reset_mfa: true }, tr("تمت إعادة ضبط التحقق بخطوتين وإنهاء الجلسات."))}>{tr("إعادة ضبط 2FA")}</button></>}</td></tr>)}</tbody></table></div>}
     </div>
   </section>;
 }

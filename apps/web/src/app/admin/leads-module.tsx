@@ -19,11 +19,11 @@ type Lead = {
 };
 
 const statusLabels: Record<Lead["status"], string> = {
-  new: "جديد",
-  contacted: "تم التواصل",
-  qualified: "مؤهل",
-  converted: "تحويل ناجح",
-  closed: "مغلق"
+  get new() { return tr("جديد"); },
+  get contacted() { return tr("تم التواصل"); },
+  get qualified() { return tr("مؤهل"); },
+  get converted() { return tr("تحويل ناجح"); },
+  get closed() { return tr("مغلق"); }
 };
 
 export default function LeadsModule({ canManage }: { canManage: boolean }) {
@@ -104,7 +104,7 @@ export default function LeadsModule({ canManage }: { canManage: boolean }) {
                   <td>{lead.service_interest || "—"}</td>
                   <td className="lead-message">{lead.message}</td>
                   <td>{new Date(lead.created_at).toLocaleDateString(lead.locale === "ar" ? "ar-EG" : "en-GB")}</td>
-                  <td><select value={lead.status} disabled={!canManage || savingId === lead.id} onChange={(event) => updateStatus(lead.id, event.target.value as Lead["status"])} aria-label={`حالة الطلب ${lead.id}`}>{Object.entries(statusLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></td>
+                  <td><select value={lead.status} disabled={!canManage || savingId === lead.id} onChange={(event) => updateStatus(lead.id, event.target.value as Lead["status"])} aria-label={tr("حالة الطلب {x}").replace("{x}", String(lead.id))}>{Object.entries(statusLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></td>
                 </tr>
               ))}
             </tbody>

@@ -21,12 +21,12 @@ type ContentItem = {
 };
 
 const statusLabels: Record<ContentStatus, string> = {
-  draft: "مسودة",
-  in_review: "قيد المراجعة",
-  approved: "معتمد",
-  scheduled: "مجدول",
-  published: "منشور",
-  archived: "مؤرشف"
+  get draft() { return tr("مسودة"); },
+  get in_review() { return tr("قيد المراجعة"); },
+  get approved() { return tr("معتمد"); },
+  get scheduled() { return tr("مجدول"); },
+  get published() { return tr("منشور"); },
+  get archived() { return tr("مؤرشف"); }
 };
 
 function bodyValue(body: Record<string, unknown>, key: string): string {

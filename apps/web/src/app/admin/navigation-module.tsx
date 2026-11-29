@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { tr } from "./admin-tr";
 
 type Translation = { locale: "ar" | "en"; title: string; summary: string | null; body: Record<string, unknown> | null; seo_title?: string | null; seo_description?: string | null };
 type PageRecord = { id: number; slug: string; status: string; publish_slug?: string | null; market_scope: string[]; translations: Translation[] };
@@ -27,7 +28,7 @@ export default function NavigationModule({ permissions }: { permissions: string[
   async function requestPage(id: number): Promise<PageRecord> {
     const response = await fetch(`/api/admin/pages/${id}`, { cache: "no-store" });
     const payload = await response.json();
-    if (!response.ok) throw new Error(payload.message ?? "تعذر تحميل الصفحة الرئيسية.");
+    if (!response.ok) throw new Error(payload.message ?? tr("تعذر تحميل الصفحة الرئيسية."));
     return payload.data as PageRecord;
   }
 
@@ -51,7 +52,7 @@ export default function NavigationModule({ permissions }: { permissions: string[
     try {
       const response = await fetch("/api/admin/pages?q=home&per_page=100", { cache: "no-store" });
       const payload = await response.json();
-      if (!response.ok) throw new Error(payload.message ?? "تعذر تحميل الصفحة الرئيسية.");
+      if (!response.ok) throw new Error(payload.message ?? tr("تعذر تحميل الصفحة الرئيسية."));
       const records = Array.isArray(payload.data) ? payload.data as PageRecord[] : [];
       const draft = records.find((item) => item.status === "draft" && (item.slug === "home" || item.publish_slug === "home"));
       const published = records.find((item) => item.slug === "home" && item.status === "published");
@@ -75,9 +76,9 @@ export default function NavigationModule({ permissions }: { permissions: string[
     try {
       const response = await fetch(`/api/admin/pages/${publishedPage.id}/create-draft`, { method: "POST" });
       const payload = await response.json();
-      if (!response.ok) throw new Error(payload.message ?? "تعذر إنشاء مسودة للقوائم.");
+      if (!response.ok) throw new Error(payload.message ?? tr("تعذر إنشاء مسودة للقوائم."));
       hydrate(payload.data as PageRecord);
-      setNotice("تم إنشاء نسخة مسودة. القائمة المنشورة لم تتغير.");
+      setNotice(tr("تم إنشاء نسخة مسودة. القائمة المنشورة لم تتغير."));
     } catch (cause) {
       setNotice(cause instanceof Error ? cause.message : "تعذر إنشاء المسودة.");
     } finally {
@@ -103,11 +104,11 @@ export default function NavigationModule({ permissions }: { permissions: string[
         })
       });
       const payload = await response.json();
-      if (!response.ok) throw new Error(payload.message ?? "تعذر إنشاء الصفحة الرئيسية.");
+      if (!response.ok) throw new Error(payload.message ?? tr("تعذر إنشاء الصفحة الرئيسية."));
       hydrate(payload.data as PageRecord);
-      setNotice("تم إنشاء الصفحة الرئيسية كمسودة.");
+      setNotice(tr("تم إنشاء الصفحة الرئيسية كمسودة."));
     } catch (cause) {
-      setNotice(cause instanceof Error ? cause.message : "تعذر إنشاء الصفحة.");
+      setNotice(cause instanceof Error ? cause.message : tr("تعذر إنشاء الصفحة."));
     } finally {
       setSaving(false);
     }
@@ -133,11 +134,11 @@ export default function NavigationModule({ permissions }: { permissions: string[
         })
       });
       const payload = await response.json();
-      if (!response.ok) throw new Error(payload.message ?? "تعذر حفظ القوائم.");
+      if (!response.ok) throw new Error(payload.message ?? tr("تعذر حفظ القوائم."));
       hydrate(payload.data as PageRecord);
-      setNotice("تم حفظ القوائم والتذييل باللغتين وتسجيل إصدار جديد.");
+      setNotice(tr("تم حفظ القوائم والتذييل باللغتين وتسجيل إصدار جديد."));
     } catch (cause) {
-      setNotice(cause instanceof Error ? cause.message : "تعذر حفظ التغييرات.");
+      setNotice(cause instanceof Error ? cause.message : tr("تعذر حفظ التغييرات."));
     } finally {
       setSaving(false);
     }
@@ -158,19 +159,19 @@ export default function NavigationModule({ permissions }: { permissions: string[
     setter((items) => items.filter((_, i) => i !== index));
   }
 
-  if (loading) return <div className="nav-editor-empty">جارٍ تحميل إعدادات القوائم...</div>;
+  if (loading) return <div className="nav-editor-empty">{tr("جارٍ تحميل إعدادات القوائم...")}</div>;
 
   return <section className="nav-editor">
-    <header className="nav-editor-header"><div><span className="step-tag">NAVIGATION & FOOTER</span><h2>القوائم والتذييل</h2><p>حرّر روابط التنقل ومحتوى التذييل بالعربية والإنجليزية في الشاشة نفسها.</p></div><span className={page?.status === "draft" ? "draft-status" : "page-list-status"}>{page?.status === "draft" ? "مسودة قابلة للتحرير" : page?.status ?? "غير منشور"}</span></header>
+    <header className="nav-editor-header"><div><span className="step-tag">NAVIGATION & FOOTER</span><h2>القوائم والتذييل</h2><p>{tr("حرّر روابط التنقل ومحتوى التذييل بالعربية والإنجليزية في الشاشة نفسها.")}</p></div><span className={page?.status === "draft" ? "draft-status" : "page-list-status"}>{page?.status === "draft" ? tr("مسودة قابلة للتحرير") : page?.status ?? tr("غير منشور")}</span></header>
     {notice && <p className="nav-editor-notice" role="status">{notice}</p>}
-    {!page && publishedPage && <div className="nav-editor-empty"><p>توجد نسخة منشورة. أنشئ مسودة مستقلة لتعديل القائمة دون التأثير على الموقع الحالي.</p><button className="gold-button" disabled={!canCreate || saving} onClick={createDraft}>إنشاء مسودة من المنشور</button></div>}
-    {!page && !publishedPage && <div className="nav-editor-empty"><p>لم يتم إنشاء الصفحة الرئيسية بعد.</p><button className="gold-button" disabled={!canCreate || saving} onClick={createHome}>إنشاء الصفحة الرئيسية</button></div>}
+    {!page && publishedPage && <div className="nav-editor-empty"><p>{tr("توجد نسخة منشورة. أنشئ مسودة مستقلة لتعديل القائمة دون التأثير على الموقع الحالي.")}</p><button className="gold-button" disabled={!canCreate || saving} onClick={createDraft}>{tr("إنشاء مسودة من المنشور")}</button></div>}
+    {!page && !publishedPage && <div className="nav-editor-empty"><p>{tr("لم يتم إنشاء الصفحة الرئيسية بعد.")}</p><button className="gold-button" disabled={!canCreate || saving} onClick={createHome}>{tr("إنشاء الصفحة الرئيسية")}</button></div>}
     {page && <>
       <div className="nav-editor-paired">
-        <section className="nav-editor-language" dir="rtl"><h3>القائمة العربية</h3><p>اتجاه النص والروابط من اليمين إلى اليسار.</p>{arItems.map((item,index)=><div className="nav-editor-row" key={index}><input value={item.label} onChange={(e)=>updateItem("ar",index,"label",e.target.value)} placeholder="اسم الرابط"/><input dir="ltr" value={item.href} onChange={(e)=>updateItem("ar",index,"href",e.target.value)} placeholder="/sa/ar/services"/><button onClick={()=>removeItem("ar",index)} aria-label="حذف الرابط">×</button></div>)}<button className="outline-button" onClick={()=>addItem("ar")}>＋ إضافة رابط</button><label className="nav-editor-footer">نص التذييل<textarea rows={3} value={arFooter} onChange={(e)=>setArFooter(e.target.value)}/></label></section>
+        <section className="nav-editor-language" dir="rtl"><h3>{tr("القائمة العربية")}</h3><p>{tr("اتجاه النص والروابط من اليمين إلى اليسار.")}</p>{arItems.map((item,index)=><div className="nav-editor-row" key={index}><input value={item.label} onChange={(e)=>updateItem("ar",index,"label",e.target.value)} placeholder={tr("اسم الرابط")}/><input dir="ltr" value={item.href} onChange={(e)=>updateItem("ar",index,"href",e.target.value)} placeholder="/sa/ar/services"/><button onClick={()=>removeItem("ar",index)} aria-label={tr("حذف الرابط")}>×</button></div>)}<button className="outline-button" onClick={()=>addItem("ar")}>{tr("＋ إضافة رابط")}</button><label className="nav-editor-footer">{tr("نص التذييل")}<textarea rows={3} value={arFooter} onChange={(e)=>setArFooter(e.target.value)}/></label></section>
         <section className="nav-editor-language" dir="ltr"><h3>English Navigation</h3><p>English labels and left-to-right URLs.</p>{enItems.map((item,index)=><div className="nav-editor-row" key={index}><input value={item.label} onChange={(e)=>updateItem("en",index,"label",e.target.value)} placeholder="Link label"/><input dir="ltr" value={item.href} onChange={(e)=>updateItem("en",index,"href",e.target.value)} placeholder="/sa/en/services"/><button onClick={()=>removeItem("en",index)} aria-label="Remove link">×</button></div>)}<button className="outline-button" onClick={()=>addItem("en")}>＋ Add link</button><label className="nav-editor-footer">Footer text<textarea rows={3} value={enFooter} onChange={(e)=>setEnFooter(e.target.value)}/></label></section>
       </div>
-      <div className="nav-editor-actions"><span>الحفظ يتم في مسودة الصفحة الرئيسية. لن يظهر التعديل قبل اعتمادها ونشرها.</span><button className="gold-button" disabled={!canUpdate || saving || page.status !== "draft"} onClick={save}>{saving ? "جارٍ الحفظ..." : "حفظ القوائم والتذييل"}</button></div>
+      <div className="nav-editor-actions"><span>{tr("الحفظ يتم في مسودة الصفحة الرئيسية. لن يظهر التعديل قبل اعتمادها ونشرها.")}</span><button className="gold-button" disabled={!canUpdate || saving || page.status !== "draft"} onClick={save}>{saving ? "جارٍ الحفظ..." : tr("حفظ القوائم والتذييل")}</button></div>
     </>}
   </section>;
 }
