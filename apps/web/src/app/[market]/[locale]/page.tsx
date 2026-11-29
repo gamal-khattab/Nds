@@ -185,7 +185,7 @@ export default async function LocalizedHomePage({ params }: PageProps) {
       <footer className={home.footer}>
         <div className={home.footerTop}>
           <div>
-            <a className={home.logo} href={base}>{site.brand_name ?? "NDS"}<span>.</span></a>
+            <a className={home.brand} href={isArabic ? "/" : "/en"} aria-label={site.brand_name ?? "NDS Technology"}><img src="/images/nds-logo.png" alt={site.brand_name ?? "NDS Technology"} width="180" height="60" /></a>
             <div className={home.footerContacts}>
               {settings?.contact_email && <a href={`mailto:${settings.contact_email}`}>{settings.contact_email}</a>}
               {settings?.contact_phone && <a href={`tel:${settings.contact_phone.replace(/[^+\d]/g, "")}`} dir="ltr">{settings.contact_phone}</a>}
