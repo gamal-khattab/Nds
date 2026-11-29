@@ -17,7 +17,7 @@ import { About, Compliance, Faq, ImpactNumbers, MobileApps, Offices, Stories } f
 import ContactForm from "./contact-form";
 import HeroGlobe from "./hero-globe";
 import WhyNds from "./why-nds";
-import ErpDemo from "./erp-demo";
+import ErpShowcase from "./erp-showcase";
 import { getHomeAlternates, organizationJsonLd } from "@/lib/seo";
 
 type RouteParams = {
@@ -154,7 +154,7 @@ export default async function LocalizedHomePage({ params }: PageProps) {
       {site.body_content && <section className={styles.detailBody}>{site.body_content}</section>}
       <ImpactNumbers locale={locale} />
       <About locale={locale} />
-      <ErpDemo market={market} locale={locale} />
+      <ErpShowcase market={market} locale={locale} />
       <SolutionsGrid market={market} locale={locale} />
       <ContentSection id="services" title={isArabic ? "خدماتنا وحلولنا" : "Services & Solutions"} items={services} market={market} locale={locale} collection="services" />
       <WhyNds locale={locale} />
