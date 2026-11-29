@@ -142,7 +142,7 @@ export default function PublishingModule({ permissions }: { permissions: string[
 
   return <section className="publishing-module">
     <header className="publishing-head">
-      <div><span className="step-tag">PUBLISHING WORKFLOW</span><h2>النشر والإصدارات</h2><p>{tr("متابعة دورة المحتوى من المسودة إلى النشر، مع سجل الإصدارات ومواعيد النشر.")}</p></div>
+      <div><span className="step-tag">PUBLISHING WORKFLOW</span><h2>{tr("النشر والإصدارات")}</h2><p>{tr("متابعة دورة المحتوى من المسودة إلى النشر، مع سجل الإصدارات ومواعيد النشر.")}</p></div>
       <button className="outline-button" onClick={() => void loadPages()} disabled={loading}>{tr("تحديث القائمة ↻")}</button>
     </header>
     {notice && <p className="publishing-notice" role="status">{notice}</p>}
@@ -181,7 +181,7 @@ export default function PublishingModule({ permissions }: { permissions: string[
           </div>
           <div className="publishing-revisions-head"><h4>{tr("سجل الإصدارات")}</h4><span>{revisions.length} {tr("إصدار")}</span></div>
           {revisions.length === 0 ? <p className="publishing-empty">{tr("لا توجد إصدارات مسجلة أو لم يتم تحميلها.")}</p> : <div className="publishing-revisions">
-            {revisions.map((revision) => <article key={revision.id}><div><strong>{tr("الإصدار")} {revision.version}</strong><span className={`publishing-status status-${revision.status}`}>{statusLabels[revision.status] ?? revision.status}</span></div><small>{new Date(revision.created_at).toLocaleString("ar-EG")}</small><details><summary>{tr("عرض بيانات النسخة")}</summary><pre>{JSON.stringify(revision.snapshot, null, 2)}</pre></details>{selected.status === "published" && canCreate && <button className="outline-button" disabled={busy} onClick={() => void restoreRevision(revision)}>استعادة كمسودة جديدة</button>}</article>)}
+            {revisions.map((revision) => <article key={revision.id}><div><strong>{tr("الإصدار")} {revision.version}</strong><span className={`publishing-status status-${revision.status}`}>{statusLabels[revision.status] ?? revision.status}</span></div><small>{new Date(revision.created_at).toLocaleString("ar-EG")}</small><details><summary>{tr("عرض بيانات النسخة")}</summary><pre>{JSON.stringify(revision.snapshot, null, 2)}</pre></details>{selected.status === "published" && canCreate && <button className="outline-button" disabled={busy} onClick={() => void restoreRevision(revision)}>{tr("استعادة كمسودة جديدة")}</button>}</article>)}
           </div>}
         </>}
       </div>

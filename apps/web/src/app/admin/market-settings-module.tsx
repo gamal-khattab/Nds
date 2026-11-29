@@ -80,10 +80,10 @@ export default function MarketSettingsModule({ permissions }: { permissions: str
   }
 
   return <section className="market-settings">
-    <header className="market-settings-head"><div><span className="step-tag">MARKET CONFIGURATION</span><h2>الأسواق واللغات</h2><p>{tr("إعداد هوية الشركة وبيانات التواصل بشكل مستقل لكل سوق ولكل لغة.")}</p></div><span className="market-settings-status">{tr("إعدادات مستقلة")}</span></header>
+    <header className="market-settings-head"><div><span className="step-tag">MARKET CONFIGURATION</span><h2>{tr("الأسواق واللغات")}</h2><p>{tr("إعداد هوية الشركة وبيانات التواصل بشكل مستقل لكل سوق ولكل لغة.")}</p></div><span className="market-settings-status">{tr("إعدادات مستقلة")}</span></header>
     <div className="market-settings-selectors">
-      <label>{tr("السوق")}<select value={market} onChange={(e)=>setMarket(e.target.value as Market)}><option value="sa">السعودية — Saudi Arabia</option><option value="eg">مصر — Egypt</option></select></label>
-      <label>{tr("لغة المحتوى")}<select value={locale} onChange={(e)=>setLocale(e.target.value as Locale)}><option value="ar">العربية — RTL</option><option value="en">English — LTR</option></select></label>
+      <label>{tr("السوق")}<select value={market} onChange={(e)=>setMarket(e.target.value as Market)}><option value="sa">{tr("السعودية — Saudi Arabia")}</option><option value="eg">{tr("مصر — Egypt")}</option></select></label>
+      <label>{tr("لغة المحتوى")}<select value={locale} onChange={(e)=>setLocale(e.target.value as Locale)}><option value="ar">{tr("العربية — RTL")}</option><option value="en">English — LTR</option></select></label>
     </div>
     {notice && <p className="market-settings-notice" role="status">{notice}</p>}
     {loading ? <p className="market-settings-empty">{tr("جارٍ تحميل الإعدادات...")}</p> : <div className="market-settings-card">
@@ -97,7 +97,7 @@ export default function MarketSettingsModule({ permissions }: { permissions: str
         <label>LinkedIn URL<input dir="ltr" type="url" value={settings.linkedin_url} onChange={(e)=>update("linkedin_url",e.target.value)} /></label>
         <label>Instagram URL<input dir="ltr" type="url" value={settings.instagram_url} onChange={(e)=>update("instagram_url",e.target.value)} /></label>
       </div>
-      <div className="market-settings-footer"><span>{tr("المحدد حاليًا:")} {market.toUpperCase()} / {locale.toUpperCase()}</span><button className="gold-button" onClick={save} disabled={!canManage || saving}>{saving ? "جارٍ الحفظ..." : tr("حفظ إعدادات السوق")}</button></div>
+      <div className="market-settings-footer"><span>{tr("المحدد حاليًا:")} {market.toUpperCase()} / {locale.toUpperCase()}</span><button className="gold-button" onClick={save} disabled={!canManage || saving}>{saving ? tr("جارٍ الحفظ...") : tr("حفظ إعدادات السوق")}</button></div>
       {!canManage && <small className="market-settings-hint">{tr("تحتاج إلى صلاحية settings.manage لتعديل هذه البيانات.")}</small>}
     </div>}
   </section>;

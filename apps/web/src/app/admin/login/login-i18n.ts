@@ -40,3 +40,16 @@ export const loginText = {
     errServer: "Could not reach the server. Please try again shortly."
   }
 } as const;
+
+const apiMessagesEn: Record<string, string> = {
+  "أدخل البريد الإلكتروني وكلمة المرور.": "Enter your email and password.",
+  "رمز التحقق غير صحيح.": "The verification code is incorrect.",
+  "أدخل رمز التحقق من تطبيق المصادقة.": "Enter the verification code from your authenticator app.",
+  "بيانات الدخول غير صحيحة.": "The sign-in details are incorrect.",
+  "تعذر تسجيل الدخول حاليًا.": "Sign-in is not available right now."
+};
+
+/** The API route answers in Arabic; show the English text when the page is English. */
+export function localizeApiMessage(locale: LoginLocale, message?: string): string | undefined {
+  return locale === "en" && message ? apiMessagesEn[message] ?? message : message;
+}

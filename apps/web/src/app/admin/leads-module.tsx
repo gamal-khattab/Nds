@@ -84,7 +84,7 @@ export default function LeadsModule({ canManage }: { canManage: boolean }) {
       <div className="leads-toolbar">
         <input value={search} onChange={(event) => setSearch(event.target.value)} placeholder={tr("ابحث بالاسم أو البريد أو الشركة")} aria-label={tr("البحث في العملاء المحتملين")} />
         <select value={market} onChange={(event) => setMarket(event.target.value)} aria-label={tr("فلترة السوق")}>
-          <option value="">{tr("كل الأسواق")}</option><option value="sa">السعودية</option><option value="eg">مصر</option>
+          <option value="">{tr("كل الأسواق")}</option><option value="sa">{tr("السعودية")}</option><option value="eg">{tr("مصر")}</option>
         </select>
         <select value={status} onChange={(event) => setStatus(event.target.value)} aria-label={tr("فلترة الحالة")}>
           <option value="">{tr("كل الحالات")}</option>

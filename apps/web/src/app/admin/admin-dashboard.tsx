@@ -232,7 +232,7 @@ export default function AdminDashboard({ userName, permissions, initialLocale = 
       }
       setSavedPageId(result.data.id);
       setPageStatus(result.data.status);
-      setNotice(`${tr("تم حفظ المسودة بنجاح. رقم الصفحة:")} ${result.data.id} · تم تسجيل إصدار جديد.`);
+      setNotice(`${tr("تم حفظ المسودة بنجاح. رقم الصفحة:")} ${result.data.id} ${tr("· تم تسجيل إصدار جديد.")}`);
       await refreshPages();
     } catch {
       setNotice(tr("تعذر الاتصال بخدمة الحفظ. حاول مرة أخرى."));
@@ -416,7 +416,7 @@ export default function AdminDashboard({ userName, permissions, initialLocale = 
                   {pagesList.map((page) => (
                     <button key={page.id} className={`page-list-row ${savedPageId === page.id ? "selected" : ""}`} onClick={() => loadPage(page.id)}>
                       <span className="page-list-main"><strong>{page.translations.find((item) => item.locale === "ar")?.title ?? page.slug}</strong><small dir="ltr">{page.slug} · {page.market_scope.join(" / ")}</small></span>
-                      <span className={`page-list-status status-${page.status}`}>{({ draft: "مسودة", in_review: "قيد المراجعة", approved: "معتمد", scheduled: tr("مجدول"), published: "منشور", archived: tr("مؤرشف") } as Record<string, string>)[page.status] ?? page.status}</span>
+                      <span className={`page-list-status status-${page.status}`}>{({ draft: tr("مسودة"), in_review: tr("قيد المراجعة"), approved: tr("معتمد"), scheduled: tr("مجدول"), published: tr("منشور"), archived: tr("مؤرشف") } as Record<string, string>)[page.status] ?? page.status}</span>
                       <span className="page-list-open">{tr("فتح ←")}</span>
                     </button>
                   ))}
@@ -425,7 +425,7 @@ export default function AdminDashboard({ userName, permissions, initialLocale = 
             </div>
             <div className="editor-layout">
               <div className="editor-main-card">
-                <div className="card-heading"><div><span className="step-tag">CONTENT EDITOR</span><h2>{tr("محرر المحتوى ثنائي اللغة")}</h2><p>{tr("أدخل الترجمتين العربية والإنجليزية بالتوازي دون التنقل بين تبويبات.")}</p></div><span className="draft-status"><i /> {({ draft: "مسودة", in_review: "قيد المراجعة", approved: "معتمد", scheduled: tr("مجدول"), published: "منشور", archived: tr("مؤرشف") } as Record<string, string>)[pageStatus] ?? pageStatus}</span></div>
+                <div className="card-heading"><div><span className="step-tag">CONTENT EDITOR</span><h2>{tr("محرر المحتوى ثنائي اللغة")}</h2><p>{tr("أدخل الترجمتين العربية والإنجليزية بالتوازي دون التنقل بين تبويبات.")}</p></div><span className="draft-status"><i /> {({ draft: tr("مسودة"), in_review: tr("قيد المراجعة"), approved: tr("معتمد"), scheduled: tr("مجدول"), published: tr("منشور"), archived: tr("مؤرشف") } as Record<string, string>)[pageStatus] ?? pageStatus}</span></div>
                 <div className="editor-toolbar"><div className="field-label">{tr("محتوى الصفحة")} <span className="required">*</span></div><label className="slug-field">{tr("رابط الصفحة")}<input value={slug} onChange={(event) => setSlug(event.target.value)} dir="ltr" placeholder="page-slug" /></label><div className="toolbar-meta">{savedPageId ? `${tr("مسودة محفوظة")} #${savedPageId}` : tr("لم يتم الحفظ بعد")}</div></div>
                 <div className="translation-grid">
                   <TranslationPanel locale="ar" title="العربية" subtitle="Arabic content" direction="rtl" valueTitle={arabicTitle} valueSummary={arabicSummary} onTitle={setArabicTitle} onSummary={setArabicSummary} />
@@ -451,7 +451,7 @@ export default function AdminDashboard({ userName, permissions, initialLocale = 
               </div>
               <aside className="editor-aside">
                 <div className="side-card"><div className="side-card-title"><h3>{tr("حالة الترجمة")}</h3><span className="live-dot">● LIVE</span></div><TranslationStatus locale="ar" title={arabicTitle} summary={arabicSummary} /><TranslationStatus locale="en" title={englishTitle} summary={englishSummary} /><div className="translation-note">{tr("يتم تقييم اكتمال كل لغة بشكل مستقل. لا يمكن نشر الصفحة قبل اكتمال العنوان والوصف باللغتين.")}</div></div>
-                <div className="side-card"><h3>{tr("نطاق النشر")}</h3><label className="check-row"><input type="checkbox" checked={marketScope.includes("sa")} onChange={(event) => setMarketScope((current) => event.target.checked ? [...current, "sa"] : current.filter((market) => market !== "sa"))} /> <span><strong>السعودية</strong><small>Saudi Arabia</small></span></label><label className="check-row"><input type="checkbox" checked={marketScope.includes("eg")} onChange={(event) => setMarketScope((current) => event.target.checked ? [...current, "eg"] : current.filter((market) => market !== "eg"))} /> <span><strong>مصر</strong><small>Egypt</small></span></label><div className="side-divider" /><div className="field-label">{tr("نوع الصفحة")}</div><select value={pageType} onChange={(event) => setPageType(event.target.value)}><option value="landing">{tr("صفحة هبوط")}</option><option value="page">{tr("صفحة قياسية")}</option><option value="about">{tr("من نحن")}</option></select></div>
+                <div className="side-card"><h3>{tr("نطاق النشر")}</h3><label className="check-row"><input type="checkbox" checked={marketScope.includes("sa")} onChange={(event) => setMarketScope((current) => event.target.checked ? [...current, "sa"] : current.filter((market) => market !== "sa"))} /> <span><strong>{tr("السعودية")}</strong><small>{locale === "ar" ? "Saudi Arabia" : "SA"}</small></span></label><label className="check-row"><input type="checkbox" checked={marketScope.includes("eg")} onChange={(event) => setMarketScope((current) => event.target.checked ? [...current, "eg"] : current.filter((market) => market !== "eg"))} /> <span><strong>{tr("مصر")}</strong><small>{locale === "ar" ? "Egypt" : "EG"}</small></span></label><div className="side-divider" /><div className="field-label">{tr("نوع الصفحة")}</div><select value={pageType} onChange={(event) => setPageType(event.target.value)}><option value="landing">{tr("صفحة هبوط")}</option><option value="page">{tr("صفحة قياسية")}</option><option value="about">{tr("من نحن")}</option></select></div>
                 <div className="side-card"><h3>{tr("سير العمل")}</h3>{workflowSteps.map((step, index) => <div className={`workflow-step ${pageStatus === step.status ? "current" : ""}`} key={step.status}><i>{index + 1}</i><span><strong>{step.label}</strong><small>{step.hint}</small></span>{pageStatus === step.status && <b>{tr("الحالة الحالية")}</b>}</div>)}</div></aside>
             </div>
             </>

@@ -352,5 +352,16 @@
  "تم حفظ المسودة بنجاح. رقم الصفحة:": "The draft was saved successfully. Page ID:",
  "مسودة محفوظة": "Saved draft",
  "السعودية فقط": "Saudi Arabia only",
- "مصر فقط": "Egypt only"
+ "مصر فقط": "Egypt only",
+ "السعودية": "Saudi Arabia",
+ "مصر": "Egypt",
+ "السعودية — Saudi Arabia": "Saudi Arabia",
+ "مصر — Egypt": "Egypt",
+ "العربية — RTL": "Arabic — RTL",
+ "الأسواق واللغات": "Markets and languages",
+ "القوائم والتذييل": "Menus and footer",
+ "النشر والإصدارات": "Publishing and revisions",
+ "أمان الحساب": "Account security",
+ "المستخدمون والصلاحيات": "Users and permissions",
+ "جارٍ التحميل...": "Loading..."
 }

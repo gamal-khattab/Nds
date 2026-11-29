@@ -268,7 +268,7 @@ export default function ContentModule({ kind, label, permissions }: { kind: Cont
       <div className="content-module-grid">
         <div className="content-list-card">
           <h3>{tr("السجلات الحالية")}</h3>
-          {loading ? <p className="content-empty">جارٍ التحميل...</p> : items.length === 0 ? <p className="content-empty">{tr("لا توجد سجلات في هذا القسم بعد.")}</p> : items.map((item) => (
+          {loading ? <p className="content-empty">{tr("جارٍ التحميل...")}</p> : items.length === 0 ? <p className="content-empty">{tr("لا توجد سجلات في هذا القسم بعد.")}</p> : items.map((item) => (
             <button key={item.id} className={`content-list-row ${entryId === item.id ? "selected" : ""}`} onClick={() => openEntry(item.id)}>
               <span><strong>{item.translations.find((translation) => translation.locale === "ar")?.title ?? item.slug}</strong><small dir="ltr">{item.slug}</small></span>
               <i className={`content-status status-${item.status}`}>{statusLabels[item.status]}</i>
@@ -279,15 +279,15 @@ export default function ContentModule({ kind, label, permissions }: { kind: Cont
           <div className="content-editor-head"><div><h3>{entryId ? tr("تحرير السجل") : tr("سجل جديد")}</h3><p>{tr("أدخل المحتوى العربي والإنجليزي معًا.")}</p></div><span className="content-status status-draft">{statusLabels[status]}</span></div>
           <label className="content-slug">{tr("الرابط")} <input value={slug} onChange={(event) => setSlug(event.target.value)} dir="ltr" placeholder="content-slug" /></label>
           <div className="content-market">
-            <label><input type="checkbox" checked={marketScope.includes("sa")} onChange={(event) => setMarketScope((current) => event.target.checked ? [...current, "sa"] : current.filter((item) => item !== "sa"))} /> السعودية</label>
-            <label><input type="checkbox" checked={marketScope.includes("eg")} onChange={(event) => setMarketScope((current) => event.target.checked ? [...current, "eg"] : current.filter((item) => item !== "eg"))} /> مصر</label>
+            <label><input type="checkbox" checked={marketScope.includes("sa")} onChange={(event) => setMarketScope((current) => event.target.checked ? [...current, "sa"] : current.filter((item) => item !== "sa"))} /> {tr("السعودية")}</label>
+            <label><input type="checkbox" checked={marketScope.includes("eg")} onChange={(event) => setMarketScope((current) => event.target.checked ? [...current, "eg"] : current.filter((item) => item !== "eg"))} /> {tr("مصر")}</label>
           </div>
           <div className="content-translation-grid">
             <div dir="rtl"><h4>العربية</h4><label>{tr("العنوان")}<input value={arabicTitle} onChange={(event) => setArabicTitle(event.target.value)} /></label><label>{tr("الوصف")}<textarea rows={4} value={arabicSummary} onChange={(event) => setArabicSummary(event.target.value)} /></label></div>
             <div dir="ltr"><h4>English</h4><label>Title<input value={englishTitle} onChange={(event) => setEnglishTitle(event.target.value)} /></label><label>Summary<textarea rows={4} value={englishSummary} onChange={(event) => setEnglishSummary(event.target.value)} /></label></div>
           </div>
           <div className="content-translation-grid">
-            <div dir="rtl"><label>المحتوى التفصيلي<textarea rows={7} value={bodyValue(arabicBody, "content")} onChange={(event) => setArabicBody((current) => ({ ...current, content: event.target.value }))} placeholder={tr("اكتب محتوى السجل باللغة العربية...")} /></label></div>
+            <div dir="rtl"><label>{tr("المحتوى التفصيلي")}<textarea rows={7} value={bodyValue(arabicBody, "content")} onChange={(event) => setArabicBody((current) => ({ ...current, content: event.target.value }))} placeholder={tr("اكتب محتوى السجل باللغة العربية...")} /></label></div>
             <div dir="ltr"><label>Detailed content<textarea rows={7} value={bodyValue(englishBody, "content")} onChange={(event) => setEnglishBody((current) => ({ ...current, content: event.target.value }))} placeholder="Write the full content in English..." /></label></div>
           </div>
           {contentSections[kind].map((section) => (
@@ -299,7 +299,7 @@ export default function ContentModule({ kind, label, permissions }: { kind: Cont
           <FeaturedImageField key={entryId ?? "new"} value={image} onChange={setImage} editable={status === "draft" && (entryId ? canUpdate : canCreate)} canBrowse={permissions.includes("media.view")} />
           {notice && <p className="content-notice" role="status">{notice}</p>}
           <div className="content-actions">
-            <button className="gold-button" onClick={save} disabled={saving || !canCreate && !entryId || Boolean(entryId && (!canUpdate || status !== "draft"))}>{saving ? "جارٍ الحفظ..." : tr("حفظ المسودة")}</button>
+            <button className="gold-button" onClick={save} disabled={saving || !canCreate && !entryId || Boolean(entryId && (!canUpdate || status !== "draft"))}>{saving ? tr("جارٍ الحفظ...") : tr("حفظ المسودة")}</button>
             {entryId && status === "draft" && canSubmit && <button className="outline-button" onClick={() => workflow("submit-review")} disabled={saving}>{tr("إرسال للمراجعة")}</button>}
             {entryId && status === "in_review" && canApprove && <button className="outline-button" onClick={() => workflow("approve")} disabled={saving}>{tr("اعتماد")}</button>}
             {entryId && (status === "in_review" || status === "approved") && canApprove && <button className="outline-button" onClick={() => workflow("return-to-draft")} disabled={saving}>{tr("إرجاع إلى مسودة")}</button>}
@@ -313,7 +313,7 @@ export default function ContentModule({ kind, label, permissions }: { kind: Cont
         {entryId && (
           <section className="content-revision-history" aria-label={tr("سجل إصدارات المحتوى")}>
             <div className="content-editor-head"><div><h3>{tr("سجل الإصدارات")}</h3><p>{tr("نسخ محفوظة تلقائيًا عند الحفظ وتغيير حالة النشر.")}</p></div><span>{revisions.length} {tr("إصدار")}</span></div>
-            {revisionsLoading ? <p className="content-empty">جارٍ تحميل السجل...</p> : revisions.length === 0 ? <p className="content-empty">{tr("لا توجد إصدارات مسجلة.")}</p> : (
+            {revisionsLoading ? <p className="content-empty">{tr("جارٍ تحميل السجل...")}</p> : revisions.length === 0 ? <p className="content-empty">{tr("لا توجد إصدارات مسجلة.")}</p> : (
               <ol>
                 {revisions.map((revision) => (
                   <li key={revision.id}>

@@ -1,7 +1,7 @@
 "use client";
 
 import { FormEvent, useState } from "react";
-import { loginText, type LoginLocale } from "./login-i18n";
+import { loginText, localizeApiMessage, type LoginLocale } from "./login-i18n";
 import styles from "./login.module.css";
 
 export default function LoginForm({ locale }: { locale: LoginLocale }) {
@@ -27,7 +27,7 @@ export default function LoginForm({ locale }: { locale: LoginLocale }) {
       const payload = await response.json();
       if (!response.ok) {
         if (payload.mfaRequired) setNeedsOtp(true);
-        setError(payload.message ?? t.errLogin);
+        setError(localizeApiMessage(locale, payload.message) ?? t.errLogin);
         return;
       }
       window.location.assign("/admin");
