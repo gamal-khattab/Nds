@@ -30,7 +30,7 @@ export default function HomeHeader({ market, locale, brand, navigation }: { mark
         </button></div>
         <nav id="home-nav" className={styles.nav} aria-label={isArabic ? "التنقل الرئيسي" : "Main navigation"}>
           {links.map((item) => <a href={item.href} key={item.href} onClick={() => setOpen(false)}>{item.label}</a>)}
-          <a className={styles.language} href={`/${market}/${isArabic ? "en" : "ar"}`} lang={isArabic ? "en" : "ar"}>{isArabic ? "English" : "العربية"}</a>
+          <a className={styles.language} href={`/${market}/${isArabic ? "en" : "ar"}`} lang={isArabic ? "en" : "ar"} aria-label={isArabic ? "English" : "العربية"} title={isArabic ? "English" : "العربية"}><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18" /></svg><span>{isArabic ? "EN" : "ع"}</span></a>
           <a className={styles.headerCta} href={`/${market}/${locale}/request-proposal`}>{isArabic ? "ابدأ مشروعك" : "Start a project"}</a>
         </nav>
       </div>
