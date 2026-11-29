@@ -22,3 +22,6 @@ a { color: inherit; text-decoration: none; }
   html { -webkit-tap-highlight-color: transparent; }
   body:has([data-mobile-nav]) main > footer { padding-bottom: calc(112px + env(safe-area-inset-bottom)); }
 }
+
+/* arabic-letter-spacing */
+[dir="rtl"] :not([dir="ltr"], [dir="ltr"] *) { letter-spacing: 0 !important; }

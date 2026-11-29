@@ -296,3 +296,7 @@
 .header { background: #071a33e8; backdrop-filter: blur(14px); box-shadow: 0 8px 30px #0004; }
 .headerRow { max-width: none; }
 .nav a.language { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+
+/* Arabic joins letters: any letter-spacing breaks the shaping */
+[dir="rtl"] .hero h1, [dir="rtl"] .kicker, [dir="rtl"] .badge, [dir="rtl"] .ticker li,
+.hero h1:lang(ar), .kicker:lang(ar), .badge:lang(ar), .ticker li:lang(ar) { letter-spacing: 0; }
