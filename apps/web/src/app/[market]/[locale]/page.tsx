@@ -26,6 +26,8 @@ import "./nds-fx.css";
 import HeroStage from "./hero-stage";
 import HeroRotator from "./hero-rotator";
 import SectionFx from "./section-fx";
+import SectionFx2 from "./section-fx2";
+import "./nds-v7.css";
 import WhyNds from "./why-nds";
 import ErpShowcase from "./erp-showcase";
 import { getHomeAlternates, organizationJsonLd } from "@/lib/seo";
@@ -214,6 +216,7 @@ export default async function LocalizedHomePage({ params }: PageProps) {
       <Tilt3D />
       <SiteFx />
       <SectionFx />
+      <SectionFx2 locale={locale} />
     </main>
   );
 }

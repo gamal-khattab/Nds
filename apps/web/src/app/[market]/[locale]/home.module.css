@@ -458,3 +458,66 @@
 :global(html[data-theme="dark"]) .solutions { background: radial-gradient(60% 40% at 90% 0%, #164e8f33, transparent 70%); }
 :global(html[data-theme="dark"]) .sectorTabs button:not([aria-selected="true"]) { background: #0d213f; border-color: #1f3a5f; }
 :global(html[data-theme="dark"]) .timeline li span { box-shadow: 0 0 0 8px #07142a, 0 16px 28px -12px #164e8f; }
+
+/* ===== v7: sections redesign ===== */
+@keyframes v7Blob { 0%, 100% { translate: 0 0; scale: 1; } 50% { translate: 40px -30px; scale: 1.15; } }
+@keyframes v7Ring { 0% { scale: .7; opacity: .85; } 100% { scale: 1.6; opacity: 0; } }
+@keyframes v7Ping { 0% { box-shadow: 0 0 0 0 #d4af3766; } 100% { box-shadow: 0 0 0 16px #d4af3700; } }
+@keyframes v7Shift { to { background-position: -200% 0; } }
+
+.sectionHead { max-width: 880px; }
+.sectionHead h2 { background: linear-gradient(100deg, #0a2342 30%, #164e8f 68%, #2bb3a9); -webkit-background-clip: text; background-clip: text; color: transparent; padding-bottom: .12em; }
+
+/* الحلول */
+.solutions { position: relative; isolation: isolate; overflow: hidden; }
+.solutions::before, .solutions::after { content: ""; position: absolute; z-index: -1; width: 520px; height: 520px; border-radius: 50%; filter: blur(90px); pointer-events: none; animation: v7Blob 16s ease-in-out infinite; }
+.solutions::before { inset-block-start: -140px; inset-inline-end: -120px; background: #2bb3a926; }
+.solutions::after { inset-block-end: -160px; inset-inline-start: -120px; background: #d4af3730; animation-delay: -6s; }
+.solution svg { animation: v7Ping 3.4s ease-out infinite; }
+.solution:nth-child(even) svg { animation-delay: 1.2s; }
+@media (min-width: 681px) {
+  .solution h3 { min-height: 3em; }
+  .solution .tags { min-height: 1.5em; }
+  .solution > p:not(.tags) { min-height: 5.7em; }
+}
+
+/* القطاعات */
+.sectorBody { position: relative; z-index: 1; }
+.sectorBody > *:not(.sectorNumber) { position: relative; z-index: 1; }
+.sectorNumber { z-index: 0; font-size: clamp(80px, 10vw, 150px); background: linear-gradient(#ffffff2e, #ffffff00); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+.sectorPanel::before { content: ""; position: absolute; inset: -30%; z-index: 0; pointer-events: none; background: radial-gradient(40% 40% at 20% 80%, #d4af3730, transparent 70%), radial-gradient(35% 40% at 85% 20%, #40cfc92e, transparent 70%); animation: v7Blob 14s ease-in-out infinite; }
+.challenges { grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); counter-reset: ch; }
+.challenges li { counter-increment: ch; position: relative; padding-inline-start: 56px; display: flex; align-items: center; min-height: 64px; }
+.challenges li::before { content: counter(ch, decimal-leading-zero); position: absolute; inset-inline-start: 16px; font-size: 15px; font-weight: 900; color: #e6cd7a; }
+
+/* لماذا NDS */
+.why { overflow: hidden; }
+.why::after { content: ""; position: absolute; z-index: -1; inset-inline-start: -10%; bottom: -30%; width: 60%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle, #2bb3a933, transparent 65%); pointer-events: none; animation: v7Blob 18s ease-in-out infinite; }
+.why li { background: linear-gradient(160deg, #ffffff16, #ffffff05); }
+.why li::before { content: ""; position: absolute; inset-inline: 0; top: 0; height: 2px; background: linear-gradient(90deg, transparent, #d4af37, transparent); opacity: .55; transition: opacity .3s; }
+.why li:hover::before { opacity: 1; }
+.why li span { font-size: 44px; filter: drop-shadow(0 0 18px #d4af3755); }
+
+/* رحلة العمل */
+.timeline li span { position: relative; }
+.timeline li span::after { content: ""; position: absolute; inset: -8px; border-radius: 50%; border: 2px solid #d4af37; pointer-events: none; animation: v7Ring 3s ease-out infinite; }
+.timeline li:nth-child(2) span::after { animation-delay: .6s; }
+.timeline li:nth-child(3) span::after { animation-delay: 1.2s; }
+.timeline li:nth-child(4) span::after { animation-delay: 1.8s; }
+.timeline h3 { font-size: 20px; }
+
+/* الختام + الفوتر */
+.marketCards a { position: relative; overflow: hidden; }
+.marketCards a::before { content: ""; position: absolute; inset-inline: 0; top: 0; height: 3px; background: linear-gradient(90deg, #d4af37, #40cfc9); }
+.footer { position: relative; }
+.footer::before { content: ""; position: absolute; inset-inline: 0; top: 0; height: 2px; background: linear-gradient(90deg, transparent, #d4af37, #40cfc9, transparent); background-size: 200% 100%; animation: v7Shift 6s linear infinite; }
+.footerList li { transition: color .2s; }
+.footerList li:hover { color: #fff; }
+
+@media (max-width: 680px) {
+  .solutions::before, .solutions::after, .why::after, .sectorPanel::before { display: none; }
+  .challenges li { padding-inline-start: 50px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .solutions::before, .solutions::after, .why::after, .sectorPanel::before, .solution svg, .timeline li span::after, .footer::before { animation: none; }
+}

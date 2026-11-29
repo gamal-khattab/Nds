@@ -108,3 +108,59 @@
 @media (max-width: 680px) { .impact div { border-inline-end: 0; border-bottom: 1px solid #e2e9f2; } .impact div:last-child { border-bottom: 0; } }
 @media (prefers-reduced-motion: reduce) { .pair article, .rail article { transition: none; } .pair article:hover, .rail article:hover { translate: none; } }
 :global(html[data-theme="dark"]) .impact div { border-color: #1f3a5f; }
+
+/* ===== v7: sections redesign ===== */
+@keyframes v7Float { 50% { translate: 0 -12px; } }
+@keyframes v7Grid { to { background-position: 34px 34px; } }
+
+/* من نحن */
+.pair article { position: relative; overflow: hidden; }
+.pair article::after { content: "”"; position: absolute; inset-inline-end: 20px; top: -8px; font-size: 110px; font-weight: 900; line-height: 1; color: #164e8f14; pointer-events: none; }
+.pair article:last-child::after { color: #ffffff1c; }
+.impact dd { font-size: clamp(34px, 5.4vw, 64px); }
+
+/* قصص النجاح */
+.rail article { min-height: 380px; }
+.rail article::before { animation: v7Grid 14s linear infinite; }
+.rail article::after { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity .3s; background: radial-gradient(320px circle at var(--mx, 70%) var(--my, 0%), #ffffff22, transparent 60%); }
+.rail article:hover::after { opacity: 1; }
+
+/* الامتثال */
+.complianceCard > * { position: relative; }
+.complianceCard::before { content: ""; position: absolute; inset: 0; pointer-events: none; background-image: linear-gradient(#ffffff0d 1px, transparent 1px), linear-gradient(90deg, #ffffff0d 1px, transparent 1px); background-size: 40px 40px; mask-image: radial-gradient(70% 90% at 80% 20%, #000, transparent 75%); -webkit-mask-image: radial-gradient(70% 90% at 80% 20%, #000, transparent 75%); }
+.complianceCard ul { gap: 14px; }
+.complianceCard li { padding: 16px 18px; border: 1px solid #ffffff24; border-radius: 16px; background: #ffffff10; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); transition: translate .25s, background .25s, border-color .25s; }
+.complianceCard li:hover { translate: 0 -3px; background: #ffffff1c; border-color: #d4af3799; }
+@media (min-width: 901px) {
+  .complianceCard { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: clamp(24px, 5vw, 80px); align-items: center; }
+  .complianceCard > p, .complianceCard > h2, .complianceCard > a { grid-column: 1; }
+  .complianceCard > ul { grid-column: 2; grid-row: 1 / span 3; margin: 0; }
+  .complianceCard > a { justify-self: start; }
+}
+
+/* التطبيقات */
+:global([dir="rtl"]) .appsCard > div > p:first-child { text-align: right; }
+:global([dir="ltr"]) .appsCard > div > p:first-child { text-align: left; }
+.phone { position: relative; }
+.phone::before, .phone::after { content: ""; position: absolute; border-radius: 14px; box-shadow: 0 20px 36px -14px #000; animation: v7Float 5s ease-in-out infinite; }
+.phone::before { top: 22%; inset-inline-start: -52px; width: 88px; height: 36px; background: linear-gradient(120deg, #6fe3dc, #2bb3a9); }
+.phone::after { bottom: 16%; inset-inline-end: -48px; width: 76px; height: 34px; background: linear-gradient(120deg, #f2d676, #d4af37); animation-delay: -2.5s; }
+
+/* الأسئلة */
+.faq { counter-reset: q; }
+.faq details { counter-increment: q; }
+.faq summary { justify-content: flex-start; gap: 14px; }
+.faq summary::before { content: counter(q, decimal-leading-zero); flex: none; font-size: 13px; font-weight: 900; color: #d4af37; }
+.faq summary::after { margin-inline-start: auto; }
+.faq details p { font-size: 15px; }
+.faq details[open] { background: linear-gradient(160deg, #fff, #fbf6e6); }
+@media (min-width: 1000px) {
+  .faq { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 22px; align-items: start; }
+  .faq > :first-child { grid-column: 1 / -1; }
+  .faq details { margin: 0; }
+}
+:global(html[data-theme="dark"]) .faq details[open] { background: linear-gradient(160deg, #0d213f, #12294b); }
+
+@media (prefers-reduced-motion: reduce) {
+  .rail article::before, .phone::before, .phone::after { animation: none; }
+}
