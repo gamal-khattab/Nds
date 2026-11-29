@@ -13,6 +13,7 @@ import PublishingModule from "./publishing-module";
 import SecurityModule from "./security-module";
 import { adminText, overviewText, type AdminLocale } from "./admin-i18n";
 import { AdminLocaleProvider } from "./admin-locale";
+import { tr, setAdminLocale } from "./admin-tr";
 
 type PageListItem = { id: number; slug: string; type: string; status: string; market_scope: string[]; translations: Array<{ locale: string; title: string; summary?: string; body?: Record<string, unknown> | null; seo_title?: string | null; seo_description?: string | null }> };
 
@@ -63,6 +64,7 @@ const sectionDescriptions: Record<SectionKey, string> = {
 
 export default function AdminDashboard({ userName, permissions, initialLocale = "ar" }: { userName: string; permissions: string[]; initialLocale?: AdminLocale }) {
   const [locale, setLocale] = useState<AdminLocale>(initialLocale);
+  setAdminLocale(locale);
   const t = adminText[locale];
   const [active, setActive] = useState<SectionKey>("overview");
   const [search, setSearch] = useState("");
@@ -120,12 +122,12 @@ export default function AdminDashboard({ userName, permissions, initialLocale = 
       const response = await fetch("/api/admin/pages?per_page=50");
       const payload = await response.json();
       if (!response.ok) {
-        setPagesError(payload.message ?? "تعذر تحميل قائمة الصفحات.");
+        setPagesError(payload.message ?? tr("تعذر تحميل قائمة الصفحات."));
         return;
       }
       setPagesList(Array.isArray(payload.data) ? payload.data : []);
     } catch {
-      setPagesError("تعذر الاتصال بخدمة الصفحات.");
+      setPagesError(tr("تعذر الاتصال بخدمة الصفحات."));
     } finally {
       setPagesLoading(false);
     }
@@ -137,7 +139,7 @@ export default function AdminDashboard({ userName, permissions, initialLocale = 
       const response = await fetch(`/api/admin/pages/${id}`);
       const payload = await response.json();
       if (!response.ok) {
-        setNotice(payload.message ?? "تعذر تحميل الصفحة.");
+        setNotice(payload.message ?? tr("تعذر تحميل الصفحة."));
         return;
       }
       const record = payload.data as PageListItem;
@@ -161,7 +163,7 @@ export default function AdminDashboard({ userName, permissions, initialLocale = 
       setArabicBodyContent(typeof arabic?.body?.content === "string" ? arabic.body.content : "");
       setEnglishBodyContent(typeof english?.body?.content === "string" ? english.body.content : "");
     } catch {
-      setNotice("تعذر الاتصال بخدمة تحميل الصفحة.");
+      setNotice(tr("تعذر الاتصال بخدمة تحميل الصفحة."));
     }
   }
 
@@ -198,7 +200,7 @@ export default function AdminDashboard({ userName, permissions, initialLocale = 
 
   async function saveDraft() {
     if (!slug.trim() || marketScope.length === 0) {
-      setNotice("أدخل رابط الصفحة وحدد سوقًا واحدًا على الأقل.");
+      setNotice(tr("أدخل رابط الصفحة وحدد سوقًا واحدًا على الأقل."));
       return;
     }
 
@@ -225,7 +227,7 @@ export default function AdminDashboard({ userName, permissions, initialLocale = 
         const validationMessage = result.errors
           ? Object.values(result.errors as Record<string, string[]>).flat().join(" · ")
           : result.message;
-        setNotice(validationMessage || "تعذر حفظ المسودة. تحقق من الصلاحيات والبيانات.");
+        setNotice(validationMessage || tr("تعذر حفظ المسودة. تحقق من الصلاحيات والبيانات."));
         return;
       }
       setSavedPageId(result.data.id);
@@ -233,7 +235,7 @@ export default function AdminDashboard({ userName, permissions, initialLocale = 
       setNotice(`تم حفظ المسودة بنجاح. رقم الصفحة: ${result.data.id} · تم تسجيل إصدار جديد.`);
       await refreshPages();
     } catch {
-      setNotice("تعذر الاتصال بخدمة الحفظ. حاول مرة أخرى.");
+      setNotice(tr("تعذر الاتصال بخدمة الحفظ. حاول مرة أخرى."));
     } finally {
       setSaving(false);
     }
@@ -241,7 +243,7 @@ export default function AdminDashboard({ userName, permissions, initialLocale = 
 
   async function schedulePage() {
     if (!savedPageId || !scheduleAt) {
-      setNotice("حدد تاريخ ووقت النشر أولًا.");
+      setNotice(tr("حدد تاريخ ووقت النشر أولًا."));
       return;
     }
     setSaving(true);
@@ -255,13 +257,13 @@ export default function AdminDashboard({ userName, permissions, initialLocale = 
       const result = await response.json();
       if (!response.ok) {
         const detail = result.errors ? Object.values(result.errors as Record<string, string[]>).flat().join(" · ") : result.message;
-        throw new Error(detail ?? "تعذر جدولة النشر.");
+        throw new Error(detail ?? tr("تعذر جدولة النشر."));
       }
       setPageStatus("scheduled");
-      setNotice("تمت جدولة الصفحة. سيظل المحتوى المنشور الحالي ظاهرًا حتى الموعد المحدد.");
+      setNotice(tr("تمت جدولة الصفحة. سيظل المحتوى المنشور الحالي ظاهرًا حتى الموعد المحدد."));
       await refreshPages();
     } catch (error) {
-      setNotice(error instanceof Error ? error.message : "تعذر جدولة النشر.");
+      setNotice(error instanceof Error ? error.message : tr("تعذر جدولة النشر."));
     } finally {
       setSaving(false);
     }
@@ -275,7 +277,7 @@ export default function AdminDashboard({ userName, permissions, initialLocale = 
       const response = await fetch(`/api/admin/pages/${savedPageId}/create-draft`, { method: "POST" });
       const result = await response.json();
       if (!response.ok) {
-        setNotice(result.message ?? "تعذر إنشاء نسخة مسودة.");
+        setNotice(result.message ?? tr("تعذر إنشاء نسخة مسودة."));
         return;
       }
       const record = result.data as PageListItem;
@@ -296,10 +298,10 @@ export default function AdminDashboard({ userName, permissions, initialLocale = 
       setEnglishSeoDescription(english?.seo_description ?? "");
       setArabicBody(arabic?.body ?? {});
       setEnglishBody(english?.body ?? {});
-      setNotice("تم إنشاء نسخة مسودة مستقلة. المحتوى المنشور الحالي لم يتغير.");
+      setNotice(tr("تم إنشاء نسخة مسودة مستقلة. المحتوى المنشور الحالي لم يتغير."));
       await refreshPages();
     } catch {
-      setNotice("تعذر الاتصال بخدمة إنشاء المسودة.");
+      setNotice(tr("تعذر الاتصال بخدمة إنشاء المسودة."));
     } finally {
       setSaving(false);
     }
@@ -316,19 +318,19 @@ export default function AdminDashboard({ userName, permissions, initialLocale = 
         const validationMessage = result.errors
           ? Object.values(result.errors as Record<string, string[]>).flat().join(" · ")
           : result.message;
-        setNotice(validationMessage || "تعذر تنفيذ خطوة سير العمل.");
+        setNotice(validationMessage || tr("تعذر تنفيذ خطوة سير العمل."));
         return;
       }
       setPageStatus(result.data.status);
       const labels = {
-        "submit-review": "تم إرسال المسودة للمراجعة.",
-        approve: "تم اعتماد الصفحة.",
-        publish: "تم نشر الصفحة بنجاح."
+        "submit-review": tr("تم إرسال المسودة للمراجعة."),
+        approve: tr("تم اعتماد الصفحة."),
+        publish: tr("تم نشر الصفحة بنجاح.")
       };
       setNotice(labels[action]);
       await refreshPages();
     } catch {
-      setNotice("تعذر الاتصال بخدمة النشر.");
+      setNotice(tr("تعذر الاتصال بخدمة النشر."));
     } finally {
       setSaving(false);
     }
@@ -406,16 +408,16 @@ export default function AdminDashboard({ userName, permissions, initialLocale = 
             <>
             <div className="pages-library-card">
               <div className="pages-library-header">
-                <div><h2>مكتبة صفحات الموقع</h2><p>اختر صفحة موجودة لتحريرها أو أنشئ صفحة جديدة.</p></div>
-                <button className="gold-button" onClick={startNewPage}>＋ إنشاء صفحة</button>
+                <div><h2>{tr("مكتبة صفحات الموقع")}</h2><p>{tr("اختر صفحة موجودة لتحريرها أو أنشئ صفحة جديدة.")}</p></div>
+                <button className="gold-button" onClick={startNewPage}>{tr("＋ إنشاء صفحة")}</button>
               </div>
-              {pagesLoading ? <p className="pages-empty">جارٍ تحميل الصفحات...</p> : pagesError ? <p className="pages-empty error">{pagesError}</p> : pagesList.length === 0 ? <p className="pages-empty">لا توجد صفحات بعد. ابدأ بإنشاء أول صفحة.</p> : (
+              {pagesLoading ? <p className="pages-empty">{tr("جارٍ تحميل الصفحات...")}</p> : pagesError ? <p className="pages-empty error">{pagesError}</p> : pagesList.length === 0 ? <p className="pages-empty">{tr("لا توجد صفحات بعد. ابدأ بإنشاء أول صفحة.")}</p> : (
                 <div className="pages-list">
                   {pagesList.map((page) => (
                     <button key={page.id} className={`page-list-row ${savedPageId === page.id ? "selected" : ""}`} onClick={() => loadPage(page.id)}>
                       <span className="page-list-main"><strong>{page.translations.find((item) => item.locale === "ar")?.title ?? page.slug}</strong><small dir="ltr">{page.slug} · {page.market_scope.join(" / ")}</small></span>
-                      <span className={`page-list-status status-${page.status}`}>{({ draft: "مسودة", in_review: "قيد المراجعة", approved: "معتمد", scheduled: "مجدول", published: "منشور", archived: "مؤرشف" } as Record<string, string>)[page.status] ?? page.status}</span>
-                      <span className="page-list-open">فتح ←</span>
+                      <span className={`page-list-status status-${page.status}`}>{({ draft: "مسودة", in_review: "قيد المراجعة", approved: "معتمد", scheduled: tr("مجدول"), published: "منشور", archived: tr("مؤرشف") } as Record<string, string>)[page.status] ?? page.status}</span>
+                      <span className="page-list-open">{tr("فتح ←")}</span>
                     </button>
                   ))}
                 </div>
@@ -423,39 +425,39 @@ export default function AdminDashboard({ userName, permissions, initialLocale = 
             </div>
             <div className="editor-layout">
               <div className="editor-main-card">
-                <div className="card-heading"><div><span className="step-tag">CONTENT EDITOR</span><h2>محرر المحتوى ثنائي اللغة</h2><p>أدخل الترجمتين العربية والإنجليزية بالتوازي دون التنقل بين تبويبات.</p></div><span className="draft-status"><i /> {({ draft: "مسودة", in_review: "قيد المراجعة", approved: "معتمد", scheduled: "مجدول", published: "منشور", archived: "مؤرشف" } as Record<string, string>)[pageStatus] ?? pageStatus}</span></div>
-                <div className="editor-toolbar"><div className="field-label">محتوى الصفحة <span className="required">*</span></div><label className="slug-field">رابط الصفحة<input value={slug} onChange={(event) => setSlug(event.target.value)} dir="ltr" placeholder="page-slug" /></label><div className="toolbar-meta">{savedPageId ? `مسودة محفوظة #${savedPageId}` : "لم يتم الحفظ بعد"}</div></div>
+                <div className="card-heading"><div><span className="step-tag">CONTENT EDITOR</span><h2>{tr("محرر المحتوى ثنائي اللغة")}</h2><p>{tr("أدخل الترجمتين العربية والإنجليزية بالتوازي دون التنقل بين تبويبات.")}</p></div><span className="draft-status"><i /> {({ draft: "مسودة", in_review: "قيد المراجعة", approved: "معتمد", scheduled: tr("مجدول"), published: "منشور", archived: tr("مؤرشف") } as Record<string, string>)[pageStatus] ?? pageStatus}</span></div>
+                <div className="editor-toolbar"><div className="field-label">{tr("محتوى الصفحة")} <span className="required">*</span></div><label className="slug-field">{tr("رابط الصفحة")}<input value={slug} onChange={(event) => setSlug(event.target.value)} dir="ltr" placeholder="page-slug" /></label><div className="toolbar-meta">{savedPageId ? `مسودة محفوظة #${savedPageId}` : tr("لم يتم الحفظ بعد")}</div></div>
                 <div className="translation-grid">
                   <TranslationPanel locale="ar" title="العربية" subtitle="Arabic content" direction="rtl" valueTitle={arabicTitle} valueSummary={arabicSummary} onTitle={setArabicTitle} onSummary={setArabicSummary} />
                   <TranslationPanel locale="en" title="English" subtitle="English content" direction="ltr" valueTitle={englishTitle} valueSummary={englishSummary} onTitle={setEnglishTitle} onSummary={setEnglishSummary} />
                 </div>
                 <div className="editor-section">
-                  <div className="section-title-row"><div><h3>المحتوى التفصيلي</h3><p>أدخل محتوى الصفحة بالعربية والإنجليزية في نفس الشاشة.</p></div><span className="optional-label">PAGE BODY</span></div>
+                  <div className="section-title-row"><div><h3>{tr("المحتوى التفصيلي")}</h3><p>{tr("أدخل محتوى الصفحة بالعربية والإنجليزية في نفس الشاشة.")}</p></div><span className="optional-label">PAGE BODY</span></div>
                   <div className="translation-grid compact">
-                    <div className="seo-field" dir="rtl"><label>المحتوى — العربية</label><textarea rows={7} value={arabicBodyContent} onChange={(event) => setArabicBodyContent(event.target.value)} placeholder="اكتب محتوى الصفحة باللغة العربية..." /></div>
+                    <div className="seo-field" dir="rtl"><label>{tr("المحتوى — العربية")}</label><textarea rows={7} value={arabicBodyContent} onChange={(event) => setArabicBodyContent(event.target.value)} placeholder={tr("اكتب محتوى الصفحة باللغة العربية...")} /></div>
                     <div className="seo-field" dir="ltr"><label>Page content — English</label><textarea rows={7} value={englishBodyContent} onChange={(event) => setEnglishBodyContent(event.target.value)} placeholder="Write the page content in English..." /></div>
                   </div>
                 </div>
                 <div className="editor-section">
-                  <div className="section-title-row"><div><h3>إعدادات الصفحة</h3><p>بيانات مستقلة لكل لغة لتحسين تجربة المستخدم ونتائج البحث.</p></div><span className="optional-label">SEO & METADATA</span></div>
+                  <div className="section-title-row"><div><h3>{tr("إعدادات الصفحة")}</h3><p>{tr("بيانات مستقلة لكل لغة لتحسين تجربة المستخدم ونتائج البحث.")}</p></div><span className="optional-label">SEO & METADATA</span></div>
                   <div className="translation-grid compact">
-                    <div className="seo-field" dir="rtl"><label>عنوان SEO — العربية</label><input value={arabicSeoTitle} onChange={(event) => setArabicSeoTitle(event.target.value)} placeholder="عنوان SEO باللغة العربية" /><small>يظهر في نتائج البحث والمتصفح.</small></div>
+                    <div className="seo-field" dir="rtl"><label>{tr("عنوان SEO — العربية")}</label><input value={arabicSeoTitle} onChange={(event) => setArabicSeoTitle(event.target.value)} placeholder={tr("عنوان SEO باللغة العربية")} /><small>{tr("يظهر في نتائج البحث والمتصفح.")}</small></div>
                     <div className="seo-field" dir="ltr"><label>SEO title — English</label><input value={englishSeoTitle} onChange={(event) => setEnglishSeoTitle(event.target.value)} placeholder="SEO title in English" /><small>Displayed in search results and browser tabs.</small></div>
-                    <div className="seo-field" dir="rtl"><label>وصف SEO — العربية</label><textarea value={arabicSeoDescription} onChange={(event) => setArabicSeoDescription(event.target.value)} rows={2} placeholder="وصف نتائج البحث باللغة العربية" /></div>
+                    <div className="seo-field" dir="rtl"><label>{tr("وصف SEO — العربية")}</label><textarea value={arabicSeoDescription} onChange={(event) => setArabicSeoDescription(event.target.value)} rows={2} placeholder={tr("وصف نتائج البحث باللغة العربية")} /></div>
                     <div className="seo-field" dir="ltr"><label>SEO description — English</label><textarea value={englishSeoDescription} onChange={(event) => setEnglishSeoDescription(event.target.value)} rows={2} placeholder="Search description in English" /></div>
                   </div>
                 </div>
-                <div className="editor-footer"><div className="save-hint"><span>ⓘ</span> يتم حفظ المسودة عبر API وتسجيل إصدار في قاعدة البيانات.</div><div className="footer-actions"><button className="text-button" onClick={() => { setShowPreview(true); setPreviewLocale("ar"); }}>معاينة المحتوى</button>{savedPageId && pageStatus === "published" && permissions.includes("pages.create") && <button className="outline-button" onClick={createDraftFromPublished} disabled={saving}>إنشاء نسخة مسودة</button>}<button className="gold-button" onClick={saveDraft} disabled={saving || marketScope.length === 0 || pageStatus !== "draft"}>{saving ? "جارٍ الحفظ..." : "حفظ كمسودة"} <span>→</span></button>{savedPageId && pageStatus === "draft" && permissions.includes("pages.submit_review") && <button className="outline-button" onClick={() => runWorkflowAction("submit-review")} disabled={saving}>إرسال للمراجعة</button>}{savedPageId && pageStatus === "in_review" && permissions.includes("pages.approve") && <button className="outline-button" onClick={() => runWorkflowAction("approve")} disabled={saving}>اعتماد الصفحة</button>}{savedPageId && pageStatus === "approved" && permissions.includes("pages.publish") && <><button className="outline-button" onClick={() => runWorkflowAction("publish")} disabled={saving}>نشر الصفحة الآن</button><input className="schedule-datetime" type="datetime-local" value={scheduleAt} onChange={(event) => setScheduleAt(event.target.value)} aria-label="موعد النشر المجدول" /><button className="outline-button" onClick={schedulePage} disabled={saving || !scheduleAt}>جدولة النشر</button></>}</div></div>
+                <div className="editor-footer"><div className="save-hint"><span>ⓘ</span> {tr("يتم حفظ المسودة عبر API وتسجيل إصدار في قاعدة البيانات.")}</div><div className="footer-actions"><button className="text-button" onClick={() => { setShowPreview(true); setPreviewLocale("ar"); }}>{tr("معاينة المحتوى")}</button>{savedPageId && pageStatus === "published" && permissions.includes("pages.create") && <button className="outline-button" onClick={createDraftFromPublished} disabled={saving}>{tr("إنشاء نسخة مسودة")}</button>}<button className="gold-button" onClick={saveDraft} disabled={saving || marketScope.length === 0 || pageStatus !== "draft"}>{saving ? tr("جارٍ الحفظ...") : tr("حفظ كمسودة")} <span>→</span></button>{savedPageId && pageStatus === "draft" && permissions.includes("pages.submit_review") && <button className="outline-button" onClick={() => runWorkflowAction("submit-review")} disabled={saving}>{tr("إرسال للمراجعة")}</button>}{savedPageId && pageStatus === "in_review" && permissions.includes("pages.approve") && <button className="outline-button" onClick={() => runWorkflowAction("approve")} disabled={saving}>{tr("اعتماد الصفحة")}</button>}{savedPageId && pageStatus === "approved" && permissions.includes("pages.publish") && <><button className="outline-button" onClick={() => runWorkflowAction("publish")} disabled={saving}>{tr("نشر الصفحة الآن")}</button><input className="schedule-datetime" type="datetime-local" value={scheduleAt} onChange={(event) => setScheduleAt(event.target.value)} aria-label={tr("موعد النشر المجدول")} /><button className="outline-button" onClick={schedulePage} disabled={saving || !scheduleAt}>{tr("جدولة النشر")}</button></>}</div></div>
               </div>
               <aside className="editor-aside">
-                <div className="side-card"><div className="side-card-title"><h3>حالة الترجمة</h3><span className="live-dot">● LIVE</span></div><TranslationStatus locale="ar" title={arabicTitle} summary={arabicSummary} /><TranslationStatus locale="en" title={englishTitle} summary={englishSummary} /><div className="translation-note">يتم تقييم اكتمال كل لغة بشكل مستقل. لا يمكن نشر الصفحة قبل اكتمال العنوان والوصف باللغتين.</div></div>
-                <div className="side-card"><h3>نطاق النشر</h3><label className="check-row"><input type="checkbox" checked={marketScope.includes("sa")} onChange={(event) => setMarketScope((current) => event.target.checked ? [...current, "sa"] : current.filter((market) => market !== "sa"))} /> <span><strong>السعودية</strong><small>Saudi Arabia</small></span></label><label className="check-row"><input type="checkbox" checked={marketScope.includes("eg")} onChange={(event) => setMarketScope((current) => event.target.checked ? [...current, "eg"] : current.filter((market) => market !== "eg"))} /> <span><strong>مصر</strong><small>Egypt</small></span></label><div className="side-divider" /><div className="field-label">نوع الصفحة</div><select value={pageType} onChange={(event) => setPageType(event.target.value)}><option value="landing">صفحة هبوط</option><option value="page">صفحة قياسية</option><option value="about">من نحن</option></select></div>
-                <div className="side-card"><h3>سير العمل</h3>{workflowSteps.map((step, index) => <div className={`workflow-step ${pageStatus === step.status ? "current" : ""}`} key={step.status}><i>{index + 1}</i><span><strong>{step.label}</strong><small>{step.hint}</small></span>{pageStatus === step.status && <b>الحالة الحالية</b>}</div>)}</div></aside>
+                <div className="side-card"><div className="side-card-title"><h3>{tr("حالة الترجمة")}</h3><span className="live-dot">● LIVE</span></div><TranslationStatus locale="ar" title={arabicTitle} summary={arabicSummary} /><TranslationStatus locale="en" title={englishTitle} summary={englishSummary} /><div className="translation-note">{tr("يتم تقييم اكتمال كل لغة بشكل مستقل. لا يمكن نشر الصفحة قبل اكتمال العنوان والوصف باللغتين.")}</div></div>
+                <div className="side-card"><h3>{tr("نطاق النشر")}</h3><label className="check-row"><input type="checkbox" checked={marketScope.includes("sa")} onChange={(event) => setMarketScope((current) => event.target.checked ? [...current, "sa"] : current.filter((market) => market !== "sa"))} /> <span><strong>السعودية</strong><small>Saudi Arabia</small></span></label><label className="check-row"><input type="checkbox" checked={marketScope.includes("eg")} onChange={(event) => setMarketScope((current) => event.target.checked ? [...current, "eg"] : current.filter((market) => market !== "eg"))} /> <span><strong>مصر</strong><small>Egypt</small></span></label><div className="side-divider" /><div className="field-label">{tr("نوع الصفحة")}</div><select value={pageType} onChange={(event) => setPageType(event.target.value)}><option value="landing">{tr("صفحة هبوط")}</option><option value="page">{tr("صفحة قياسية")}</option><option value="about">{tr("من نحن")}</option></select></div>
+                <div className="side-card"><h3>{tr("سير العمل")}</h3>{workflowSteps.map((step, index) => <div className={`workflow-step ${pageStatus === step.status ? "current" : ""}`} key={step.status}><i>{index + 1}</i><span><strong>{step.label}</strong><small>{step.hint}</small></span>{pageStatus === step.status && <b>{tr("الحالة الحالية")}</b>}</div>)}</div></aside>
             </div>
             </>
           ) : active === "leads" ? <LeadsModule canManage={permissions.includes("leads.manage")} /> : active === "services" ? <ContentModule key="service" kind="service" label={activeLabel} permissions={permissions} /> : active === "industries" ? <ContentModule key="industry" kind="industry" label={activeLabel} permissions={permissions} /> : active === "projects" ? <ContentModule key="project" kind="project" label={activeLabel} permissions={permissions} /> : active === "news" ? <ContentModule key="article" kind="article" label={activeLabel} permissions={permissions} /> : active === "media" ? <MediaModule permissions={permissions} /> : active === "users" ? <UsersModule permissions={permissions} /> : active === "navigation" ? <NavigationModule permissions={permissions} /> : active === "seo" ? <RedirectsModule permissions={permissions} /> : active === "markets" ? <MarketSettingsModule permissions={permissions} /> : active === "activity" ? <ActivityModule /> : active === "security" ? <SecurityModule /> : active === "publishing" ? <PublishingModule permissions={permissions} /> : null}
 
-          {showPreview && <div className="preview-overlay" role="dialog" aria-modal="true" aria-label="معاينة المحتوى"><div className="preview-modal"><div className="preview-modal-head"><div><span className="step-tag">LIVE PREVIEW</span><h2>معاينة المحتوى</h2></div><button onClick={() => setShowPreview(false)} aria-label="إغلاق المعاينة">×</button></div><div className="preview-switch"><button className={previewLocale === "ar" ? "selected" : ""} onClick={() => setPreviewLocale("ar")}>العربية</button><button className={previewLocale === "en" ? "selected" : ""} onClick={() => setPreviewLocale("en")}>English</button></div><div className="preview-page" dir={previewLocale === "ar" ? "rtl" : "ltr"}><div className="preview-brand">NDS<span>.</span></div><span className="preview-eyebrow">NDS TECHNOLOGY</span><h1>{previewLocale === "ar" ? arabicTitle : englishTitle}</h1><p>{previewLocale === "ar" ? arabicSummary : englishSummary}</p></div><p className="preview-disclaimer">معاينة محلية للمدخلات الحالية — لا تمثل صفحة منشورة.</p></div></div>}
+          {showPreview && <div className="preview-overlay" role="dialog" aria-modal="true" aria-label={tr("معاينة المحتوى")}><div className="preview-modal"><div className="preview-modal-head"><div><span className="step-tag">LIVE PREVIEW</span><h2>{tr("معاينة المحتوى")}</h2></div><button onClick={() => setShowPreview(false)} aria-label={tr("إغلاق المعاينة")}>×</button></div><div className="preview-switch"><button className={previewLocale === "ar" ? "selected" : ""} onClick={() => setPreviewLocale("ar")}>العربية</button><button className={previewLocale === "en" ? "selected" : ""} onClick={() => setPreviewLocale("en")}>English</button></div><div className="preview-page" dir={previewLocale === "ar" ? "rtl" : "ltr"}><div className="preview-brand">NDS<span>.</span></div><span className="preview-eyebrow">NDS TECHNOLOGY</span><h1>{previewLocale === "ar" ? arabicTitle : englishTitle}</h1><p>{previewLocale === "ar" ? arabicSummary : englishSummary}</p></div><p className="preview-disclaimer">{tr("معاينة محلية للمدخلات الحالية — لا تمثل صفحة منشورة.")}</p></div></div>}
           <footer className="admin-footer"><span>© 2026 NDS Technology. All rights reserved.</span><span>ADMIN WORKSPACE</span></footer>
         </div>
       </section>
@@ -535,10 +537,10 @@ function StatCard({ icon, label, value, change, tone }: { icon: string; label: s
 }
 
 function TranslationPanel({ locale, title, subtitle, direction, valueTitle, valueSummary, onTitle, onSummary }: { locale: string; title: string; subtitle: string; direction: "rtl" | "ltr"; valueTitle: string; valueSummary: string; onTitle: (value: string) => void; onSummary: (value: string) => void }) {
-  return <section className="translation-panel" dir={direction}><div className="translation-panel-head"><div className="locale-badge">{locale === "ar" ? "ع" : "EN"}</div><div><h3>{title}</h3><small>{subtitle}</small></div>{valueTitle.trim() && valueSummary.trim() ? <span className="complete-chip"><i /> مكتمل</span> : null}</div><label>عنوان الصفحة <span>*</span><input value={valueTitle} onChange={(event) => onTitle(event.target.value)} placeholder={locale === "ar" ? "أدخل عنوان الصفحة" : "Enter page title"} /></label><label>الوصف المختصر <span>*</span><textarea value={valueSummary} onChange={(event) => onSummary(event.target.value)} rows={4} placeholder={locale === "ar" ? "اكتب وصفًا واضحًا..." : "Write a clear summary..."} /></label><div className="character-count">{valueTitle.length} / 70 {locale === "ar" ? "حرفًا" : "characters"}</div></section>;
+  return <section className="translation-panel" dir={direction}><div className="translation-panel-head"><div className="locale-badge">{locale === "ar" ? "ع" : "EN"}</div><div><h3>{title}</h3><small>{subtitle}</small></div>{valueTitle.trim() && valueSummary.trim() ? <span className="complete-chip"><i /> {tr("مكتمل")}</span> : null}</div><label>{tr("عنوان الصفحة")} <span>*</span><input value={valueTitle} onChange={(event) => onTitle(event.target.value)} placeholder={locale === "ar" ? tr("أدخل عنوان الصفحة") : "Enter page title"} /></label><label>{tr("الوصف المختصر")} <span>*</span><textarea value={valueSummary} onChange={(event) => onSummary(event.target.value)} rows={4} placeholder={locale === "ar" ? "اكتب وصفًا واضحًا..." : "Write a clear summary..."} /></label><div className="character-count">{valueTitle.length} / 70 {locale === "ar" ? "حرفًا" : "characters"}</div></section>;
 }
 
 function TranslationStatus({ locale, title, summary }: { locale: string; title: string; summary: string }) {
   const complete = Boolean(title.trim() && summary.trim());
-  return <div className="translation-status"><div className="status-top"><span>{locale === "ar" ? "العربية" : "English"}</span><strong>{complete ? "مكتمل" : "ناقص"}</strong></div><div className="progress-track"><i style={{ width: complete ? "100%" : "25%" }} /></div><small>{complete ? "العنوان والوصف متوفران" : "أضف العنوان والوصف لاستكمال الترجمة"}</small></div>;
+  return <div className="translation-status"><div className="status-top"><span>{locale === "ar" ? "العربية" : "English"}</span><strong>{complete ? tr("مكتمل") : "ناقص"}</strong></div><div className="progress-track"><i style={{ width: complete ? "100%" : "25%" }} /></div><small>{complete ? "العنوان والوصف متوفران" : "أضف العنوان والوصف لاستكمال الترجمة"}</small></div>;
 }
