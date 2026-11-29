@@ -180,8 +180,20 @@ function Spark({ values }: { values: number[] }) {
 function AreaChart({ values, labels, empty, emptyText, unit }: { values: number[]; labels: string[]; empty: boolean; emptyText: string; unit: string }) {
   const id = useId().replace(/:/g, "");
   const [hover, setHover] = useState<number | null>(null);
-  const W = 600;
-  const H = 220;
+  const plot = useRef<HTMLDivElement>(null);
+  const [box, setBox] = useState({ w: 600, h: 220 });
+  useEffect(() => {
+    const el = plot.current;
+    if (!el || typeof ResizeObserver === "undefined") return;
+    const ro = new ResizeObserver(([entry]) => {
+      const { width, height } = entry.contentRect;
+      if (width > 0 && height > 0) setBox({ w: Math.round(width), h: Math.round(height) });
+    });
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+  const W = box.w;
+  const H = box.h;
   const padT = 20;
   const padB = 8;
   const max = Math.max(3, ...values);
@@ -197,26 +209,29 @@ function AreaChart({ values, labels, empty, emptyText, unit }: { values: number[
   }
 
   const px = hover === null ? 0 : (x(hover) / W) * 100;
+  const tipLeft = Math.min(88, Math.max(12, px));
   return (
-    <div className="ov-chart" dir="ltr" onPointerMove={move} onPointerLeave={() => setHover(null)}>
-      <svg viewBox={`0 0 ${W} ${H}`} className="ov-area-svg" aria-hidden="true">
-        <defs>
-          <linearGradient id={`${id}a`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#2bb3a9" stopOpacity=".38" /><stop offset="1" stopColor="#2bb3a9" stopOpacity="0" /></linearGradient>
-          <linearGradient id={`${id}s`} x1="0" y1="0" x2="1" y2="0"><stop offset="0" stopColor="#164e8f" /><stop offset="1" stopColor="#2bb3a9" /></linearGradient>
-        </defs>
-        {[0, 1, 2, 3].map((g) => <line key={g} x1="0" x2={W} y1={padT + g * ((H - padT - padB) / 3)} y2={padT + g * ((H - padT - padB) / 3)} className="ov-grid" />)}
-        <path d={`${line} L${W},${H} L0,${H} Z`} fill={`url(#${id}a)`} className="ov-area" />
-        <path d={line} fill="none" stroke={`url(#${id}s)`} strokeWidth="3.2" strokeLinecap="round" pathLength={1} className="ov-line" />
-      </svg>
-      {hover !== null && !empty && (
-        <>
-          <i className="ov-cross" style={{ left: `${px}%` }} />
-          <i className="ov-dot" style={{ left: `${px}%`, top: `${(y(values[hover]) / H) * 100}%` }} />
-          <div className="ov-tip" style={{ left: `${Math.min(88, Math.max(12, px))}%` }}><b>{values[hover]}</b> {unit}<small>{labels[hover]}</small></div>
-        </>
-      )}
+    <div className="ov-chart" dir="ltr">
+      <div className="ov-plot" ref={plot} onPointerMove={move} onPointerLeave={() => setHover(null)}>
+        <svg viewBox={`0 0 ${W} ${H}`} className="ov-area-svg" aria-hidden="true">
+          <defs>
+            <linearGradient id={`${id}a`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#2bb3a9" stopOpacity=".38" /><stop offset="1" stopColor="#2bb3a9" stopOpacity="0" /></linearGradient>
+            <linearGradient id={`${id}s`} x1="0" y1="0" x2="1" y2="0"><stop offset="0" stopColor="#164e8f" /><stop offset="1" stopColor="#2bb3a9" /></linearGradient>
+          </defs>
+          {[0, 1, 2, 3].map((g) => <line key={g} x1="0" x2={W} y1={padT + g * ((H - padT - padB) / 3)} y2={padT + g * ((H - padT - padB) / 3)} className="ov-grid" />)}
+          <path d={`${line} L${W},${H} L0,${H} Z`} fill={`url(#${id}a)`} className="ov-area" />
+          <path d={line} fill="none" stroke={`url(#${id}s)`} strokeWidth="3.2" strokeLinecap="round" pathLength={1} className="ov-line" />
+        </svg>
+        {hover !== null && !empty && (
+          <>
+            <i className="ov-cross" style={{ left: `${px}%` }} />
+            <i className="ov-dot" style={{ left: `${px}%`, top: `${(y(values[hover]) / H) * 100}%` }} />
+            <div className="ov-tip" style={{ left: `${tipLeft}%` }}><b>{values[hover]}</b> {unit}<small>{labels[hover]}</small></div>
+          </>
+        )}
+        {empty && <div className="ov-empty-chart"><Icon name="inbox" size={22} />{emptyText}</div>}
+      </div>
       <div className="ov-axis"><span>{labels[0]}</span><span>{labels[Math.floor(values.length / 2)]}</span><span>{labels[values.length - 1]}</span></div>
-      {empty && <div className="ov-empty-chart"><Icon name="inbox" size={22} />{emptyText}</div>}
     </div>
   );
 }
