@@ -17,9 +17,11 @@ Corporate website and content-management platform for **NDS Technology**, servin
 
 Market and locale are separate dimensions. The public website renders only the selected locale. Editors manage Arabic and English together in paired fields, with independent market/locale settings. Missing translations are not silently replaced with another language.
 
+## Home page
+Interactive bilingual home page (canvas globe, solution cards, industry explorer, project journey, ERP demo with fictional data), with reduced-motion support and no extra animation libraries.
+
 ## Administration dashboard
 The administration platform includes:
-- Interactive bilingual home page (canvas globe, solution cards, industry explorer, project journey, ERP demo with fictional data), with reduced-motion support and no extra animation libraries.
 - Page management with bilingual editing, previews, revisions, review, approval, publishing and safe draft-copy promotion.
 - Shared content managers for services, industries, projects and articles, including draft-copy promotion.
 - Bilingual navigation and footer editor.
