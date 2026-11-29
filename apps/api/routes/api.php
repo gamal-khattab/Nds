@@ -103,6 +103,7 @@ Route::prefix('v1')->group(function (): void {
             Route::get('/roles', [AdminUserController::class, 'roles']);
 
             Route::get('/leads', [AdminLeadController::class, 'index']);
+            Route::get('/leads/{lead}', [AdminLeadController::class, 'show']);
             Route::patch('/leads/{lead}', [AdminLeadController::class, 'update']);
         });
     });

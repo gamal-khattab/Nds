@@ -3,6 +3,12 @@ import { forwardAdminApi } from "@/lib/admin-session";
 
 type RouteContext = { params: Promise<{ id: string }> };
 
+export async function GET(_request: NextRequest, context: RouteContext) {
+  const { id } = await context.params;
+  if (!/^\d+$/.test(id)) return Response.json({ message: "Invalid lead id." }, { status: 400 });
+  return forwardAdminApi(`admin/leads/${id}`);
+}
+
 export async function PATCH(request: NextRequest, context: RouteContext) {
   const { id } = await context.params;
   if (!/^\d+$/.test(id)) return Response.json({ message: "Invalid lead id." }, { status: 400 });

@@ -49,7 +49,9 @@ const text = {
     thanks: "شكرًا لك",
     success: "تم استلام طلبك بنجاح. سيتواصل معك فريقنا.",
     failed: "تعذر إرسال الطلب. حاول مرة أخرى.",
-    website: "الموقع"
+    website: "الموقع",
+    pick: "اختر خيارًا واحدًا على الأقل في كل قسم.",
+    hint: "يمكنك اختيار أكثر من خيار."
   },
   en: {
     steps: ["Solution", "Business", "Details"],
@@ -71,7 +73,9 @@ const text = {
     thanks: "Thank you",
     success: "Your request has been received. Our team will contact you.",
     failed: "Unable to send your request. Please try again.",
-    website: "Website"
+    website: "Website",
+    pick: "Choose at least one option in each group.",
+    hint: "You can choose more than one option."
   }
 };
 
@@ -86,7 +90,7 @@ function Choice({ name, value, checked, onPick, tilt = false, className = "", ch
 }) {
   return (
     <label className={`${p.choice} ${className}`}>
-      <input type="radio" name={name} value={value} checked={checked} onChange={() => onPick(value)} required />
+      <input type="checkbox" name={name} value={value} checked={checked} onChange={() => onPick(value)} />
       <span className={p.body} data-tilt={tilt ? "" : undefined}>{children}</span>
     </label>
   );
@@ -119,6 +123,11 @@ export default function ProposalForm({ market, locale }: { market: MarketCode; l
   const t = text[locale];
   const [step, setStep] = useState(1);
   const [fields, setFields] = useState(empty);
+  const [services, setServices] = useState<string[]>([]);
+  const [sectorsPicked, setSectorsPicked] = useState<string[]>([]);
+  const [sizesPicked, setSizesPicked] = useState<string[]>([]);
+  const toggle = (set: (fn: (list: string[]) => string[]) => void, value: string) =>
+    set((list) => (list.includes(value) ? list.filter((item) => item !== value) : [...list, value]));
   const [consent, setConsent] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -131,6 +140,8 @@ export default function ProposalForm({ market, locale }: { market: MarketCode; l
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (step < 3) {
+      const missing = step === 1 ? services.length === 0 : sectorsPicked.length === 0 || sizesPicked.length === 0;
+      if (missing) { setError(t.pick); return; }
       setError("");
       setStep(step + 1);
       return;
@@ -138,10 +149,12 @@ export default function ProposalForm({ market, locale }: { market: MarketCode; l
 
     setBusy(true);
     setError("");
-    const { sector, size, message, ...contact } = fields;
+    const { sector: _s, size: _z, message, ...contact } = fields;
+    const sep = isArabic ? "، " : ", ";
     const details = [
-      `${isArabic ? "القطاع" : "Sector"}: ${sector}`,
-      `${isArabic ? "عدد الموظفين" : "Company size"}: ${size}`,
+      `${isArabic ? "الحلول المطلوبة" : "Solutions"}: ${services.join(sep)}`,
+      `${isArabic ? "القطاع" : "Sector"}: ${sectorsPicked.join(sep)}`,
+      `${isArabic ? "عدد الموظفين" : "Company size"}: ${sizesPicked.join(sep)}`,
       "",
       message
     ].join("\n");
@@ -150,7 +163,7 @@ export default function ProposalForm({ market, locale }: { market: MarketCode; l
       const response = await fetch("/api/contact", {
         method: "POST",
         headers: { "Content-Type": "application/json", Accept: "application/json" },
-        body: JSON.stringify({ ...contact, message: details, market, locale, consent })
+        body: JSON.stringify({ ...contact, service_interest: services.join(" · ").slice(0, 120), message: details, market, locale, consent })
       });
       const payload = await response.json();
       if (!response.ok) {
@@ -192,11 +205,12 @@ export default function ProposalForm({ market, locale }: { market: MarketCode; l
 
       <div className={p.panel} key={step}>
         <h2 className={p.title}>{t.titles[step - 1]}</h2>
+        {step < 3 && <p className={p.hint}>{t.hint}</p>}
 
         {step === 1 && (
           <div className={p.solutionGrid} role="radiogroup" aria-label={t.titles[0]}>
             {solutions[locale].map((item, index) => (
-              <Choice key={item} name="service_interest" value={item} checked={fields.service_interest === item} onPick={(value) => updateField("service_interest", value)} tilt className={p.solution}>
+              <Choice key={item} name="service_interest" value={item} checked={services.includes(item)} onPick={(value) => toggle(setServices, value)} tilt className={p.solution}>
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d={icons[index]} /></svg>
                 <strong>{item}</strong>
               </Choice>
@@ -210,7 +224,7 @@ export default function ProposalForm({ market, locale }: { market: MarketCode; l
               <p className={p.groupLabel}>{t.sector}</p>
               <div className={p.chips} role="radiogroup" aria-label={t.sector}>
                 {sectors[locale].map((item) => (
-                  <Choice key={item} name="sector" value={item} checked={fields.sector === item} onPick={(value) => updateField("sector", value)} className={p.chip}>
+                  <Choice key={item} name="sector" value={item} checked={sectorsPicked.includes(item)} onPick={(value) => toggle(setSectorsPicked, value)} className={p.chip}>
                     <span>{item}</span>
                   </Choice>
                 ))}
@@ -220,7 +234,7 @@ export default function ProposalForm({ market, locale }: { market: MarketCode; l
               <p className={p.groupLabel}>{t.size}</p>
               <div className={p.chips} role="radiogroup" aria-label={t.size}>
                 {sizes.map((item) => (
-                  <Choice key={item} name="size" value={item} checked={fields.size === item} onPick={(value) => updateField("size", value)} className={p.chip}>
+                  <Choice key={item} name="size" value={item} checked={sizesPicked.includes(item)} onPick={(value) => toggle(setSizesPicked, value)} className={p.chip}>
                     <span>{item}</span>
                   </Choice>
                 ))}
@@ -232,7 +246,7 @@ export default function ProposalForm({ market, locale }: { market: MarketCode; l
         {step === 3 && (
           <>
             <div className={p.recap}>
-              {[fields.service_interest, fields.sector, fields.size].filter(Boolean).map((item) => <span key={item}>{item}</span>)}
+              {[...services, ...sectorsPicked, ...sizesPicked].map((item) => <span key={item}>{item}</span>)}
             </div>
             <div className={p.fields}>
               <label className={p.field}>{t.name}<input value={fields.name} onChange={(event) => updateField("name", event.target.value)} required maxLength={120} /></label>

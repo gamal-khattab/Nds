@@ -115,3 +115,5 @@
   .body{transform:none!important;transition:none}
   .check circle,.check path{animation:none;stroke-dashoffset:0}
 }
+
+.hint{margin:-8px 0 0;color:#b9c8da;font-size:12.5px}

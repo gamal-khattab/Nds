@@ -41,6 +41,13 @@ class AdminLeadController extends Controller
         return response()->json($leads);
     }
 
+    public function show(ContactLead $lead): JsonResponse
+    {
+        Gate::authorize('view', $lead);
+
+        return response()->json(['data' => $lead->load('assignee:id,name,email')]);
+    }
+
     public function update(Request $request, ContactLead $lead): JsonResponse
     {
         Gate::authorize('update', $lead);
