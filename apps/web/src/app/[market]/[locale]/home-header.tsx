@@ -6,7 +6,7 @@ import { headerCta, headerMenu } from "./header-menu";
 import styles from "./home.module.css";
 import ThemeToggle from "./theme-toggle";
 
-export default function HomeHeader({ locale, brand }: { market: MarketCode; locale: LocaleCode; brand: string; navigation: PublicNavigationItem[] }) {
+export default function HomeHeader({ locale, brand, solid }: { market?: MarketCode; locale: LocaleCode; brand: string; navigation?: PublicNavigationItem[]; solid?: boolean }) {
   const isArabic = locale === "ar";
   const homeHref = isArabic ? "/" : "/en";
   const prefix = isArabic ? "" : "/en";
@@ -30,7 +30,7 @@ export default function HomeHeader({ locale, brand }: { market: MarketCode; loca
   }, [open, group]);
 
   return (
-    <header className={`${styles.header} ${open ? styles.headerOpen : ""}`}>
+    <header className={`${styles.header} ${open ? styles.headerOpen : ""} ${solid ? styles.headerSolid : ""}`}>
       <div className={styles.headerRow}>
         <a className={styles.brand} href={homeHref} aria-label={brand}>
           <img src="/images/nds-logo.png" alt={brand} width="180" height="60" />

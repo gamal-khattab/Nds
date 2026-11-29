@@ -160,7 +160,7 @@ export default function NavigationModule({ permissions }: { permissions: string[
 
   if (loading) return <div className="nav-editor-empty">جارٍ تحميل إعدادات القوائم...</div>;
 
-  return <section className="nav-editor" dir="rtl">
+  return <section className="nav-editor">
     <header className="nav-editor-header"><div><span className="step-tag">NAVIGATION & FOOTER</span><h2>القوائم والتذييل</h2><p>حرّر روابط التنقل ومحتوى التذييل بالعربية والإنجليزية في الشاشة نفسها.</p></div><span className={page?.status === "draft" ? "draft-status" : "page-list-status"}>{page?.status === "draft" ? "مسودة قابلة للتحرير" : page?.status ?? "غير منشور"}</span></header>
     {notice && <p className="nav-editor-notice" role="status">{notice}</p>}
     {!page && publishedPage && <div className="nav-editor-empty"><p>توجد نسخة منشورة. أنشئ مسودة مستقلة لتعديل القائمة دون التأثير على الموقع الحالي.</p><button className="gold-button" disabled={!canCreate || saving} onClick={createDraft}>إنشاء مسودة من المنشور</button></div>}

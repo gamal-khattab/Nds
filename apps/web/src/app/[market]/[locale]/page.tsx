@@ -1,3 +1,5 @@
+import SiteFooter from "./site-footer";
+import HeroDepth from "./hero-depth";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Fragment } from "react";
@@ -182,38 +184,9 @@ export default async function LocalizedHomePage({ params }: PageProps) {
         </div>
       </section>
       <ContactForm market={market} locale={locale} />
-      <footer className={home.footer}>
-        <div className={home.footerTop}>
-          <div>
-            <a className={home.brand} href={isArabic ? "/" : "/en"} aria-label={site.brand_name ?? "NDS Technology"}><img src="/images/nds-logo.png" alt={site.brand_name ?? "NDS Technology"} width="180" height="60" /></a>
-            <div className={home.footerContacts}>
-              {settings?.contact_email && <a href={`mailto:${settings.contact_email}`}>{settings.contact_email}</a>}
-              {settings?.contact_phone && <a href={`tel:${settings.contact_phone.replace(/[^+\d]/g, "")}`} dir="ltr">{settings.contact_phone}</a>}
-              {settings?.address && <span>{settings.address}</span>}
-            </div>
-          </div>
-          {footerLists.map((list) => (
-            <div className={home.footerList} key={list.href}>
-              <h3><a href={list.href}>{list.title[locale]}</a></h3>
-              <ul>{list.items[locale].map((item) => <li key={item}>{item}</li>)}</ul>
-            </div>
-          ))}
-          <nav aria-label={isArabic ? "روابط الموقع" : "Site links"}>
-            <a href={`${base}/services`}>{isArabic ? "الخدمات" : "Services"}</a>
-            <a href={`${base}/industries`}>{isArabic ? "القطاعات" : "Industries"}</a>
-            <a href={`${base}/projects`}>{isArabic ? "المشروعات" : "Projects"}</a>
-            <a href={`${base}/articles`}>{isArabic ? "المقالات" : "Insights"}</a>
-            <a href={proposal}>{isArabic ? "عرض سعر" : "Proposal"}</a>
-          </nav>
-          <nav aria-label={isArabic ? "روابط التواصل الاجتماعي" : "Social links"}>
-            {settings?.whatsapp_url && <a href={settings.whatsapp_url} target="_blank" rel="noreferrer">WhatsApp</a>}
-            {settings?.linkedin_url && <a href={settings.linkedin_url} target="_blank" rel="noreferrer">LinkedIn</a>}
-            {settings?.instagram_url && <a href={settings.instagram_url} target="_blank" rel="noreferrer">Instagram</a>}
-          </nav>
-        </div>
-        <p>{site.footer_text ?? `© ${new Date().getFullYear()} NDS Technology`}</p>
-      </footer>
+      <SiteFooter locale={locale} brand={site.brand_name} settings={settings} footerText={site.footer_text} />
       <HomeMotion />
+      <HeroDepth />
     </main>
   );
 }

@@ -12,6 +12,7 @@ import ActivityModule from "./activity-module";
 import PublishingModule from "./publishing-module";
 import SecurityModule from "./security-module";
 import { adminText, overviewText, type AdminLocale } from "./admin-i18n";
+import { AdminLocaleProvider } from "./admin-locale";
 
 type PageListItem = { id: number; slug: string; type: string; status: string; market_scope: string[]; translations: Array<{ locale: string; title: string; summary?: string; body?: Record<string, unknown> | null; seo_title?: string | null; seo_description?: string | null }> };
 
@@ -344,7 +345,7 @@ export default function AdminDashboard({ userName, permissions, initialLocale = 
   const groups = ["مساحة العمل", "إدارة المحتوى", "التسويق والنمو", "إعدادات النظام"];
 
   return (
-    <main className="admin-shell" dir={locale === "ar" ? "rtl" : "ltr"} lang={locale}>
+    <AdminLocaleProvider value={locale}><main className="admin-shell" dir={locale === "ar" ? "rtl" : "ltr"} lang={locale}>
       <aside className={`admin-sidebar ${menuOpen ? "is-open" : ""}`}>
         <div className="admin-brand">
           <div className="brand-mark">N<span>.</span></div>
@@ -458,7 +459,7 @@ export default function AdminDashboard({ userName, permissions, initialLocale = 
           <footer className="admin-footer"><span>© 2026 NDS Technology. All rights reserved.</span><span>ADMIN WORKSPACE</span></footer>
         </div>
       </section>
-    </main>
+    </main></AdminLocaleProvider>
   );
 }
 

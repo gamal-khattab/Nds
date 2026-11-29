@@ -78,7 +78,7 @@ export default function MarketSettingsModule({ permissions }: { permissions: str
     }
   }
 
-  return <section className="market-settings" dir="rtl">
+  return <section className="market-settings">
     <header className="market-settings-head"><div><span className="step-tag">MARKET CONFIGURATION</span><h2>الأسواق واللغات</h2><p>إعداد هوية الشركة وبيانات التواصل بشكل مستقل لكل سوق ولكل لغة.</p></div><span className="market-settings-status">إعدادات مستقلة</span></header>
     <div className="market-settings-selectors">
       <label>السوق<select value={market} onChange={(e)=>setMarket(e.target.value as Market)}><option value="sa">السعودية — Saudi Arabia</option><option value="eg">مصر — Egypt</option></select></label>

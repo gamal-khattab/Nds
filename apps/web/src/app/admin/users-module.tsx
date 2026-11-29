@@ -124,7 +124,7 @@ export default function UsersModule({ permissions }: { permissions: string[] }) 
 
   const visibleUsers = users.filter((user) => `${user.name} ${user.email}`.toLowerCase().includes(query.toLowerCase()));
 
-  return <section className={styles.module} dir="rtl">
+  return <section className={styles.module}>
     <header className={styles.header}>
       <div><span className={styles.eyebrow}>ACCESS CONTROL</span><h2>المستخدمون والصلاحيات</h2><p>إدارة حسابات فريق الموقع والأدوار الممنوحة لكل مستخدم.</p></div>
       <div className={styles.count}><strong>{users.length}</strong><span>حساب إداري</span></div>

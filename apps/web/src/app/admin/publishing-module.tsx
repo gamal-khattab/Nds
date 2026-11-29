@@ -139,7 +139,7 @@ export default function PublishingModule({ permissions }: { permissions: string[
     ?? page.translations.find((item) => item.locale === "en")?.title
     ?? page.slug;
 
-  return <section className="publishing-module" dir="rtl">
+  return <section className="publishing-module">
     <header className="publishing-head">
       <div><span className="step-tag">PUBLISHING WORKFLOW</span><h2>النشر والإصدارات</h2><p>متابعة دورة المحتوى من المسودة إلى النشر، مع سجل الإصدارات ومواعيد النشر.</p></div>
       <button className="outline-button" onClick={() => void loadPages()} disabled={loading}>تحديث القائمة ↻</button>

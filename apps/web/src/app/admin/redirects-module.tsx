@@ -85,7 +85,7 @@ export default function RedirectsModule({ permissions }: { permissions: string[]
 
   const filtered = items.filter((item) => (item.source_path + " " + item.destination).toLowerCase().includes(query.toLowerCase()));
 
-  return <section className="redirects-module" dir="rtl">
+  return <section className="redirects-module">
     <header className="redirects-header"><div><span className="step-tag">SEO & URL MANAGEMENT</span><h2>تحسين محركات البحث والتحويلات</h2><p>إدارة التحويلات الدائمة والمؤقتة دون تعديل الكود أو ملفات الخادم.</p></div><div className="redirects-counter"><strong>{items.length}</strong><span>قاعدة تحويل</span></div></header>
     {notice && <p className="redirects-notice" role="status">{notice}</p>}
     {canManage && <form className="redirects-form" onSubmit={create}>

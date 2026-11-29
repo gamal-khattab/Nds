@@ -70,7 +70,7 @@ export default function SecurityModule() {
     setCode("");
   }
 
-  return <section className={styles.module} dir="rtl">
+  return <section className={styles.module}>
     <header className={styles.header}>
       <div><span className={styles.eyebrow}>ACCOUNT SECURITY</span><h2>أمان الحساب</h2><p>التحقق بخطوتين عبر تطبيق مصادقة مثل Google Authenticator أو Microsoft Authenticator.</p></div>
       <div className={styles.count}><strong>{enabled === null ? "…" : enabled ? "مفعّل" : "متوقف"}</strong><span>التحقق بخطوتين</span></div>
