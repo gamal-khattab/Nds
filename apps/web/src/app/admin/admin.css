@@ -77,3 +77,5 @@
 
 .lang-button { width: auto; min-width: 36px; padding: 0 10px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
 .lang-button span { font-size: 12px; font-weight: 700; }
+
+@media(max-width:900px){.admin-shell[dir=ltr] .admin-sidebar{right:auto;left:0;transform:translateX(-105%);box-shadow:15px 0 40px #10243b14}.admin-shell[dir=ltr] .admin-sidebar.is-open{transform:translateX(0)}}

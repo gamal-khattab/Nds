@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { tr } from "./admin-tr";
 
 type Lead = {
   id: number;
@@ -47,10 +48,10 @@ export default function LeadsModule({ canManage }: { canManage: boolean }) {
       try {
         const response = await fetch(`/api/admin/leads?${query.toString()}`);
         const payload = await response.json();
-        if (!response.ok) throw new Error(payload.message ?? "تعذر تحميل طلبات التواصل.");
+        if (!response.ok) throw new Error(payload.message ?? tr("تعذر تحميل طلبات التواصل."));
         if (active) setLeads(Array.isArray(payload.data) ? payload.data : []);
       } catch (caught) {
-        if (active) setError(caught instanceof Error ? caught.message : "تعذر تحميل طلبات التواصل.");
+        if (active) setError(caught instanceof Error ? caught.message : tr("تعذر تحميل طلبات التواصل."));
       } finally {
         if (active) setLoading(false);
       }
@@ -69,10 +70,10 @@ export default function LeadsModule({ canManage }: { canManage: boolean }) {
         body: JSON.stringify({ status: nextStatus })
       });
       const payload = await response.json();
-      if (!response.ok) throw new Error(payload.message ?? "تعذر تحديث حالة الطلب.");
+      if (!response.ok) throw new Error(payload.message ?? tr("تعذر تحديث حالة الطلب."));
       setLeads((current) => current.map((lead) => lead.id === leadId ? payload.data : lead));
     } catch (caught) {
-      setError(caught instanceof Error ? caught.message : "تعذر تحديث حالة الطلب.");
+      setError(caught instanceof Error ? caught.message : tr("تعذر تحديث حالة الطلب."));
     } finally {
       setSavingId(null);
     }
@@ -81,20 +82,20 @@ export default function LeadsModule({ canManage }: { canManage: boolean }) {
   return (
     <section className="leads-module">
       <div className="leads-toolbar">
-        <input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="ابحث بالاسم أو البريد أو الشركة" aria-label="البحث في العملاء المحتملين" />
-        <select value={market} onChange={(event) => setMarket(event.target.value)} aria-label="فلترة السوق">
-          <option value="">كل الأسواق</option><option value="sa">السعودية</option><option value="eg">مصر</option>
+        <input value={search} onChange={(event) => setSearch(event.target.value)} placeholder={tr("ابحث بالاسم أو البريد أو الشركة")} aria-label={tr("البحث في العملاء المحتملين")} />
+        <select value={market} onChange={(event) => setMarket(event.target.value)} aria-label={tr("فلترة السوق")}>
+          <option value="">{tr("كل الأسواق")}</option><option value="sa">السعودية</option><option value="eg">مصر</option>
         </select>
-        <select value={status} onChange={(event) => setStatus(event.target.value)} aria-label="فلترة الحالة">
-          <option value="">كل الحالات</option>
+        <select value={status} onChange={(event) => setStatus(event.target.value)} aria-label={tr("فلترة الحالة")}>
+          <option value="">{tr("كل الحالات")}</option>
           {Object.entries(statusLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
         </select>
       </div>
       {error && <p className="leads-error" role="alert">{error}</p>}
-      {loading ? <p className="leads-empty">جارٍ تحميل الطلبات...</p> : leads.length === 0 ? <p className="leads-empty">لا توجد طلبات مطابقة للفلاتر الحالية.</p> : (
+      {loading ? <p className="leads-empty">{tr("جارٍ تحميل الطلبات...")}</p> : leads.length === 0 ? <p className="leads-empty">{tr("لا توجد طلبات مطابقة للفلاتر الحالية.")}</p> : (
         <div className="leads-table-wrap">
           <table className="leads-table">
-            <thead><tr><th>جهة التواصل</th><th>السوق</th><th>الخدمة</th><th>الرسالة</th><th>تاريخ الاستلام</th><th>الحالة</th></tr></thead>
+            <thead><tr><th>{tr("جهة التواصل")}</th><th>{tr("السوق")}</th><th>{tr("الخدمة")}</th><th>{tr("الرسالة")}</th><th>{tr("تاريخ الاستلام")}</th><th>{tr("الحالة")}</th></tr></thead>
             <tbody>
               {leads.map((lead) => (
                 <tr key={lead.id}>
@@ -110,7 +111,7 @@ export default function LeadsModule({ canManage }: { canManage: boolean }) {
           </table>
         </div>
       )}
-      <p className="leads-footnote">{canManage ? "تغييرات الحالة تُحفظ مباشرة في قاعدة البيانات." : "صلاحية القراءة فقط — لا يمكنك تعديل حالة الطلبات."}</p>
+      <p className="leads-footnote">{canManage ? tr("تغييرات الحالة تُحفظ مباشرة في قاعدة البيانات.") : tr("صلاحية القراءة فقط — لا يمكنك تعديل حالة الطلبات.")}</p>
     </section>
   );
 }

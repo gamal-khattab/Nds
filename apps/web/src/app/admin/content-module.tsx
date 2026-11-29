@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import FeaturedImageField, { type FeaturedImage } from "./featured-image-field";
 import { contentSections } from "@/lib/content-sections";
+import { tr } from "./admin-tr";
 
 type ContentKind = "service" | "industry" | "project" | "article";
 type ContentStatus = "draft" | "in_review" | "approved" | "scheduled" | "published" | "archived";
@@ -67,10 +68,10 @@ export default function ContentModule({ kind, label, permissions }: { kind: Cont
     try {
       const response = await fetch(`/api/admin/content?kind=${kind}&per_page=50`);
       const payload = await response.json();
-      if (!response.ok) throw new Error(payload.message ?? "تعذر تحميل المحتوى.");
+      if (!response.ok) throw new Error(payload.message ?? tr("تعذر تحميل المحتوى."));
       setItems(Array.isArray(payload.data) ? payload.data : []);
     } catch (error) {
-      setNotice(error instanceof Error ? error.message : "تعذر تحميل المحتوى.");
+      setNotice(error instanceof Error ? error.message : tr("تعذر تحميل المحتوى."));
     } finally {
       setLoading(false);
     }
@@ -98,7 +99,7 @@ export default function ContentModule({ kind, label, permissions }: { kind: Cont
     try {
       const response = await fetch(`/api/admin/content/${id}`);
       const payload = await response.json();
-      if (!response.ok) throw new Error(payload.message ?? "تعذر فتح السجل.");
+      if (!response.ok) throw new Error(payload.message ?? tr("تعذر فتح السجل."));
       const entry = payload.data as ContentItem;
       const ar = entry.translations.find((translation) => translation.locale === "ar");
       const en = entry.translations.find((translation) => translation.locale === "en");
@@ -117,16 +118,16 @@ export default function ContentModule({ kind, label, permissions }: { kind: Cont
       try {
         const historyResponse = await fetch(`/api/admin/content/${id}/revisions`);
         const historyPayload = await historyResponse.json();
-        if (!historyResponse.ok) throw new Error(historyPayload.message ?? "تعذر تحميل سجل الإصدارات.");
+        if (!historyResponse.ok) throw new Error(historyPayload.message ?? tr("تعذر تحميل سجل الإصدارات."));
         setRevisions(Array.isArray(historyPayload.data) ? historyPayload.data : []);
       } catch (historyError) {
         setRevisions([]);
-        setNotice(historyError instanceof Error ? historyError.message : "تعذر تحميل سجل الإصدارات.");
+        setNotice(historyError instanceof Error ? historyError.message : tr("تعذر تحميل سجل الإصدارات."));
       } finally {
         setRevisionsLoading(false);
       }
     } catch (error) {
-      setNotice(error instanceof Error ? error.message : "تعذر فتح السجل.");
+      setNotice(error instanceof Error ? error.message : tr("تعذر فتح السجل."));
     }
   }
 
@@ -154,10 +155,10 @@ export default function ContentModule({ kind, label, permissions }: { kind: Cont
       setEnglishBody(en?.body ?? {});
       setRevisions([]);
       setScheduleAt("");
-      setNotice("تم إنشاء نسخة مسودة مستقلة. المحتوى المنشور لم يتغير.");
+      setNotice(tr("تم إنشاء نسخة مسودة مستقلة. المحتوى المنشور لم يتغير."));
       await refresh();
     } catch (error) {
-      setNotice(error instanceof Error ? error.message : "تعذر إنشاء المسودة.");
+      setNotice(error instanceof Error ? error.message : tr("تعذر إنشاء المسودة."));
     } finally {
       setSaving(false);
     }
@@ -171,7 +172,7 @@ export default function ContentModule({ kind, label, permissions }: { kind: Cont
     try {
       const response = await fetch("/api/admin/content/" + entryId + "/revisions/" + revision.id + "/restore", { method: "POST" });
       const payload = await response.json();
-      if (!response.ok) throw new Error(payload.message ?? "تعذرت استعادة الإصدار كمسودة.");
+      if (!response.ok) throw new Error(payload.message ?? tr("تعذرت استعادة الإصدار كمسودة."));
       const draft = payload.data as ContentItem;
       const ar = draft.translations.find((translation) => translation.locale === "ar");
       const en = draft.translations.find((translation) => translation.locale === "en");
@@ -187,10 +188,10 @@ export default function ContentModule({ kind, label, permissions }: { kind: Cont
       setArabicBody(ar?.body ?? {});
       setEnglishBody(en?.body ?? {});
       setRevisions([]);
-      setNotice("تم إنشاء مسودة جديدة من الإصدار المحدد. المحتوى المنشور لم يتغير.");
+      setNotice(tr("تم إنشاء مسودة جديدة من الإصدار المحدد. المحتوى المنشور لم يتغير."));
       await refresh();
     } catch (error) {
-      setNotice(error instanceof Error ? error.message : "تعذرت استعادة الإصدار.");
+      setNotice(error instanceof Error ? error.message : tr("تعذرت استعادة الإصدار."));
     } finally {
       setSaving(false);
     }
@@ -198,7 +199,7 @@ export default function ContentModule({ kind, label, permissions }: { kind: Cont
 
   async function save() {
     if (!slug.trim() || marketScope.length === 0) {
-      setNotice("أدخل الرابط وحدد سوقًا واحدًا على الأقل.");
+      setNotice(tr("أدخل الرابط وحدد سوقًا واحدًا على الأقل."));
       return;
     }
     setSaving(true);
@@ -221,17 +222,17 @@ export default function ContentModule({ kind, label, permissions }: { kind: Cont
       const payload = await response.json();
       if (!response.ok) {
         const detail = payload.errors ? Object.values(payload.errors as Record<string, string[]>).flat().join(" · ") : payload.message;
-        throw new Error(detail ?? "تعذر حفظ المحتوى.");
+        throw new Error(detail ?? tr("تعذر حفظ المحتوى."));
       }
       setEntryId(payload.data.id);
       setStatus(payload.data.status);
-      setNotice("تم حفظ المسودة وتسجيل إصدار جديد.");
+      setNotice(tr("تم حفظ المسودة وتسجيل إصدار جديد."));
       const historyResponse = await fetch(`/api/admin/content/${payload.data.id}/revisions`);
       const historyPayload = await historyResponse.json();
       if (historyResponse.ok) setRevisions(Array.isArray(historyPayload.data) ? historyPayload.data : []);
       await refresh();
     } catch (error) {
-      setNotice(error instanceof Error ? error.message : "تعذر حفظ المحتوى.");
+      setNotice(error instanceof Error ? error.message : tr("تعذر حفظ المحتوى."));
     } finally {
       setSaving(false);
     }
@@ -246,13 +247,13 @@ export default function ContentModule({ kind, label, permissions }: { kind: Cont
       const payload = await response.json();
       if (!response.ok) {
         const detail = payload.errors ? Object.values(payload.errors as Record<string, string[]>).flat().join(" · ") : payload.message;
-        throw new Error(detail ?? "تعذر تنفيذ الإجراء.");
+        throw new Error(detail ?? tr("تعذر تنفيذ الإجراء."));
       }
       setStatus(payload.data.status);
-      setNotice(({ "submit-review": "تم إرسال المحتوى للمراجعة.", approve: "تم اعتماد المحتوى.", publish: "تم نشر المحتوى.", schedule: "تمت جدولة نشر المحتوى.", "return-to-draft": "تمت إعادة المحتوى إلى مسودة.", unschedule: "تم إلغاء جدولة النشر.", archive: "تمت أرشفة المحتوى.", unarchive: "تم استرجاع المحتوى كمسودة." })[action]);
+      setNotice(({ "submit-review": tr("تم إرسال المحتوى للمراجعة."), approve: tr("تم اعتماد المحتوى."), publish: tr("تم نشر المحتوى."), schedule: tr("تمت جدولة نشر المحتوى."), "return-to-draft": tr("تمت إعادة المحتوى إلى مسودة."), unschedule: tr("تم إلغاء جدولة النشر."), archive: tr("تمت أرشفة المحتوى."), unarchive: tr("تم استرجاع المحتوى كمسودة.") })[action]);
       await refresh();
     } catch (error) {
-      setNotice(error instanceof Error ? error.message : "تعذر تنفيذ الإجراء.");
+      setNotice(error instanceof Error ? error.message : tr("تعذر تنفيذ الإجراء."));
     } finally {
       setSaving(false);
     }
@@ -261,13 +262,13 @@ export default function ContentModule({ kind, label, permissions }: { kind: Cont
   return (
     <section className="content-module">
       <div className="content-module-header">
-        <div><h2>{label}</h2><p>إدارة المحتوى والترجمات والأسواق من مساحة واحدة.</p></div>
-        <button className="gold-button" onClick={newEntry} disabled={!canCreate}>＋ إضافة سجل</button>
+        <div><h2>{label}</h2><p>{tr("إدارة المحتوى والترجمات والأسواق من مساحة واحدة.")}</p></div>
+        <button className="gold-button" onClick={newEntry} disabled={!canCreate}>{tr("＋ إضافة سجل")}</button>
       </div>
       <div className="content-module-grid">
         <div className="content-list-card">
-          <h3>السجلات الحالية</h3>
-          {loading ? <p className="content-empty">جارٍ التحميل...</p> : items.length === 0 ? <p className="content-empty">لا توجد سجلات في هذا القسم بعد.</p> : items.map((item) => (
+          <h3>{tr("السجلات الحالية")}</h3>
+          {loading ? <p className="content-empty">جارٍ التحميل...</p> : items.length === 0 ? <p className="content-empty">{tr("لا توجد سجلات في هذا القسم بعد.")}</p> : items.map((item) => (
             <button key={item.id} className={`content-list-row ${entryId === item.id ? "selected" : ""}`} onClick={() => openEntry(item.id)}>
               <span><strong>{item.translations.find((translation) => translation.locale === "ar")?.title ?? item.slug}</strong><small dir="ltr">{item.slug}</small></span>
               <i className={`content-status status-${item.status}`}>{statusLabels[item.status]}</i>
@@ -275,50 +276,50 @@ export default function ContentModule({ kind, label, permissions }: { kind: Cont
           ))}
         </div>
         <div className="content-editor-card">
-          <div className="content-editor-head"><div><h3>{entryId ? "تحرير السجل" : "سجل جديد"}</h3><p>أدخل المحتوى العربي والإنجليزي معًا.</p></div><span className="content-status status-draft">{statusLabels[status]}</span></div>
-          <label className="content-slug">الرابط <input value={slug} onChange={(event) => setSlug(event.target.value)} dir="ltr" placeholder="content-slug" /></label>
+          <div className="content-editor-head"><div><h3>{entryId ? tr("تحرير السجل") : tr("سجل جديد")}</h3><p>{tr("أدخل المحتوى العربي والإنجليزي معًا.")}</p></div><span className="content-status status-draft">{statusLabels[status]}</span></div>
+          <label className="content-slug">{tr("الرابط")} <input value={slug} onChange={(event) => setSlug(event.target.value)} dir="ltr" placeholder="content-slug" /></label>
           <div className="content-market">
             <label><input type="checkbox" checked={marketScope.includes("sa")} onChange={(event) => setMarketScope((current) => event.target.checked ? [...current, "sa"] : current.filter((item) => item !== "sa"))} /> السعودية</label>
             <label><input type="checkbox" checked={marketScope.includes("eg")} onChange={(event) => setMarketScope((current) => event.target.checked ? [...current, "eg"] : current.filter((item) => item !== "eg"))} /> مصر</label>
           </div>
           <div className="content-translation-grid">
-            <div dir="rtl"><h4>العربية</h4><label>العنوان<input value={arabicTitle} onChange={(event) => setArabicTitle(event.target.value)} /></label><label>الوصف<textarea rows={4} value={arabicSummary} onChange={(event) => setArabicSummary(event.target.value)} /></label></div>
+            <div dir="rtl"><h4>العربية</h4><label>{tr("العنوان")}<input value={arabicTitle} onChange={(event) => setArabicTitle(event.target.value)} /></label><label>{tr("الوصف")}<textarea rows={4} value={arabicSummary} onChange={(event) => setArabicSummary(event.target.value)} /></label></div>
             <div dir="ltr"><h4>English</h4><label>Title<input value={englishTitle} onChange={(event) => setEnglishTitle(event.target.value)} /></label><label>Summary<textarea rows={4} value={englishSummary} onChange={(event) => setEnglishSummary(event.target.value)} /></label></div>
           </div>
           <div className="content-translation-grid">
-            <div dir="rtl"><label>المحتوى التفصيلي<textarea rows={7} value={bodyValue(arabicBody, "content")} onChange={(event) => setArabicBody((current) => ({ ...current, content: event.target.value }))} placeholder="اكتب محتوى السجل باللغة العربية..." /></label></div>
+            <div dir="rtl"><label>المحتوى التفصيلي<textarea rows={7} value={bodyValue(arabicBody, "content")} onChange={(event) => setArabicBody((current) => ({ ...current, content: event.target.value }))} placeholder={tr("اكتب محتوى السجل باللغة العربية...")} /></label></div>
             <div dir="ltr"><label>Detailed content<textarea rows={7} value={bodyValue(englishBody, "content")} onChange={(event) => setEnglishBody((current) => ({ ...current, content: event.target.value }))} placeholder="Write the full content in English..." /></label></div>
           </div>
           {contentSections[kind].map((section) => (
             <div className="content-translation-grid" key={section.key}>
-              <div dir="rtl"><label>{section.ar}{section.type !== "text" && " — عنصر في كل سطر"}<textarea rows={3} value={bodyValue(arabicBody, section.key)} onChange={(event) => setArabicBody((current) => ({ ...current, [section.key]: event.target.value }))} /></label></div>
+              <div dir="rtl"><label>{section.ar}{section.type !== "text" && tr(" — عنصر في كل سطر")}<textarea rows={3} value={bodyValue(arabicBody, section.key)} onChange={(event) => setArabicBody((current) => ({ ...current, [section.key]: event.target.value }))} /></label></div>
               <div dir="ltr"><label>{section.en}{section.type !== "text" && " — one item per line"}<textarea rows={3} value={bodyValue(englishBody, section.key)} onChange={(event) => setEnglishBody((current) => ({ ...current, [section.key]: event.target.value }))} /></label></div>
             </div>
           ))}
           <FeaturedImageField key={entryId ?? "new"} value={image} onChange={setImage} editable={status === "draft" && (entryId ? canUpdate : canCreate)} canBrowse={permissions.includes("media.view")} />
           {notice && <p className="content-notice" role="status">{notice}</p>}
           <div className="content-actions">
-            <button className="gold-button" onClick={save} disabled={saving || !canCreate && !entryId || Boolean(entryId && (!canUpdate || status !== "draft"))}>{saving ? "جارٍ الحفظ..." : "حفظ المسودة"}</button>
+            <button className="gold-button" onClick={save} disabled={saving || !canCreate && !entryId || Boolean(entryId && (!canUpdate || status !== "draft"))}>{saving ? "جارٍ الحفظ..." : tr("حفظ المسودة")}</button>
             {entryId && status === "draft" && canSubmit && <button className="outline-button" onClick={() => workflow("submit-review")} disabled={saving}>إرسال للمراجعة</button>}
-            {entryId && status === "in_review" && canApprove && <button className="outline-button" onClick={() => workflow("approve")} disabled={saving}>اعتماد</button>}
-            {entryId && (status === "in_review" || status === "approved") && canApprove && <button className="outline-button" onClick={() => workflow("return-to-draft")} disabled={saving}>إرجاع إلى مسودة</button>}
-            {entryId && status === "scheduled" && canPublish && <button className="outline-button" onClick={() => workflow("unschedule")} disabled={saving}>إلغاء الجدولة</button>}
-            {entryId && status !== "archived" && canArchive && <button className="outline-button" onClick={() => workflow("archive")} disabled={saving}>أرشفة</button>}
-            {entryId && status === "archived" && canArchive && <button className="outline-button" onClick={() => workflow("unarchive")} disabled={saving}>استرجاع كمسودة</button>}
+            {entryId && status === "in_review" && canApprove && <button className="outline-button" onClick={() => workflow("approve")} disabled={saving}>{tr("اعتماد")}</button>}
+            {entryId && (status === "in_review" || status === "approved") && canApprove && <button className="outline-button" onClick={() => workflow("return-to-draft")} disabled={saving}>{tr("إرجاع إلى مسودة")}</button>}
+            {entryId && status === "scheduled" && canPublish && <button className="outline-button" onClick={() => workflow("unschedule")} disabled={saving}>{tr("إلغاء الجدولة")}</button>}
+            {entryId && status !== "archived" && canArchive && <button className="outline-button" onClick={() => workflow("archive")} disabled={saving}>{tr("أرشفة")}</button>}
+            {entryId && status === "archived" && canArchive && <button className="outline-button" onClick={() => workflow("unarchive")} disabled={saving}>{tr("استرجاع كمسودة")}</button>}
             {entryId && status === "published" && canCreate && <button className="outline-button" onClick={createDraftFromPublished} disabled={saving}>إنشاء نسخة مسودة</button>}
-            {entryId && status === "approved" && canPublish && <><button className="outline-button" onClick={() => workflow("publish")} disabled={saving}>نشر الآن</button><input className="schedule-datetime" type="datetime-local" value={scheduleAt} onChange={(event) => setScheduleAt(event.target.value)} aria-label="موعد نشر المحتوى" /><button className="outline-button" onClick={() => workflow("schedule")} disabled={saving || !scheduleAt}>جدولة</button></>}
+            {entryId && status === "approved" && canPublish && <><button className="outline-button" onClick={() => workflow("publish")} disabled={saving}>{tr("نشر الآن")}</button><input className="schedule-datetime" type="datetime-local" value={scheduleAt} onChange={(event) => setScheduleAt(event.target.value)} aria-label={tr("موعد نشر المحتوى")} /><button className="outline-button" onClick={() => workflow("schedule")} disabled={saving || !scheduleAt}>{tr("جدولة")}</button></>}
           </div>
         </div>
         {entryId && (
-          <section className="content-revision-history" aria-label="سجل إصدارات المحتوى">
-            <div className="content-editor-head"><div><h3>سجل الإصدارات</h3><p>نسخ محفوظة تلقائيًا عند الحفظ وتغيير حالة النشر.</p></div><span>{revisions.length} إصدار</span></div>
-            {revisionsLoading ? <p className="content-empty">جارٍ تحميل السجل...</p> : revisions.length === 0 ? <p className="content-empty">لا توجد إصدارات مسجلة.</p> : (
+          <section className="content-revision-history" aria-label={tr("سجل إصدارات المحتوى")}>
+            <div className="content-editor-head"><div><h3>{tr("سجل الإصدارات")}</h3><p>{tr("نسخ محفوظة تلقائيًا عند الحفظ وتغيير حالة النشر.")}</p></div><span>{revisions.length} {tr("إصدار")}</span></div>
+            {revisionsLoading ? <p className="content-empty">جارٍ تحميل السجل...</p> : revisions.length === 0 ? <p className="content-empty">{tr("لا توجد إصدارات مسجلة.")}</p> : (
               <ol>
                 {revisions.map((revision) => (
                   <li key={revision.id}>
-                    <div><strong>الإصدار #{revision.version}</strong><span className={`content-status status-${revision.status}`}>{statusLabels[revision.status]}</span></div>
-                    <small>{new Date(revision.created_at).toLocaleString("ar-EG")} · {revision.creator?.name ?? "النظام"}</small>
-                    <details><summary>عرض نسخة JSON المحفوظة</summary><pre dir="ltr">{JSON.stringify(revision.snapshot, null, 2)}</pre></details>{status === "published" && canCreate && <button className="outline-button" disabled={saving} onClick={() => void restoreRevision(revision)}>استعادة كمسودة جديدة</button>}
+                    <div><strong>{tr("الإصدار #")}{revision.version}</strong><span className={`content-status status-${revision.status}`}>{statusLabels[revision.status]}</span></div>
+                    <small>{new Date(revision.created_at).toLocaleString("ar-EG")} · {revision.creator?.name ?? tr("النظام")}</small>
+                    <details><summary>{tr("عرض نسخة JSON المحفوظة")}</summary><pre dir="ltr">{JSON.stringify(revision.snapshot, null, 2)}</pre></details>{status === "published" && canCreate && <button className="outline-button" disabled={saving} onClick={() => void restoreRevision(revision)}>{tr("استعادة كمسودة جديدة")}</button>}
                   </li>
                 ))}
               </ol>

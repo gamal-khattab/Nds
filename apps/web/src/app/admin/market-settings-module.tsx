@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { tr } from "./admin-tr";
 
 type Market = "sa" | "eg";
 type Locale = "ar" | "en";
@@ -41,10 +42,10 @@ export default function MarketSettingsModule({ permissions }: { permissions: str
     try {
       const response = await fetch(`/api/admin/settings?market=${market}&locale=${locale}`, { cache: "no-store" });
       const payload = await response.json();
-      if (!response.ok) throw new Error(payload.message ?? "تعذر تحميل إعدادات السوق.");
+      if (!response.ok) throw new Error(payload.message ?? tr("تعذر تحميل إعدادات السوق."));
       setSettings({ ...emptySettings, ...(payload.data?.settings ?? {}) });
     } catch (error) {
-      setNotice(error instanceof Error ? error.message : "تعذر تحميل الإعدادات.");
+      setNotice(error instanceof Error ? error.message : tr("تعذر تحميل الإعدادات."));
     } finally {
       setLoading(false);
     }
@@ -68,36 +69,36 @@ export default function MarketSettingsModule({ permissions }: { permissions: str
       const payload = await response.json();
       if (!response.ok) {
         const errors = payload.errors ? Object.values(payload.errors as Record<string, string[]>).flat().join(" · ") : payload.message;
-        throw new Error(errors ?? "تعذر حفظ الإعدادات.");
+        throw new Error(errors ?? tr("تعذر حفظ الإعدادات."));
       }
-      setNotice("تم حفظ إعدادات السوق واللغة بنجاح.");
+      setNotice(tr("تم حفظ إعدادات السوق واللغة بنجاح."));
     } catch (error) {
-      setNotice(error instanceof Error ? error.message : "تعذر حفظ الإعدادات.");
+      setNotice(error instanceof Error ? error.message : tr("تعذر حفظ الإعدادات."));
     } finally {
       setSaving(false);
     }
   }
 
   return <section className="market-settings">
-    <header className="market-settings-head"><div><span className="step-tag">MARKET CONFIGURATION</span><h2>الأسواق واللغات</h2><p>إعداد هوية الشركة وبيانات التواصل بشكل مستقل لكل سوق ولكل لغة.</p></div><span className="market-settings-status">إعدادات مستقلة</span></header>
+    <header className="market-settings-head"><div><span className="step-tag">MARKET CONFIGURATION</span><h2>الأسواق واللغات</h2><p>{tr("إعداد هوية الشركة وبيانات التواصل بشكل مستقل لكل سوق ولكل لغة.")}</p></div><span className="market-settings-status">{tr("إعدادات مستقلة")}</span></header>
     <div className="market-settings-selectors">
-      <label>السوق<select value={market} onChange={(e)=>setMarket(e.target.value as Market)}><option value="sa">السعودية — Saudi Arabia</option><option value="eg">مصر — Egypt</option></select></label>
-      <label>لغة المحتوى<select value={locale} onChange={(e)=>setLocale(e.target.value as Locale)}><option value="ar">العربية — RTL</option><option value="en">English — LTR</option></select></label>
+      <label>{tr("السوق")}<select value={market} onChange={(e)=>setMarket(e.target.value as Market)}><option value="sa">السعودية — Saudi Arabia</option><option value="eg">مصر — Egypt</option></select></label>
+      <label>{tr("لغة المحتوى")}<select value={locale} onChange={(e)=>setLocale(e.target.value as Locale)}><option value="ar">العربية — RTL</option><option value="en">English — LTR</option></select></label>
     </div>
     {notice && <p className="market-settings-notice" role="status">{notice}</p>}
-    {loading ? <p className="market-settings-empty">جارٍ تحميل الإعدادات...</p> : <div className="market-settings-card">
+    {loading ? <p className="market-settings-empty">{tr("جارٍ تحميل الإعدادات...")}</p> : <div className="market-settings-card">
       <div className="market-settings-grid">
-        <label>اسم العلامة التجارية<input value={settings.brand_name} onChange={(e)=>update("brand_name",e.target.value)} /></label>
-        <label>الشعار النصي / Tagline<input value={settings.tagline} onChange={(e)=>update("tagline",e.target.value)} /></label>
-        <label>البريد الإلكتروني<input type="email" dir="ltr" value={settings.contact_email} onChange={(e)=>update("contact_email",e.target.value)} /></label>
-        <label>رقم التواصل<input dir="ltr" value={settings.contact_phone} onChange={(e)=>update("contact_phone",e.target.value)} /></label>
-        <label className="market-settings-wide">العنوان<input value={settings.address} onChange={(e)=>update("address",e.target.value)} /></label>
-        <label>رابط WhatsApp<input dir="ltr" type="url" value={settings.whatsapp_url} onChange={(e)=>update("whatsapp_url",e.target.value)} /></label>
+        <label>{tr("اسم العلامة التجارية")}<input value={settings.brand_name} onChange={(e)=>update("brand_name",e.target.value)} /></label>
+        <label>{tr("الشعار النصي / Tagline")}<input value={settings.tagline} onChange={(e)=>update("tagline",e.target.value)} /></label>
+        <label>{tr("البريد الإلكتروني")}<input type="email" dir="ltr" value={settings.contact_email} onChange={(e)=>update("contact_email",e.target.value)} /></label>
+        <label>{tr("رقم التواصل")}<input dir="ltr" value={settings.contact_phone} onChange={(e)=>update("contact_phone",e.target.value)} /></label>
+        <label className="market-settings-wide">{tr("العنوان")}<input value={settings.address} onChange={(e)=>update("address",e.target.value)} /></label>
+        <label>{tr("رابط WhatsApp")}<input dir="ltr" type="url" value={settings.whatsapp_url} onChange={(e)=>update("whatsapp_url",e.target.value)} /></label>
         <label>LinkedIn URL<input dir="ltr" type="url" value={settings.linkedin_url} onChange={(e)=>update("linkedin_url",e.target.value)} /></label>
         <label>Instagram URL<input dir="ltr" type="url" value={settings.instagram_url} onChange={(e)=>update("instagram_url",e.target.value)} /></label>
       </div>
-      <div className="market-settings-footer"><span>المحدد حاليًا: {market.toUpperCase()} / {locale.toUpperCase()}</span><button className="gold-button" onClick={save} disabled={!canManage || saving}>{saving ? "جارٍ الحفظ..." : "حفظ إعدادات السوق"}</button></div>
-      {!canManage && <small className="market-settings-hint">تحتاج إلى صلاحية settings.manage لتعديل هذه البيانات.</small>}
+      <div className="market-settings-footer"><span>{tr("المحدد حاليًا:")} {market.toUpperCase()} / {locale.toUpperCase()}</span><button className="gold-button" onClick={save} disabled={!canManage || saving}>{saving ? "جارٍ الحفظ..." : tr("حفظ إعدادات السوق")}</button></div>
+      {!canManage && <small className="market-settings-hint">{tr("تحتاج إلى صلاحية settings.manage لتعديل هذه البيانات.")}</small>}
     </div>}
   </section>;
 }

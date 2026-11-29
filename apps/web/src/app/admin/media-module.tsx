@@ -1,6 +1,7 @@
 "use client";
 
 import { ChangeEvent, useEffect, useState } from "react";
+import { tr } from "./admin-tr";
 
 type MediaAsset = {
   id: number;
@@ -38,10 +39,10 @@ export default function MediaModule({ permissions }: { permissions: string[] }) 
     try {
       const response = await fetch("/api/admin/media");
       const payload = await response.json();
-      if (!response.ok) throw new Error(payload.message ?? "تعذر تحميل مكتبة الوسائط.");
+      if (!response.ok) throw new Error(payload.message ?? tr("تعذر تحميل مكتبة الوسائط."));
       setAssets(Array.isArray(payload.data) ? payload.data : []);
     } catch (error) {
-      setNotice(error instanceof Error ? error.message : "تعذر تحميل مكتبة الوسائط.");
+      setNotice(error instanceof Error ? error.message : tr("تعذر تحميل مكتبة الوسائط."));
     } finally {
       setLoading(false);
     }
@@ -53,7 +54,7 @@ export default function MediaModule({ permissions }: { permissions: string[] }) 
 
   async function upload() {
     if (!file) {
-      setNotice("اختر ملفًا أولًا.");
+      setNotice(tr("اختر ملفًا أولًا."));
       return;
     }
     setUploading(true);
@@ -68,15 +69,15 @@ export default function MediaModule({ permissions }: { permissions: string[] }) 
       const payload = await response.json();
       if (!response.ok) {
         const detail = payload.errors ? Object.values(payload.errors as Record<string, string[]>).flat().join(" · ") : payload.message;
-        throw new Error(detail ?? "تعذر رفع الملف.");
+        throw new Error(detail ?? tr("تعذر رفع الملف."));
       }
       setFile(null);
       setArabicAlt("");
       setEnglishAlt("");
-      setNotice("تم رفع الملف وحفظ بياناته بنجاح.");
+      setNotice(tr("تم رفع الملف وحفظ بياناته بنجاح."));
       await refresh();
     } catch (error) {
-      setNotice(error instanceof Error ? error.message : "تعذر رفع الملف.");
+      setNotice(error instanceof Error ? error.message : tr("تعذر رفع الملف."));
     } finally {
       setUploading(false);
     }
@@ -87,28 +88,28 @@ export default function MediaModule({ permissions }: { permissions: string[] }) 
     try {
       const response = await fetch(`/api/admin/media/${asset.id}`, { method: "DELETE" });
       const payload = await response.json();
-      if (!response.ok) throw new Error(payload.message ?? "تعذر حذف الملف.");
+      if (!response.ok) throw new Error(payload.message ?? tr("تعذر حذف الملف."));
       setAssets((current) => current.filter((item) => item.id !== asset.id));
-      setNotice("تم حذف الملف.");
+      setNotice(tr("تم حذف الملف."));
     } catch (error) {
-      setNotice(error instanceof Error ? error.message : "تعذر حذف الملف.");
+      setNotice(error instanceof Error ? error.message : tr("تعذر حذف الملف."));
     }
   }
 
   return (
     <section className="media-module">
       {canUpload && <div className="media-upload-card">
-        <div><h2>إضافة ملفات إلى مكتبة الوسائط</h2><p>الأنواع المدعومة: JPG, PNG, WebP, PDF · الحد الأقصى 10MB.</p></div>
-        <label className="media-file-picker">اختيار ملف<input type="file" accept=".jpg,.jpeg,.png,.webp,.pdf,image/jpeg,image/png,image/webp,application/pdf" onChange={chooseFile} /></label>
+        <div><h2>{tr("إضافة ملفات إلى مكتبة الوسائط")}</h2><p>{tr("الأنواع المدعومة: JPG, PNG, WebP, PDF · الحد الأقصى 10MB.")}</p></div>
+        <label className="media-file-picker">{tr("اختيار ملف")}<input type="file" accept=".jpg,.jpeg,.png,.webp,.pdf,image/jpeg,image/png,image/webp,application/pdf" onChange={chooseFile} /></label>
         {file && <p className="media-selected-file">{file.name} · {formatBytes(file.size)}</p>}
         <div className="media-alt-grid">
-          <label>النص البديل — العربية<input value={arabicAlt} onChange={(event) => setArabicAlt(event.target.value)} maxLength={250} placeholder="وصف الصورة لقارئات الشاشة" /></label>
+          <label>{tr("النص البديل — العربية")}<input value={arabicAlt} onChange={(event) => setArabicAlt(event.target.value)} maxLength={250} placeholder={tr("وصف الصورة لقارئات الشاشة")} /></label>
           <label dir="ltr">Alt text — English<input value={englishAlt} onChange={(event) => setEnglishAlt(event.target.value)} maxLength={250} placeholder="Describe the image" /></label>
         </div>
-        <button className="gold-button" onClick={upload} disabled={uploading || !file}>{uploading ? "جارٍ الرفع..." : "رفع الملف"}</button>
+        <button className="gold-button" onClick={upload} disabled={uploading || !file}>{uploading ? tr("جارٍ الرفع...") : tr("رفع الملف")}</button>
       </div>}
       {notice && <p className="media-notice" role="status">{notice}</p>}
-      <div className="media-library-heading"><div><h2>مكتبة الملفات</h2><p>الملفات المخزنة على مساحة الوسائط الخاصة بالموقع.</p></div><span>{assets.length} ملف</span></div>
+      <div className="media-library-heading"><div><h2>{tr("مكتبة الملفات")}</h2><p>{tr("الملفات المخزنة على مساحة الوسائط الخاصة بالموقع.")}</p></div><span>{assets.length} {tr("ملف")}</span></div>
       {loading ? <p className="media-empty">جارٍ تحميل الملفات...</p> : assets.length === 0 ? <p className="media-empty">لا توجد ملفات حتى الآن.</p> : (
         <div className="media-grid">
           {assets.map((asset) => (
