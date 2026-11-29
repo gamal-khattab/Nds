@@ -31,6 +31,13 @@ function getRedirectPath(request: NextRequest): string | null {
 }
 
 export async function middleware(request: NextRequest) {
+  const legacy = request.nextUrl.pathname.match(/^\/(?:sa|eg)(?:\/(ar|en)(?=\/|$))?(\/.*)?$/);
+  if (legacy) {
+    const target = request.nextUrl.clone();
+    target.pathname = (legacy[1] === "en" ? "/en" : "") + (legacy[2] ?? "") || "/";
+    return NextResponse.redirect(target, 307);
+  }
+
   const segments = request.nextUrl.pathname.split("/");
   const market = segments[1];
   const locale = segments[2];
@@ -60,6 +67,18 @@ export async function middleware(request: NextRequest) {
     } catch {
       // Keep the website available if the redirect service is temporarily unavailable.
     }
+  }
+
+  const path = request.nextUrl.pathname;
+  if (!/^\/(?:admin|api|_next)(?:\/|$)/.test(path) && !/\.[a-z0-9]+$/i.test(path)) {
+    const english = path === "/en" || path.startsWith("/en/");
+    const rest = english ? path.slice(3) : path;
+    const target = request.nextUrl.clone();
+    target.pathname = `/sa/${english ? "en" : "ar"}${rest === "/" ? "" : rest}`;
+    const siteHeaders = new Headers(request.headers);
+    siteHeaders.set("x-nds-market", "sa");
+    siteHeaders.set("x-nds-locale", english ? "en" : "ar");
+    return NextResponse.rewrite(target, { request: { headers: siteHeaders } });
   }
 
   const requestHeaders = new Headers(request.headers);

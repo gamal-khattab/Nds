@@ -111,7 +111,6 @@ export default function MobileNav({ market, locale, navigation, whatsapp }: { ma
           )}
           <div className={styles.switches}>
             <a href={`/${market}/${isArabic ? "en" : "ar"}${shared}`} lang={isArabic ? "en" : "ar"}>{isArabic ? "English" : "العربية"}</a>
-            <a href={`/${market === "sa" ? "eg" : "sa"}/${locale}${shared}`}>{market === "sa" ? (isArabic ? "سوق مصر" : "Egypt site") : (isArabic ? "سوق السعودية" : "Saudi site")}</a>
           </div>
           {whatsapp && <a className={styles.whatsapp} href={whatsapp} target="_blank" rel="noreferrer">{isArabic ? "تحدث معنا عبر واتساب" : "Chat with us on WhatsApp"}</a>}
         </div>

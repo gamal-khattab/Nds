@@ -139,10 +139,6 @@ export default async function LocalizedHomePage({ params }: PageProps) {
                 : <a className={home.primary} href={proposal} data-magnetic>{isArabic ? "ناقش احتياجات شركتك" : "Discuss your needs"}</a>}
               <a className={home.secondary} href="#erp-demo" data-magnetic>{isArabic ? "استكشف حلول ERP" : "Explore ERP solutions"}</a>
             </div>
-            <nav className={home.markets} aria-label={isArabic ? "الأسواق" : "Markets"}>
-              <a href={`/sa/${locale}`} aria-current={market === "sa" ? "true" : undefined}>{isArabic ? "السعودية" : "Saudi Arabia"}</a>
-              <a href={`/eg/${locale}`} aria-current={market === "eg" ? "true" : undefined}>{isArabic ? "مصر" : "Egypt"}</a>
-            </nav>
           </div>
           <HeroGlobe locale={locale} />
         </div>
