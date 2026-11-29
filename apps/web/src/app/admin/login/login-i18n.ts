@@ -1,0 +1,42 @@
+export type LoginLocale = "ar" | "en";
+
+export const loginText = {
+  ar: {
+    title: "تسجيل الدخول | NDS Technology",
+    welcome: "مرحبًا بعودتك",
+    intro: "سجّل الدخول للوصول إلى مركز إدارة موقع NDS Technology.",
+    security: "اتصال آمن · صلاحيات حسب دور المستخدم",
+    visualA: "إدارة موحّدة",
+    visualB: "لحضور رقمي متكامل.",
+    switchLabel: "English",
+    email: "البريد الإلكتروني",
+    password: "كلمة المرور",
+    passwordPlaceholder: "أدخل كلمة المرور",
+    otp: "رمز التحقق أو رمز الاسترداد",
+    checking: "جارٍ التحقق...",
+    submit: "تسجيل الدخول",
+    arrow: "←",
+    note: "إذا لم يكن لديك حساب إداري، تواصل مع مسؤول المنصة.",
+    errLogin: "تعذر تسجيل الدخول. تحقق من البيانات وحاول مرة أخرى.",
+    errServer: "تعذر الاتصال بالخادم. حاول مرة أخرى بعد قليل."
+  },
+  en: {
+    title: "Sign in | NDS Technology",
+    welcome: "Welcome back",
+    intro: "Sign in to access the NDS Technology website control center.",
+    security: "Secure connection · Permissions by user role",
+    visualA: "Unified management",
+    visualB: "for a complete digital presence.",
+    switchLabel: "العربية",
+    email: "Email",
+    password: "Password",
+    passwordPlaceholder: "Enter your password",
+    otp: "Verification or recovery code",
+    checking: "Verifying...",
+    submit: "Sign in",
+    arrow: "→",
+    note: "If you do not have an admin account, contact the platform administrator.",
+    errLogin: "Could not sign in. Check your details and try again.",
+    errServer: "Could not reach the server. Please try again shortly."
+  }
+} as const;

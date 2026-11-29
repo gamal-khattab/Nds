@@ -61,7 +61,7 @@ export default function NavigationModule({ permissions }: { permissions: string[
       if (selected) hydrate(await requestPage(selected.id));
       else setPage(null);
     } catch (cause) {
-      setNotice(cause instanceof Error ? cause.message : "تعذر الاتصال بخدمة الصفحات.");
+      setNotice(cause instanceof Error ? cause.message : tr("تعذر الاتصال بخدمة الصفحات."));
     } finally {
       setLoading(false);
     }
@@ -80,7 +80,7 @@ export default function NavigationModule({ permissions }: { permissions: string[
       hydrate(payload.data as PageRecord);
       setNotice(tr("تم إنشاء نسخة مسودة. القائمة المنشورة لم تتغير."));
     } catch (cause) {
-      setNotice(cause instanceof Error ? cause.message : "تعذر إنشاء المسودة.");
+      setNotice(cause instanceof Error ? cause.message : tr("تعذر إنشاء المسودة."));
     } finally {
       setSaving(false);
     }

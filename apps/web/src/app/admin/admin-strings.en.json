@@ -350,5 +350,7 @@
  "حالة الطلب {x}": "Status of request {x}",
  "أسواق {x}": "Markets: {x}",
  "تم حفظ المسودة بنجاح. رقم الصفحة:": "The draft was saved successfully. Page ID:",
- "مسودة محفوظة": "Saved draft"
+ "مسودة محفوظة": "Saved draft",
+ "السعودية فقط": "Saudi Arabia only",
+ "مصر فقط": "Egypt only"
 }

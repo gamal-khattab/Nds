@@ -138,7 +138,7 @@ export default function ContentModule({ kind, label, permissions }: { kind: Cont
     try {
       const response = await fetch(`/api/admin/content/${entryId}/create-draft`, { method: "POST" });
       const payload = await response.json();
-      if (!response.ok) throw new Error(payload.message ?? "تعذر إنشاء نسخة مسودة.");
+      if (!response.ok) throw new Error(payload.message ?? tr("تعذر إنشاء نسخة مسودة."));
       const draft = payload.data as ContentItem;
       const ar = draft.translations.find((translation) => translation.locale === "ar");
       const en = draft.translations.find((translation) => translation.locale === "en");
@@ -300,13 +300,13 @@ export default function ContentModule({ kind, label, permissions }: { kind: Cont
           {notice && <p className="content-notice" role="status">{notice}</p>}
           <div className="content-actions">
             <button className="gold-button" onClick={save} disabled={saving || !canCreate && !entryId || Boolean(entryId && (!canUpdate || status !== "draft"))}>{saving ? "جارٍ الحفظ..." : tr("حفظ المسودة")}</button>
-            {entryId && status === "draft" && canSubmit && <button className="outline-button" onClick={() => workflow("submit-review")} disabled={saving}>إرسال للمراجعة</button>}
+            {entryId && status === "draft" && canSubmit && <button className="outline-button" onClick={() => workflow("submit-review")} disabled={saving}>{tr("إرسال للمراجعة")}</button>}
             {entryId && status === "in_review" && canApprove && <button className="outline-button" onClick={() => workflow("approve")} disabled={saving}>{tr("اعتماد")}</button>}
             {entryId && (status === "in_review" || status === "approved") && canApprove && <button className="outline-button" onClick={() => workflow("return-to-draft")} disabled={saving}>{tr("إرجاع إلى مسودة")}</button>}
             {entryId && status === "scheduled" && canPublish && <button className="outline-button" onClick={() => workflow("unschedule")} disabled={saving}>{tr("إلغاء الجدولة")}</button>}
             {entryId && status !== "archived" && canArchive && <button className="outline-button" onClick={() => workflow("archive")} disabled={saving}>{tr("أرشفة")}</button>}
             {entryId && status === "archived" && canArchive && <button className="outline-button" onClick={() => workflow("unarchive")} disabled={saving}>{tr("استرجاع كمسودة")}</button>}
-            {entryId && status === "published" && canCreate && <button className="outline-button" onClick={createDraftFromPublished} disabled={saving}>إنشاء نسخة مسودة</button>}
+            {entryId && status === "published" && canCreate && <button className="outline-button" onClick={createDraftFromPublished} disabled={saving}>{tr("إنشاء نسخة مسودة")}</button>}
             {entryId && status === "approved" && canPublish && <><button className="outline-button" onClick={() => workflow("publish")} disabled={saving}>{tr("نشر الآن")}</button><input className="schedule-datetime" type="datetime-local" value={scheduleAt} onChange={(event) => setScheduleAt(event.target.value)} aria-label={tr("موعد نشر المحتوى")} /><button className="outline-button" onClick={() => workflow("schedule")} disabled={saving || !scheduleAt}>{tr("جدولة")}</button></>}
           </div>
         </div>

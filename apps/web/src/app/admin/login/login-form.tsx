@@ -1,9 +1,11 @@
 "use client";
 
 import { FormEvent, useState } from "react";
+import { loginText, type LoginLocale } from "./login-i18n";
 import styles from "./login.module.css";
 
-export default function LoginForm() {
+export default function LoginForm({ locale }: { locale: LoginLocale }) {
+  const t = loginText[locale];
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [otp, setOtp] = useState("");
@@ -25,12 +27,12 @@ export default function LoginForm() {
       const payload = await response.json();
       if (!response.ok) {
         if (payload.mfaRequired) setNeedsOtp(true);
-        setError(payload.message ?? "تعذر تسجيل الدخول. تحقق من البيانات وحاول مرة أخرى.");
+        setError(payload.message ?? t.errLogin);
         return;
       }
       window.location.assign("/admin");
     } catch {
-      setError("تعذر الاتصال بالخادم. حاول مرة أخرى بعد قليل.");
+      setError(t.errServer);
     } finally {
       setLoading(false);
     }
@@ -38,7 +40,7 @@ export default function LoginForm() {
 
   return (
     <form className={styles.form} onSubmit={submit}>
-      <label htmlFor="admin-email">البريد الإلكتروني</label>
+      <label htmlFor="admin-email">{t.email}</label>
       <input
         id="admin-email"
         type="email"
@@ -48,18 +50,18 @@ export default function LoginForm() {
         placeholder="name@company.com"
         required
       />
-      <label htmlFor="admin-password">كلمة المرور</label>
+      <label htmlFor="admin-password">{t.password}</label>
       <input
         id="admin-password"
         type="password"
         autoComplete="current-password"
         value={password}
         onChange={(event) => setPassword(event.target.value)}
-        placeholder="أدخل كلمة المرور"
+        placeholder={t.passwordPlaceholder}
         required
       />
       {needsOtp && <>
-        <label htmlFor="admin-otp">رمز التحقق أو رمز الاسترداد</label>
+        <label htmlFor="admin-otp">{t.otp}</label>
         <input
           id="admin-otp"
           type="text"
@@ -74,10 +76,10 @@ export default function LoginForm() {
       </>}
       {error && <p className={styles.error} role="alert">{error}</p>}
       <button type="submit" disabled={loading}>
-        {loading ? "جارٍ التحقق..." : "تسجيل الدخول"}
-        <span>←</span>
+        {loading ? t.checking : t.submit}
+        <span>{t.arrow}</span>
       </button>
-      <p className={styles.note}>إذا لم يكن لديك حساب إداري، تواصل مع مسؤول المنصة.</p>
+      <p className={styles.note}>{t.note}</p>
     </form>
   );
 }
