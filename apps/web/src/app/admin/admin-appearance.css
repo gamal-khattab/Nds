@@ -152,3 +152,13 @@ html[data-admin-theme="dark"] main.admin-shell .ap-focal img{filter:invert(1) hu
 @media (max-width:900px){.sbf-body{grid-template-columns:minmax(0,1fr)}}
 html[data-admin-theme="dark"] main.admin-shell .sbf-current img,
 html[data-admin-theme="dark"] main.admin-shell .sbf-thumb img{filter:invert(1) hue-rotate(180deg)}
+
+/* ===== Site appearance as a tab inside Site pages ===== */
+.pa-wrap{margin-bottom:14px}
+.pa-tabs{display:inline-flex;padding:4px;gap:4px;border-radius:16px;background:#fff;border:1px solid #e6edf4;box-shadow:0 16px 40px -32px #0a234266}
+.pa-tabs button{display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 18px;border:0;border-radius:12px;background:transparent;font:inherit;font-size:13px;font-weight:700;color:#5b6b7e;cursor:pointer;transition:background .2s,color .2s,box-shadow .2s}
+.pa-tabs button:hover:not(.is-on){background:#f1f5fa;color:#0a2342}
+.pa-tabs button.is-on{color:#fff;background:linear-gradient(135deg,#0a2342,#164e8f);box-shadow:0 12px 22px -12px #164e8f}
+.pa-tabs button:focus-visible{outline:2px solid #d4af37;outline-offset:2px}
+.pa-body.is-hidden{display:none!important}
+html body main.admin-shell .admin-content.pages-appearance>*:not(.page-heading):not(.pa-wrap):not(.pa-body){display:none!important}
