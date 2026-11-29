@@ -1,0 +1,100 @@
+/* ===== NDS admin: sidebar (day/night), collapse, tooltip, night mode ===== */
+@keyframes nds-brand-line{0%{background-position:0% 50%}100%{background-position:200% 50%}}
+
+html.nds-admin{transition:filter .4s ease}
+
+/* ---------- Sidebar: day ---------- */
+html main.admin-shell .admin-sidebar{background:radial-gradient(240px circle at var(--sx,60%) var(--sy,10%),#d4af3720,transparent 70%),linear-gradient(180deg,#ffffff 0%,#f4f8fc 100%);border-inline-end:1px solid #e3eaf2;color:#33475f}
+html main.admin-shell .admin-nav{overflow-x:hidden}
+html main.admin-shell .admin-brand{position:relative;border-bottom-color:#e8edf3;overflow:visible}
+html main.admin-shell .admin-brand::after{content:"";position:absolute;inset-inline:0;bottom:-1px;height:2px;background:linear-gradient(90deg,#164e8f,#40cfc9,#d4af37,#164e8f);background-size:200% 100%;animation:nds-brand-line 8s linear infinite;opacity:.85;pointer-events:none}
+html main.admin-shell .admin-logo{display:flex;align-items:center;min-width:0;text-decoration:none;perspective:600px}
+html main.admin-shell .admin-logo-full{display:block;height:48px;width:auto;max-width:100%;transition:transform .35s cubic-bezier(.2,.7,.2,1),filter .35s}
+html main.admin-shell .admin-logo:hover .admin-logo-full{transform:scale(1.05) rotateY(-6deg);filter:drop-shadow(0 8px 14px #164e8f44)}
+html main.admin-shell .admin-logo .brand-mark{display:none;font-size:30px;font-weight:900;line-height:1;letter-spacing:-3px;background:linear-gradient(135deg,#3355a0,#40cfc9);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none}
+html main.admin-shell .sidebar-close{color:#33475f}
+html main.admin-shell .sidebar-search{background:#f1f5fa;border:1px solid #e3eaf2}
+html main.admin-shell .sidebar-search:focus-within{border-color:#164e8f;box-shadow:0 0 0 3px #164e8f22}
+html main.admin-shell .sidebar-search span{color:#7b8a9c}
+html main.admin-shell .sidebar-search input{color:#24384f}
+html main.admin-shell .sidebar-search input::placeholder{color:#8a99ab}
+html main.admin-shell .sidebar-search kbd{background:#fff;color:#7b8a9c;border-color:#dbe3ec}
+html main.admin-shell .nav-group-title{color:#8a99ab}
+html main.admin-shell .nav-item{color:#52657b}
+html main.admin-shell .nav-icon{color:#8494a7}
+html main.admin-shell .nav-item:hover{background:#eef3f9;color:#0a2342}
+html main.admin-shell .nav-item:hover .nav-icon{color:#164e8f}
+html main.admin-shell .nav-item.active{background:linear-gradient(90deg,#164e8f1a,#d4af3714);color:#0a2342}
+html main.admin-shell[dir=rtl] .nav-item.active{background:linear-gradient(270deg,#164e8f1a,#d4af3714)}
+html main.admin-shell .nav-item.active .nav-icon{color:#164e8f;text-shadow:none}
+html main.admin-shell .no-results{color:#8a99ab}
+html main.admin-shell .sidebar-bottom{border-top:1px solid #e8edf3}
+html main.admin-shell .admin-profile strong{color:#0a2342}
+html main.admin-shell .admin-profile small{color:#8a99ab}
+
+/* ---------- Collapse handle ---------- */
+html main.admin-shell .sidebar-handle{position:absolute;top:28px;inset-inline-end:-14px;z-index:30;width:28px;height:28px;padding:0;border-radius:50%;border:1px solid #dbe3ec;background:#fff;color:#164e8f;display:grid;place-items:center;cursor:pointer;box-shadow:0 8px 18px -8px #0a234266;transition:background .2s,color .2s,border-color .2s,scale .2s}
+html main.admin-shell .sidebar-handle:hover{background:#164e8f;color:#fff;border-color:#164e8f;scale:1.08}
+html main.admin-shell .sidebar-handle svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;transition:transform .25s}
+html main.admin-shell[dir=rtl] .sidebar-handle svg{transform:scaleX(-1)}
+html[data-admin-collapsed="1"] main.admin-shell[dir=ltr] .sidebar-handle svg{transform:scaleX(-1)}
+html[data-admin-collapsed="1"] main.admin-shell[dir=rtl] .sidebar-handle svg{transform:none}
+
+/* ---------- Tooltip ---------- */
+.admin-tip{position:fixed;z-index:9999;pointer-events:none;padding:8px 12px;border-radius:9px;background:#0a2342;color:#fff;font:600 12px/1.2 inherit;font-family:inherit;white-space:nowrap;box-shadow:0 14px 30px -12px #0a2342aa;border:1px solid #ffffff1f;opacity:0;transform:translateY(-50%);translate:-6px 0;transition:opacity .15s,translate .15s}
+.admin-tip.is-rtl{translate:6px 0}
+.admin-tip.is-on{opacity:1;translate:0 0}
+.admin-tip::before{content:"";position:absolute;top:50%;width:8px;height:8px;background:#0a2342;transform:translateY(-50%) rotate(45deg);border-radius:2px}
+.admin-tip.is-ltr::before{left:-4px}
+.admin-tip.is-rtl::before{right:-4px}
+
+/* ---------- Collapsed (desktop) ---------- */
+@media (min-width:901px){
+  html main.admin-shell .admin-sidebar{transition:width .24s cubic-bezier(.2,.7,.2,1),flex-basis .24s cubic-bezier(.2,.7,.2,1)}
+  html[data-admin-collapsed="1"] main.admin-shell .admin-sidebar{width:76px;flex:0 0 76px}
+  html[data-admin-collapsed="1"] main.admin-shell .admin-brand{justify-content:center;padding-inline:0}
+  html[data-admin-collapsed="1"] main.admin-shell .admin-logo-full{display:none}
+  html[data-admin-collapsed="1"] main.admin-shell .admin-logo .brand-mark{display:block}
+  html[data-admin-collapsed="1"] main.admin-shell .sidebar-search{width:44px;height:42px;margin:0 auto 10px;padding:0;box-sizing:border-box;display:flex;align-items:center;justify-content:center;cursor:pointer}
+  html[data-admin-collapsed="1"] main.admin-shell .sidebar-search input,
+  html[data-admin-collapsed="1"] main.admin-shell .sidebar-search kbd{display:none}
+  html[data-admin-collapsed="1"] main.admin-shell .nav-group{margin-bottom:6px}
+  html[data-admin-collapsed="1"] main.admin-shell .nav-group-title{height:1px;margin:12px 14px;padding:0;font-size:0;line-height:0;background:#e3eaf2;overflow:hidden}
+  html[data-admin-collapsed="1"] main.admin-shell .nav-item{justify-content:center;gap:0;padding:0;height:42px}
+  html[data-admin-collapsed="1"] main.admin-shell .nav-item>span:last-child{display:none}
+  html[data-admin-collapsed="1"] main.admin-shell .nav-item:hover{translate:none}
+  html[data-admin-collapsed="1"] main.admin-shell .nav-icon{width:auto;font-size:18px}
+  html[data-admin-collapsed="1"] main.admin-shell .admin-profile{justify-content:center}
+  html[data-admin-collapsed="1"] main.admin-shell .admin-profile>div:last-child{display:none}
+  html[data-admin-collapsed="1"] main.admin-shell .no-results{display:none}
+}
+@media (max-width:900px){
+  html main.admin-shell .sidebar-handle{display:none}
+}
+
+/* ---------- Night mode ---------- */
+html[data-admin-theme="dark"]{filter:invert(1) hue-rotate(180deg);background:#fff;color-scheme:light}
+html[data-admin-theme="dark"] main.admin-shell{background:radial-gradient(900px circle at 85% -10%,#164e8f1f,transparent 60%),radial-gradient(700px circle at 10% 110%,#d4af3718,transparent 55%),#fbfcfe}
+html[data-admin-theme="dark"] main.admin-shell .admin-sidebar{background:radial-gradient(240px circle at var(--sx,60%) var(--sy,10%),#d4af3720,transparent 70%),linear-gradient(180deg,#e9eff7 0%,#dfe7f2 100%);border-inline-end-color:#cfd9e6}
+html[data-admin-theme="dark"] main.admin-shell .admin-topbar{background:#e9eff7d9}
+html[data-admin-theme="dark"] main.admin-shell .stat-card,
+html[data-admin-theme="dark"] main.admin-shell .dashboard-card,
+html[data-admin-theme="dark"] main.admin-shell .pages-library-card,
+html[data-admin-theme="dark"] main.admin-shell .leads-module,
+html[data-admin-theme="dark"] main.admin-shell .side-card{background:#eaf0f8}
+/* العناصر التي يجب أن تبقى بألوانها الأصلية */
+html[data-admin-theme="dark"] main.admin-shell img,
+html[data-admin-theme="dark"] main.admin-shell video,
+html[data-admin-theme="dark"] main.admin-shell canvas,
+html[data-admin-theme="dark"] main.admin-shell .overview-banner,
+html[data-admin-theme="dark"] main.admin-shell .gold-button,
+html[data-admin-theme="dark"] main.admin-shell .brand-mark,
+html[data-admin-theme="dark"] main.admin-shell .profile-avatar,
+html[data-admin-theme="dark"] main.admin-shell .nav-item::before,
+html[data-admin-theme="dark"] main.admin-shell .stat-card::before,
+html[data-admin-theme="dark"] main.admin-shell .admin-brand::after{filter:invert(1) hue-rotate(180deg)}
+
+@media (prefers-reduced-motion:reduce){
+  html main.admin-shell .admin-brand::after{animation:none}
+  html main.admin-shell .admin-sidebar,html.nds-admin{transition:none}
+}

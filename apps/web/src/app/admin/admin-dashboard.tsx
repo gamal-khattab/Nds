@@ -13,6 +13,7 @@ import PublishingModule from "./publishing-module";
 import SecurityModule from "./security-module";
 import { adminText, overviewText, type AdminLocale } from "./admin-i18n";
 import { AdminLocaleProvider } from "./admin-locale";
+import { AdminCollapseToggle, AdminThemeToggle } from "./admin-chrome";
 import { tr, setAdminLocale } from "./admin-tr";
 
 type PageListItem = { id: number; slug: string; type: string; status: string; market_scope: string[]; translations: Array<{ locale: string; title: string; summary?: string; body?: Record<string, unknown> | null; seo_title?: string | null; seo_description?: string | null }> };
@@ -349,15 +350,13 @@ export default function AdminDashboard({ userName, permissions, initialLocale = 
   return (
     <AdminLocaleProvider value={locale}><main className="admin-shell" dir={locale === "ar" ? "rtl" : "ltr"} lang={locale}>
       <aside className={`admin-sidebar ${menuOpen ? "is-open" : ""}`}>
+        <AdminCollapseToggle />
         <div className="admin-brand">
-          <div className="brand-mark">N<span>.</span></div>
-          <div><strong>NDS TECHNOLOGY</strong><small>CONTROL CENTER</small></div>
+          <a className="admin-logo" href="/admin" aria-label="NDS Technology"><img className="admin-logo-full" src="/images/nds-logo.png" alt="NDS Technology" width="150" height="50" /><span className="brand-mark" aria-hidden="true">N<span>.</span></span></a>
+          
           <button className="sidebar-close" onClick={() => setMenuOpen(false)} aria-label={t.ui.closeMenu}>×</button>
         </div>
-        <div className="workspace-switcher">
-          <div className="workspace-avatar">N</div>
-          <div><strong>{t.ui.mainSite}</strong><small>{t.ui.marketsLine}</small></div>
-        </div>
+        
         <div className="sidebar-search">
           <span>⌕</span>
           <input value={search} onChange={(event) => setSearch(event.target.value)} placeholder={t.ui.search} aria-label={t.ui.searchMenu} />
@@ -389,6 +388,7 @@ export default function AdminDashboard({ userName, permissions, initialLocale = 
           </div>
           <div className="topbar-actions">
             <div className="environment-pill"><i /> {t.ui.verifiedSession}</div>
+            <AdminThemeToggle />
             <button className="icon-button" aria-label={t.ui.openSite} onClick={() => window.open("/", "_blank", "noopener,noreferrer")}>↗</button>
             <button className="icon-button lang-button" onClick={switchLocale} aria-label={t.ui.switchLang} title={t.ui.switchLang}><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18" /></svg><span>{locale === "ar" ? "EN" : "ع"}</span></button>
             <div className="topbar-divider" />
