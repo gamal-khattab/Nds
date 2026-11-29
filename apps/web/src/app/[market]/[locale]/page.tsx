@@ -22,6 +22,10 @@ import { heroVars } from "@/lib/appearance-shared";
 import "./hero-appearance.css";
 import "./site-polish.css";
 import SiteFx from "./site-fx";
+import "./nds-fx.css";
+import HeroStage from "./hero-stage";
+import HeroRotator from "./hero-rotator";
+import SectionFx from "./section-fx";
 import WhyNds from "./why-nds";
 import ErpShowcase from "./erp-showcase";
 import { getHomeAlternates, organizationJsonLd } from "@/lib/seo";
@@ -135,6 +139,7 @@ export default async function LocalizedHomePage({ params }: PageProps) {
       <section className={home.hero} id="top" data-hero style={heroVars(look, direction === "rtl") as CSSProperties}>
         <HeroBackdrop look={look} />
         <div className={home.spot} aria-hidden="true" />
+        <HeroStage market={market} locale={locale} />
         <div className={home.aurora} data-hx="aurora" aria-hidden="true" />
         <div className={home.heroInner}>
           <div className={home.heroText}>
@@ -147,6 +152,7 @@ export default async function LocalizedHomePage({ params }: PageProps) {
                 </Fragment>
               ))}
             </h1>
+            <HeroRotator market={market} locale={locale} />
             <p className={home.lead} data-hx="lead">{heroSummary}</p>
             {site.tagline && <p className={home.tagline} data-hx="tagline">{site.tagline}</p>}
             <div className={home.actions}>
@@ -207,6 +213,7 @@ export default async function LocalizedHomePage({ params }: PageProps) {
       <HeroDepth />
       <Tilt3D />
       <SiteFx />
+      <SectionFx />
     </main>
   );
 }
