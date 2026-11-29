@@ -118,7 +118,7 @@ export default async function LocalizedHomePage({ params }: PageProps) {
     <main className={`${styles.site} ${home.page}`} lang={locale} dir={direction} data-home>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: organizationJsonLd(site, `/${market}/${locale}`) }} />
       <HomeHeader market={market} locale={locale} brand={site.brand_name ?? "NDS"} navigation={site.navigation ?? []} />
-      <section className={home.hero} id="top">
+      <section className={home.hero} id="top" data-market={market}>
         <div className={home.aurora} aria-hidden="true" />
         <div className={home.heroInner}>
           <div className={home.heroText}>

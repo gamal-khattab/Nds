@@ -290,3 +290,8 @@
   .footerTop nav { justify-content: center; gap: 4px 18px; }
   .footerTop nav a, .footerContacts a { display: inline-flex; align-items: center; min-height: 40px; }
 }
+
+.hero[data-market="eg"] { background-color: #0a2342; background-image: linear-gradient(90deg, rgba(7, 22, 43, .88) 0%, rgba(7, 22, 43, .55) 55%, rgba(7, 22, 43, .25) 100%), url("/images/hero-eg.jpg"); background-size: cover; background-position: center; }
+.hero[data-market="sa"] { background-color: #0a2342; background-image: linear-gradient(90deg, rgba(7, 22, 43, .88) 0%, rgba(7, 22, 43, .55) 55%, rgba(7, 22, 43, .25) 100%), url("/images/hero-sa.jpg"); background-size: cover; background-position: center; }
+[dir="rtl"] .hero[data-market="eg"] { background-image: linear-gradient(270deg, rgba(7, 22, 43, .88) 0%, rgba(7, 22, 43, .55) 55%, rgba(7, 22, 43, .25) 100%), url("/images/hero-eg.jpg"); }
+[dir="rtl"] .hero[data-market="sa"] { background-image: linear-gradient(270deg, rgba(7, 22, 43, .88) 0%, rgba(7, 22, 43, .55) 55%, rgba(7, 22, 43, .25) 100%), url("/images/hero-sa.jpg"); }
