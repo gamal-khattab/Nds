@@ -1,8 +1,9 @@
 "use client";
 
-import { FormEvent, useState } from "react";
+import { FormEvent, useState, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
 import type { LocaleCode, MarketCode } from "@/lib/content-api";
 import styles from "../page.module.css";
+import p from "./proposal.module.css";
 
 const solutions = {
   ar: ["أنظمة ERP", "تطبيقات الجوال", "تطوير المواقع", "CRM والأتمتة", "السحابة والبنية التحتية", "التحول الرقمي"],
@@ -16,10 +17,106 @@ const sectors = {
 
 const sizes = ["1–10", "11–50", "51–200", "201+"];
 
+const icons = [
+  "M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z",
+  "M7 3h10v18H7zM11 18h2",
+  "M3 5h18v14H3zM3 9h18M9 13l-2 2 2 2M15 13l2 2-2 2",
+  "M12 8a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM5 22a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19 22a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM11 8l-5 8M13 8l5 8M8 19h8",
+  "M7 18h10a4 4 0 0 0 .5-8 6 6 0 0 0-11.4 1.4A3.3 3.3 0 0 0 7 18z",
+  "M4 17l5-5 4 4 7-8M14 8h6v6"
+];
+
 const empty = { service_interest: "", sector: "", size: "", name: "", email: "", phone: "", company: "", message: "", website: "" };
+
+const text = {
+  ar: {
+    steps: ["الحل", "النشاط", "بياناتك"],
+    titles: ["ما الحل الذي تبحث عنه؟", "حدثنا عن نشاطك", "كيف نتواصل معك؟"],
+    stepOf: (n: number) => `الخطوة ${n} من 3`,
+    sector: "القطاع",
+    size: "عدد الموظفين",
+    name: "الاسم بالكامل",
+    email: "البريد الإلكتروني",
+    phone: "رقم الهاتف",
+    company: "الشركة",
+    details: "تفاصيل المشروع",
+    consent: "أوافق على استخدام بياناتي للرد على هذا الطلب.",
+    next: "التالي",
+    back: "السابق",
+    sending: "جارٍ الإرسال...",
+    send: "إرسال الطلب",
+    arrow: "←",
+    thanks: "شكرًا لك",
+    success: "تم استلام طلبك بنجاح. سيتواصل معك فريقنا.",
+    failed: "تعذر إرسال الطلب. حاول مرة أخرى.",
+    website: "الموقع"
+  },
+  en: {
+    steps: ["Solution", "Business", "Details"],
+    titles: ["What are you looking for?", "Tell us about your business", "How can we reach you?"],
+    stepOf: (n: number) => `Step ${n} of 3`,
+    sector: "Sector",
+    size: "Company size",
+    name: "Full name",
+    email: "Email address",
+    phone: "Phone",
+    company: "Company",
+    details: "Project details",
+    consent: "I agree to the use of my details to respond to this request.",
+    next: "Next",
+    back: "Back",
+    sending: "Sending...",
+    send: "Send request",
+    arrow: "→",
+    thanks: "Thank you",
+    success: "Your request has been received. Our team will contact you.",
+    failed: "Unable to send your request. Please try again.",
+    website: "Website"
+  }
+};
+
+function Choice({ name, value, checked, onPick, tilt = false, className = "", children }: {
+  name: string;
+  value: string;
+  checked: boolean;
+  onPick: (value: string) => void;
+  tilt?: boolean;
+  className?: string;
+  children: ReactNode;
+}) {
+  return (
+    <label className={`${p.choice} ${className}`}>
+      <input type="radio" name={name} value={value} checked={checked} onChange={() => onPick(value)} required />
+      <span className={p.body} data-tilt={tilt ? "" : undefined}>{children}</span>
+    </label>
+  );
+}
+
+function tiltMove(event: ReactPointerEvent<HTMLFormElement>) {
+  if (event.pointerType !== "mouse") return;
+  const element = (event.target as Element).closest<HTMLElement>("[data-tilt]");
+  if (!element) return;
+  const box = element.getBoundingClientRect();
+  const x = (event.clientX - box.left) / box.width;
+  const y = (event.clientY - box.top) / box.height;
+  element.style.setProperty("--tx", String((x - 0.5) * 2));
+  element.style.setProperty("--ty", String((y - 0.5) * 2));
+  element.style.setProperty("--mx", `${(x * 100).toFixed(1)}%`);
+  element.style.setProperty("--my", `${(y * 100).toFixed(1)}%`);
+}
+
+function tiltOut(event: ReactPointerEvent<HTMLFormElement>) {
+  const element = (event.target as Element).closest<HTMLElement>("[data-tilt]");
+  if (!element || element.contains(event.relatedTarget as Node | null)) return;
+  element.style.removeProperty("--tx");
+  element.style.removeProperty("--ty");
+  element.style.removeProperty("--mx");
+  element.style.removeProperty("--my");
+}
 
 export default function ProposalForm({ market, locale }: { market: MarketCode; locale: LocaleCode }) {
   const isArabic = locale === "ar";
+  const t = text[locale];
   const [step, setStep] = useState(1);
   const [fields, setFields] = useState(empty);
   const [consent, setConsent] = useState(false);
@@ -34,6 +131,7 @@ export default function ProposalForm({ market, locale }: { market: MarketCode; l
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (step < 3) {
+      setError("");
       setStep(step + 1);
       return;
     }
@@ -61,62 +159,102 @@ export default function ProposalForm({ market, locale }: { market: MarketCode; l
       }
       setSent(true);
     } catch {
-      setError(isArabic ? "تعذر إرسال الطلب. حاول مرة أخرى." : "Unable to send your request. Please try again.");
+      setError(t.failed);
     } finally {
       setBusy(false);
     }
   }
 
   if (sent) {
-    return <p className={styles.success} role="status">{isArabic ? "تم استلام طلبك بنجاح. سيتواصل معك فريقنا." : "Your request has been received. Our team will contact you."}</p>;
+    return (
+      <div className={p.done2} role="status">
+        <svg className={p.check} viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="25" /><path d="M14 27l8 8 16-17" /></svg>
+        <h2>{t.thanks}</h2>
+        <p>{t.success}</p>
+      </div>
+    );
   }
 
   return (
-    <form className={`${styles.contactForm} ${styles.proposal}`} onSubmit={submit}>
-      <p className={styles.step}>{isArabic ? `الخطوة ${step} من 3` : `Step ${step} of 3`}</p>
-      {step === 1 && (
-        <label>{isArabic ? "الحل المطلوب" : "Solution"}
-          <select value={fields.service_interest} onChange={(event) => updateField("service_interest", event.target.value)} required>
-            <option value="">{isArabic ? "اختر الحل" : "Choose a solution"}</option>
-            {solutions[locale].map((item) => <option key={item}>{item}</option>)}
-          </select>
-        </label>
-      )}
-      {step === 2 && (
-        <div className={styles.contactGrid}>
-          <label>{isArabic ? "القطاع" : "Sector"}
-            <select value={fields.sector} onChange={(event) => updateField("sector", event.target.value)} required>
-              <option value="">{isArabic ? "اختر القطاع" : "Choose a sector"}</option>
-              {sectors[locale].map((item) => <option key={item}>{item}</option>)}
-            </select>
-          </label>
-          <label>{isArabic ? "عدد الموظفين" : "Company size"}
-            <select value={fields.size} onChange={(event) => updateField("size", event.target.value)} required>
-              <option value="">{isArabic ? "اختر الحجم" : "Choose a size"}</option>
-              {sizes.map((item) => <option key={item}>{item}</option>)}
-            </select>
-          </label>
-        </div>
-      )}
-      {step === 3 && (
-        <>
-          <div className={styles.contactGrid}>
-            <label>{isArabic ? "الاسم بالكامل" : "Full name"}<input value={fields.name} onChange={(event) => updateField("name", event.target.value)} required maxLength={120} /></label>
-            <label>{isArabic ? "البريد الإلكتروني" : "Email address"}<input type="email" value={fields.email} onChange={(event) => updateField("email", event.target.value)} required maxLength={255} /></label>
-            <label>{isArabic ? "رقم الهاتف" : "Phone"}<input value={fields.phone} onChange={(event) => updateField("phone", event.target.value)} maxLength={40} placeholder={market === "sa" ? "+966" : "+20"} dir="ltr" /></label>
-            <label>{isArabic ? "الشركة" : "Company"}<input value={fields.company} onChange={(event) => updateField("company", event.target.value)} maxLength={160} /></label>
+    <form className={p.form} onSubmit={submit} onPointerMove={tiltMove} onPointerOut={tiltOut}>
+      <div className={p.head}>
+        <p className={p.stepOf}>{t.stepOf(step)}</p>
+        <ol className={p.stepper}>
+          {t.steps.map((label, index) => (
+            <li key={label} className={`${p.stepItem} ${step === index + 1 ? p.current : ""} ${step > index + 1 ? p.done : ""}`} aria-current={step === index + 1 ? "step" : undefined}>
+              <span className={p.dot}>{step > index + 1 ? "✓" : index + 1}</span>
+              <span className={p.stepLabel}>{label}</span>
+            </li>
+          ))}
+        </ol>
+        <div className={p.track} aria-hidden="true"><i style={{ width: `${Math.max(4, (step - 1) * 50)}%` }} /></div>
+      </div>
+
+      <div className={p.panel} key={step}>
+        <h2 className={p.title}>{t.titles[step - 1]}</h2>
+
+        {step === 1 && (
+          <div className={p.solutionGrid} role="radiogroup" aria-label={t.titles[0]}>
+            {solutions[locale].map((item, index) => (
+              <Choice key={item} name="service_interest" value={item} checked={fields.service_interest === item} onPick={(value) => updateField("service_interest", value)} tilt className={p.solution}>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d={icons[index]} /></svg>
+                <strong>{item}</strong>
+              </Choice>
+            ))}
           </div>
-          <label>{isArabic ? "تفاصيل المشروع" : "Project details"}<textarea value={fields.message} onChange={(event) => updateField("message", event.target.value)} required minLength={10} maxLength={4800} rows={5} /></label>
-          <label className={styles.honeypot} aria-hidden="true">Website<input tabIndex={-1} autoComplete="off" value={fields.website} onChange={(event) => updateField("website", event.target.value)} /></label>
-          <label className={styles.consent}><input type="checkbox" checked={consent} onChange={(event) => setConsent(event.target.checked)} required /><span>{isArabic ? "أوافق على استخدام بياناتي للرد على هذا الطلب." : "I agree to the use of my details to respond to this inquiry."}</span></label>
-        </>
-      )}
-      {error && <p className={styles.error} role="alert">{error}</p>}
-      <div className={styles.stepActions}>
-        <button type="submit" disabled={busy}>
-          {step < 3 ? (isArabic ? "التالي" : "Next") : busy ? (isArabic ? "جارٍ الإرسال..." : "Sending...") : (isArabic ? "إرسال الطلب" : "Send request")}
+        )}
+
+        {step === 2 && (
+          <>
+            <div className={p.group}>
+              <p className={p.groupLabel}>{t.sector}</p>
+              <div className={p.chips} role="radiogroup" aria-label={t.sector}>
+                {sectors[locale].map((item) => (
+                  <Choice key={item} name="sector" value={item} checked={fields.sector === item} onPick={(value) => updateField("sector", value)} className={p.chip}>
+                    <span>{item}</span>
+                  </Choice>
+                ))}
+              </div>
+            </div>
+            <div className={p.group}>
+              <p className={p.groupLabel}>{t.size}</p>
+              <div className={p.chips} role="radiogroup" aria-label={t.size}>
+                {sizes.map((item) => (
+                  <Choice key={item} name="size" value={item} checked={fields.size === item} onPick={(value) => updateField("size", value)} className={p.chip}>
+                    <span>{item}</span>
+                  </Choice>
+                ))}
+              </div>
+            </div>
+          </>
+        )}
+
+        {step === 3 && (
+          <>
+            <div className={p.recap}>
+              {[fields.service_interest, fields.sector, fields.size].filter(Boolean).map((item) => <span key={item}>{item}</span>)}
+            </div>
+            <div className={p.fields}>
+              <label className={p.field}>{t.name}<input value={fields.name} onChange={(event) => updateField("name", event.target.value)} required maxLength={120} /></label>
+              <label className={p.field}>{t.email}<input type="email" value={fields.email} onChange={(event) => updateField("email", event.target.value)} required maxLength={255} /></label>
+              <label className={p.field}>{t.phone}<input value={fields.phone} onChange={(event) => updateField("phone", event.target.value)} maxLength={40} placeholder={market === "sa" ? "+966" : "+20"} dir="ltr" /></label>
+              <label className={p.field}>{t.company}<input value={fields.company} onChange={(event) => updateField("company", event.target.value)} maxLength={160} /></label>
+            </div>
+            <label className={p.field}>{t.details}<textarea value={fields.message} onChange={(event) => updateField("message", event.target.value)} required minLength={10} maxLength={4800} rows={5} /></label>
+            <label className={styles.honeypot} aria-hidden="true">{t.website}<input tabIndex={-1} autoComplete="off" value={fields.website} onChange={(event) => updateField("website", event.target.value)} /></label>
+            <label className={p.consent}><input type="checkbox" checked={consent} onChange={(event) => setConsent(event.target.checked)} required /><span>{t.consent}</span></label>
+          </>
+        )}
+      </div>
+
+      {error && <p className={p.error} role="alert">{error}</p>}
+
+      <div className={p.actions}>
+        <button type="submit" className={p.primary} disabled={busy}>
+          {step < 3 ? t.next : busy ? t.sending : t.send}
+          <span aria-hidden="true">{t.arrow}</span>
         </button>
-        {step > 1 && <button type="button" className={styles.back} onClick={() => setStep(step - 1)} disabled={busy}>{isArabic ? "السابق" : "Back"}</button>}
+        {step > 1 && <button type="button" className={p.back} onClick={() => setStep(step - 1)} disabled={busy}>{t.back}</button>}
       </div>
     </form>
   );

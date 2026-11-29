@@ -6,6 +6,7 @@ import { getPublicSite, type LocaleCode, type MarketCode } from "@/lib/content-a
 import { getStaticAlternates } from "@/lib/seo";
 import styles from "../page.module.css";
 import ProposalForm from "./proposal-form";
+import proposal from "./proposal.module.css";
 
 type Props = { params: Promise<{ market: string; locale: string }> };
 
@@ -18,6 +19,11 @@ const copy = {
     title: "Request a proposal",
     summary: "Three short steps help the right team understand your needs before getting in touch."
   }
+};
+
+const points = {
+  ar: ["ثلاث خطوات قصيرة وواضحة", "يصل طلبك إلى الفريق المختص بالحل", "تُستخدم بياناتك للرد على هذا الطلب"],
+  en: ["Three short, clear steps", "Your request reaches the team that handles the solution", "Your details are used to respond to this request"]
 };
 
 async function resolve(params: Props["params"]) {
@@ -51,11 +57,28 @@ export default async function RequestProposalPage({ params }: Props) {
   return (
     <main className={styles.site} lang={locale} dir={locale === "ar" ? "rtl" : "ltr"}>
       <HomeHeader locale={locale} brand={site?.brand_name || "NDS Technology"} solid />
-      <section className={styles.detail}>
-        <p className={styles.eyebrow}>NDS TECHNOLOGY · {market.toUpperCase()}</p>
-        <h1>{copy[locale].title}</h1>
-        <p className={styles.summary}>{copy[locale].summary}</p>
-        <ProposalForm market={market} locale={locale} />
+      <section className={proposal.stage}>
+        <div className={proposal.bg} aria-hidden="true">
+          <i className={proposal.grid} />
+          <i className={`${proposal.orb} ${proposal.orbA}`} />
+          <i className={`${proposal.orb} ${proposal.orbB}`} />
+          <i className={`${proposal.orb} ${proposal.orbC}`} />
+        </div>
+        <div className={proposal.wrap}>
+          <div className={proposal.intro}>
+            <p className={proposal.kicker}>NDS TECHNOLOGY · {market.toUpperCase()}</p>
+            <h1>{copy[locale].title}</h1>
+            <p className={proposal.lead}>{copy[locale].summary}</p>
+            <ul className={proposal.points}>{points[locale].map((item) => <li key={item}>{item}</li>)}</ul>
+            <div className={proposal.stageArt} aria-hidden="true">
+              <div className={proposal.rings}><i /><i /><i /></div>
+              <div className={proposal.core}>N<span>.</span></div>
+            </div>
+          </div>
+          <div className={proposal.card}>
+            <ProposalForm market={market} locale={locale} />
+          </div>
+        </div>
       </section>
       <SiteFooter locale={locale} brand={site?.brand_name} settings={site?.site_settings} footerText={site?.footer_text} />
     </main>

@@ -1,0 +1,109 @@
+/* ===== NDS admin 3D layer (override فوق admin.css) ===== */
+@keyframes nds-rise{from{opacity:0;translate:0 16px}to{opacity:1;translate:0 0}}
+@keyframes nds-orbit{to{rotate:360deg}}
+@keyframes nds-orbit-rev{to{rotate:-360deg}}
+@keyframes nds-float{0%,100%{translate:0 0}50%{translate:0 -7px}}
+@keyframes nds-twinkle{0%,100%{opacity:.35;scale:.8}50%{opacity:1;scale:1.2}}
+@keyframes nds-sweep{0%{translate:-120% 0}60%,100%{translate:120% 0}}
+@keyframes nds-spin{to{rotate:360deg}}
+@keyframes nds-pulse{0%{box-shadow:0 0 0 0 #5b9a7877}70%,100%{box-shadow:0 0 0 7px #5b9a7800}}
+
+main.admin-shell{background:radial-gradient(900px circle at 85% -10%,#164e8f14,transparent 60%),radial-gradient(700px circle at 10% 110%,#d4af3714,transparent 55%),#f4f7fb}
+main.admin-shell :focus-visible{outline:2px solid #d4af37;outline-offset:2px}
+
+/* ---------- Sidebar ---------- */
+main.admin-shell .admin-sidebar{background:radial-gradient(240px circle at var(--sx,60%) var(--sy,18%),#d4af3726,transparent 70%),linear-gradient(180deg,#071a33 0%,#0a2342 55%,#0c2a4e 100%);border-inline-end:1px solid #ffffff14;color:#dce6f2}
+main.admin-shell .admin-sidebar::after{content:"";position:absolute;inset-block:0;inset-inline-end:0;width:1px;background:linear-gradient(180deg,transparent,#d4af3799,transparent);pointer-events:none}
+main.admin-shell .admin-brand{border-bottom-color:#ffffff14}
+main.admin-shell .brand-mark{color:#fff;text-shadow:0 0 22px #d4af3766}
+main.admin-shell .admin-brand strong{color:#fff}
+main.admin-shell .admin-brand small{color:#8fa3bb}
+main.admin-shell .sidebar-close{color:#fff}
+main.admin-shell .workspace-switcher{background:#ffffff0d;border-color:#ffffff1f;backdrop-filter:blur(6px)}
+main.admin-shell .workspace-avatar{background:linear-gradient(135deg,#e6cd7a,#d4af37);color:#0a2342}
+main.admin-shell .workspace-switcher strong{color:#fff}
+main.admin-shell .workspace-switcher small{color:#9fb2c8}
+main.admin-shell .sidebar-search{background:#ffffff0f;border:1px solid #ffffff1f;transition:border-color .2s,box-shadow .2s}
+main.admin-shell .sidebar-search:focus-within{border-color:#d4af37;box-shadow:0 0 0 3px #d4af3730}
+main.admin-shell .sidebar-search span{color:#9fb2c8}
+main.admin-shell .sidebar-search input{background:transparent;color:#fff;outline:0}
+main.admin-shell .sidebar-search input::placeholder{color:#8fa3bb}
+main.admin-shell .sidebar-search kbd{background:#ffffff14;color:#b9c8da;border-color:#ffffff22}
+main.admin-shell .admin-nav{scrollbar-width:thin;scrollbar-color:#ffffff30 transparent}
+main.admin-shell .nav-group-title{color:#7f93ab}
+main.admin-shell .nav-item{position:relative;color:#b9c8da;transition:background .2s,color .2s,translate .2s}
+main.admin-shell .nav-item::before{content:"";position:absolute;inset-inline-start:0;inset-block:9px;width:3px;border-radius:3px;background:#d4af37;box-shadow:0 0 12px #d4af37aa;transform:scaleY(0);transition:transform .25s}
+main.admin-shell .nav-icon{display:inline-block;color:#8fa3bb;transition:transform .25s,color .2s}
+main.admin-shell .nav-item:hover{background:#ffffff0f;color:#fff}
+main.admin-shell[dir=ltr] .nav-item:hover{translate:4px 0}
+main.admin-shell[dir=rtl] .nav-item:hover{translate:-4px 0}
+main.admin-shell .nav-item:hover .nav-icon{transform:scale(1.18) rotate(-6deg);color:#e6cd7a}
+main.admin-shell .nav-item.active{background:linear-gradient(90deg,#d4af3730,#ffffff0d);color:#fff;box-shadow:none}
+main.admin-shell[dir=rtl] .nav-item.active{background:linear-gradient(270deg,#d4af3730,#ffffff0d)}
+main.admin-shell .nav-item.active::before{transform:scaleY(1)}
+main.admin-shell .nav-item.active .nav-icon{color:#e6cd7a;text-shadow:0 0 14px #d4af37aa}
+main.admin-shell .no-results{color:#9fb2c8}
+main.admin-shell .sidebar-bottom{border-top:1px solid #ffffff14}
+main.admin-shell .admin-profile strong{color:#fff}
+main.admin-shell .admin-profile small{color:#9fb2c8}
+main.admin-shell .profile-avatar{background:linear-gradient(135deg,#e6cd7a,#d4af37);color:#0a2342}
+
+/* ---------- Topbar ---------- */
+main.admin-shell .admin-topbar{background:#ffffffd9;backdrop-filter:saturate(1.4) blur(14px);-webkit-backdrop-filter:saturate(1.4) blur(14px);border-bottom-color:#e3eaf2}
+main.admin-shell .admin-topbar::after{content:"";position:absolute;inset-inline:0;bottom:-1px;height:1px;background:linear-gradient(90deg,transparent,#d4af3777,transparent);pointer-events:none}
+main.admin-shell .updated-label i,main.admin-shell .environment-pill i{animation:nds-pulse 2.2s infinite}
+
+/* ---------- Banner ---------- */
+main.admin-shell .overview-banner{position:relative;isolation:isolate;background:radial-gradient(420px circle at var(--mx,78%) var(--my,30%),#d4af3730,transparent 62%),linear-gradient(110deg,#0a2342 0%,#123d6a 65%,#164e8f 100%);box-shadow:0 26px 50px -30px #0a2342aa}
+main.admin-shell .overview-banner::before{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;background-image:linear-gradient(#ffffff0a 1px,transparent 1px),linear-gradient(90deg,#ffffff0a 1px,transparent 1px);background-size:30px 30px;-webkit-mask-image:radial-gradient(circle at 80% 50%,#000,transparent 70%);mask-image:radial-gradient(circle at 80% 50%,#000,transparent 70%)}
+main.admin-shell .overview-banner::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(105deg,transparent 35%,#ffffff12 50%,transparent 65%);animation:nds-sweep 9s ease-in-out infinite}
+main.admin-shell .banner-art{transform-style:preserve-3d;transform:perspective(900px) rotateX(calc(var(--py,0)*-14deg)) rotateY(calc(var(--px,0)*14deg));transition:transform .3s ease-out}
+main.admin-shell .orbit-one{transform:translateZ(14px) rotate(-25deg);animation:nds-orbit 26s linear infinite}
+main.admin-shell .orbit-two{transform:translateZ(30px) rotate(50deg);animation:nds-orbit-rev 34s linear infinite}
+main.admin-shell .banner-core{transform:translateZ(54px);animation:nds-float 5s ease-in-out infinite;backdrop-filter:blur(4px)}
+main.admin-shell .spark{transform:translateZ(70px);animation:nds-twinkle 3.2s ease-in-out infinite}
+main.admin-shell .spark-two{animation-delay:1.4s}
+
+/* ---------- Cards ---------- */
+main.admin-shell .stat-card,main.admin-shell .dashboard-card{position:relative;transition:transform .25s cubic-bezier(.2,.7,.2,1),translate .25s,box-shadow .25s,border-color .25s}
+main.admin-shell .stat-card{transform:perspective(900px) rotateX(calc(var(--py,0)*-6deg)) rotateY(calc(var(--px,0)*6deg))}
+main.admin-shell .stat-card:hover,main.admin-shell .dashboard-card:hover{translate:0 -4px;border-color:#d4af3770;box-shadow:0 22px 44px -24px #0a234288,0 0 0 1px #d4af3722}
+main.admin-shell .stat-card::before{content:"";position:absolute;inset-inline:0;top:0;height:3px;background:linear-gradient(90deg,#164e8f,#d4af37);transform:scaleX(.18);transform-origin:left;transition:transform .35s}
+main.admin-shell[dir=rtl] .stat-card::before{transform-origin:right}
+main.admin-shell .stat-card:hover::before{transform:scaleX(1)}
+main.admin-shell .stat-card::after,main.admin-shell .dashboard-card::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .25s;background:radial-gradient(260px circle at var(--mx,50%) var(--my,50%),#d4af3722,transparent 65%)}
+main.admin-shell .stat-card:hover::after,main.admin-shell .dashboard-card:hover::after{opacity:1}
+main.admin-shell .stat-icon{transition:transform .3s}
+main.admin-shell .stat-card:hover .stat-icon{transform:translateY(-2px) scale(1.1) rotate(-4deg)}
+main.admin-shell .stat-value{background:linear-gradient(135deg,#0a2342,#164e8f);-webkit-background-clip:text;background-clip:text;color:transparent}
+main.admin-shell .donut::after{content:"";position:absolute;inset:-6px;border-radius:50%;background:conic-gradient(from 0deg,transparent 0 55%,#d4af37aa 80%,transparent);-webkit-mask:radial-gradient(circle,transparent 61%,#000 63%);mask:radial-gradient(circle,transparent 61%,#000 63%);animation:nds-spin 6s linear infinite;pointer-events:none}
+main.admin-shell .quick-card>button{transition:background .2s,translate .2s}
+main.admin-shell .quick-card>button:hover{background:#f4f8fd;translate:4px 0}
+main.admin-shell[dir=rtl] .quick-card>button:hover{translate:-4px 0}
+main.admin-shell .quick-icon{transition:transform .3s,background .2s,color .2s}
+main.admin-shell .quick-card>button:hover .quick-icon{transform:rotate(-8deg) scale(1.12);background:#d4af37;color:#0a2342}
+main.admin-shell .publish-item,main.admin-shell .activity-row{transition:background .2s}
+main.admin-shell .publish-item:hover,main.admin-shell .activity-row:hover{background:#f8fafd}
+
+/* ---------- Buttons ---------- */
+main.admin-shell .outline-button,main.admin-shell .gold-button,main.admin-shell .danger-button,main.admin-shell .icon-button{transition:translate .2s,box-shadow .2s,border-color .2s}
+main.admin-shell .outline-button:hover,main.admin-shell .gold-button:hover,main.admin-shell .danger-button:hover,main.admin-shell .icon-button:hover{translate:0 -1px;box-shadow:0 10px 20px -12px #0a234299}
+
+/* ---------- Entrance ---------- */
+main.admin-shell .overview-banner,main.admin-shell .section-heading,main.admin-shell .stats-grid>*,main.admin-shell .overview-grid>*,
+main.admin-shell .pages-library-card,main.admin-shell .leads-module,main.admin-shell .content-module,main.admin-shell .redirects-module,
+main.admin-shell .activity-module,main.admin-shell .publishing-module,main.admin-shell .market-settings,main.admin-shell .nav-editor{animation:nds-rise .55s cubic-bezier(.2,.7,.2,1) backwards}
+main.admin-shell .stats-grid>*:nth-child(1){animation-delay:.05s}
+main.admin-shell .stats-grid>*:nth-child(2){animation-delay:.12s}
+main.admin-shell .stats-grid>*:nth-child(3){animation-delay:.19s}
+main.admin-shell .stats-grid>*:nth-child(4){animation-delay:.26s}
+main.admin-shell .overview-grid>*:nth-child(1){animation-delay:.2s}
+main.admin-shell .overview-grid>*:nth-child(2){animation-delay:.3s}
+
+@media (hover:none),(pointer:coarse){
+  main.admin-shell .stat-card,main.admin-shell .banner-art{transform:none}
+}
+@media (prefers-reduced-motion:reduce){
+  main.admin-shell *,main.admin-shell *::before,main.admin-shell *::after{animation:none!important;transition:none!important}
+  main.admin-shell .stat-card,main.admin-shell .banner-art{transform:none}
+}
