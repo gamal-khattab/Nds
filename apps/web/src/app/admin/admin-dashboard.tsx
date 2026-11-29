@@ -14,6 +14,10 @@ import SecurityModule from "./security-module";
 import { adminText, overviewText, type AdminLocale } from "./admin-i18n";
 import { AdminLocaleProvider } from "./admin-locale";
 import { AdminCollapseToggle, AdminThemeToggle } from "./admin-chrome";
+import { Icon, navIcon } from "./admin-icons";
+import AdminSearch from "./admin-search";
+import AdminBell from "./admin-bell";
+import Overview from "./admin-overview";
 import { tr, setAdminLocale } from "./admin-tr";
 
 type PageListItem = { id: number; slug: string; type: string; status: string; market_scope: string[]; translations: Array<{ locale: string; title: string; summary?: string; body?: Record<string, unknown> | null; seo_title?: string | null; seo_description?: string | null }> };
@@ -356,12 +360,6 @@ export default function AdminDashboard({ userName, permissions, initialLocale = 
           
           <button className="sidebar-close" onClick={() => setMenuOpen(false)} aria-label={t.ui.closeMenu}>×</button>
         </div>
-        
-        <div className="sidebar-search">
-          <span>⌕</span>
-          <input value={search} onChange={(event) => setSearch(event.target.value)} placeholder={t.ui.search} aria-label={t.ui.searchMenu} />
-          <kbd>⌘ K</kbd>
-        </div>
         <nav className="admin-nav" aria-label={t.ui.mainMenu}>
           {groups.map((group) => {
             const items = filteredNavigation.filter((item) => item.group === group);
@@ -369,7 +367,7 @@ export default function AdminDashboard({ userName, permissions, initialLocale = 
             return <div className="nav-group" key={group}>
               <p className="nav-group-title">{t.groups[group]}</p>
               {items.map((item) => <button key={item.key} className={`nav-item ${active === item.key ? "active" : ""}`} onClick={() => selectSection(item.key)}>
-                <span className="nav-icon">{item.icon}</span><span>{t.nav[item.key]}</span>
+                <span className="nav-icon"><Icon name={navIcon[item.key] ?? "grid"} size={17} /></span><span>{t.nav[item.key]}</span>
               </button>)}
             </div>;
           })}
@@ -383,20 +381,32 @@ export default function AdminDashboard({ userName, permissions, initialLocale = 
       <section className="admin-main">
         <header className="admin-topbar">
           <div className="topbar-start">
-            <button className="mobile-menu" onClick={() => setMenuOpen(true)} aria-label={t.ui.openMenu}>☰</button>
-            <div className="breadcrumb">NDS <span>/</span> {t.ui.controlPanel} <span>/</span> <strong>{activeLabel}</strong></div>
+            <button className="mobile-menu" onClick={() => setMenuOpen(true)} aria-label={t.ui.openMenu}><Icon name="menu" size={18} /></button>
+            <div className="tb-crumb">
+              <span className="tb-crumb-ic"><Icon name={navIcon[active] ?? "grid"} size={17} /></span>
+              <div><small>NDS · {t.ui.controlPanel}</small><strong>{activeLabel}</strong></div>
+            </div>
           </div>
+          <AdminSearch
+            items={filteredNavigation.map((item) => ({ key: item.key, label: t.nav[item.key], group: t.groups[item.group] }))}
+            onSelect={(key) => selectSection(key as SectionKey)}
+          />
           <div className="topbar-actions">
-            <div className="environment-pill"><i /> {t.ui.verifiedSession}</div>
+            <button className="tb-cta" onClick={() => selectSection("pages")} title={t.ui.newContent}><Icon name="plus" size={16} /><span>{t.ui.newContent}</span></button>
+            <AdminBell onNavigate={(key) => selectSection(key as SectionKey)} />
+            <button className="icon-button" aria-label={t.ui.previewSite} title={t.ui.previewSite} onClick={() => window.open("/", "_blank", "noopener,noreferrer")}><Icon name="external" size={16} /></button>
             <AdminThemeToggle />
-            <button className="icon-button" aria-label={t.ui.openSite} onClick={() => window.open("/", "_blank", "noopener,noreferrer")}>↗</button>
-            <button className="icon-button lang-button" onClick={switchLocale} aria-label={t.ui.switchLang} title={t.ui.switchLang}><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18" /></svg><span>{locale === "ar" ? "EN" : "ع"}</span></button>
+            <button className="icon-button lang-button" onClick={switchLocale} aria-label={t.ui.switchLang} title={t.ui.switchLang}><Icon name="globe" size={16} /><b>{locale === "ar" ? "EN" : "ع"}</b></button>
             <div className="topbar-divider" />
-            <div className="topbar-user"><div className="profile-avatar small">ND</div><span>{userName}</span><button className="logout-button" onClick={signOut}>{t.ui.signOut}</button></div>
+            <div className="tb-user">
+              <div className="profile-avatar small">{userName.trim().charAt(0).toUpperCase() || "N"}</div>
+              <span>{userName}</span>
+              <button className="icon-button" onClick={signOut} aria-label={t.ui.signOut} title={t.ui.signOut}><Icon name="logout" size={16} /></button>
+            </div>
           </div>
         </header>
 
-        <div className="admin-content">
+        <div className={`admin-content ${active === "overview" ? "is-overview" : ""}`}>
           <div className="page-heading">
             <div><div className="eyebrow-admin">NDS WEBSITE MANAGEMENT <span>•</span> CONTROL CENTER</div><h1>{activeLabel}</h1><p>{t.desc[active]}</p></div>
             <div className="heading-actions"><button className="outline-button" onClick={() => window.open("/", "_blank", "noopener,noreferrer")}>↗ <span>{t.ui.previewSite}</span></button><button className="gold-button" onClick={() => selectSection("pages")}>＋ <span>{t.ui.newContent}</span></button></div>
@@ -404,7 +414,7 @@ export default function AdminDashboard({ userName, permissions, initialLocale = 
 
           {notice && <div className="notice-banner" role="status"><span>ⓘ</span>{notice}<button onClick={() => setNotice("")} aria-label={t.ui.close}>×</button></div>}
 
-          {active === "overview" ? <Overview onNavigate={selectSection} locale={locale} /> : active === "pages" ? (
+          {active === "overview" ? <Overview onNavigate={(key) => selectSection(key as SectionKey)} locale={locale} /> : active === "pages" ? (
             <>
             <div className="pages-library-card">
               <div className="pages-library-header">
@@ -463,73 +473,6 @@ export default function AdminDashboard({ userName, permissions, initialLocale = 
       </section>
     </main></AdminLocaleProvider>
   );
-}
-
-type OverviewData = {
-  pages: { total: number; draft: number; in_review: number; approved: number; published: number; scheduled: number } | null;
-  content: { total: number; draft: number; in_review: number; approved: number; published: number; scheduled: number } | null;
-  leads: { total: number; new: number } | null;
-  media: { total: number } | null;
-  users: { total: number } | null;
-  translation_completion: number;
-  pending_review: number;
-  scheduled: Array<{ id: string; kind: string; title: string; publish_at: string | null; status: string }>;
-  activity: Array<{ id: number; description: string; actor: string; action: string; created_at: string | null }>;
-};
-
-function Overview({ onNavigate, locale }: { onNavigate: (key: SectionKey) => void; locale: AdminLocale }) {
-  const [data, setData] = useState<OverviewData | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
-  const t = overviewText[locale];
-  const actorName = (name: string) => (name === "النظام" ? t.systemActor : name);
-
-  useEffect(() => {
-    let active = true;
-    async function load() {
-      try {
-        const response = await fetch("/api/admin/dashboard/overview", { cache: "no-store" });
-        const payload = await response.json();
-        if (!response.ok) throw new Error(payload.message ?? t.loadError);
-        if (active) setData(payload.data as OverviewData);
-      } catch (cause) {
-        if (active) setError(cause instanceof Error ? cause.message : t.loadErrorShort);
-      } finally {
-        if (active) setLoading(false);
-      }
-    }
-    void load();
-    return () => { active = false; };
-  }, []);
-
-  const scheduled = data?.scheduled ?? [];
-  const activity = data?.activity ?? [];
-  const pages = data?.pages;
-  const content = data?.content;
-  const leads = data?.leads;
-  const completion = data?.translation_completion ?? 0;
-  const reviewCount = data?.pending_review ?? 0;
-  const formatter = new Intl.DateTimeFormat(locale === "ar" ? "ar-EG" : "en-US", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" });
-
-  return <>
-    <div className="overview-banner"><div className="banner-copy"><span>{new Date().toLocaleDateString(locale === "ar" ? "ar-EG" : "en-US", { weekday: "long", month: "long", day: "numeric", year: "numeric" }).toUpperCase()}</span><h2>{t.welcome} <em>✦</em></h2><p>{t.welcomeSub}</p></div><div className="banner-art"><div className="orbit orbit-one" /><div className="orbit orbit-two" /><div className="banner-core">N<span>.</span></div><i className="spark spark-one">✦</i><i className="spark spark-two">✧</i></div></div>
-    <div className="section-heading"><div><h2>{t.siteOverview}</h2><p>{t.liveIndicators}</p></div><span className="updated-label"><i /> {loading ? t.updating : error ? t.updateFailed : t.liveData}</span></div>
-    {error && <p className="overview-error" role="alert">{error}</p>}
-    <div className="stats-grid">
-      <StatCard icon="▤" label={t.totalPages} value={loading ? "…" : pages ? String(pages.total) : "—"} change={pages ? `${t.published}: ${pages.published} · ${t.drafts}: ${pages.draft}` : t.noView} tone="blue" />
-      <StatCard icon="◷" label={t.pendingReview} value={loading ? "…" : String(reviewCount)} change={content ? `${t.contentWord}: ${content.in_review}` : t.pagesAndContent} tone="gold" />
-      <StatCard icon="◎" label={t.contactRequests} value={loading ? "…" : leads ? String(leads.total) : "—"} change={leads ? `${t.newCount}: ${leads.new}` : t.noView} tone="green" />
-      <StatCard icon="文" label={t.translationCompletion} value={loading ? "…" : `${completion}%`} change={t.arAndEn} tone="purple" />
-    </div>
-    <div className="overview-grid">
-      <div className="dashboard-card content-health"><div className="card-heading-simple"><div><h3>{t.healthTitle}</h3><p>{t.healthSub}</p></div><button onClick={() => onNavigate("pages")}>{t.manageContent}</button></div><div className="health-content"><div className="donut-wrap"><div className="donut" style={{ background: `conic-gradient(#164e8f ${completion}%, #e8edf2 0)` }}><div><strong>{loading ? "…" : `${completion}%`}</strong><small>{t.complete}</small></div></div></div><div className="health-legend"><div><i className="legend-ar" /><span>{t.publishedPages}</span><strong>{pages?.published ?? "—"}</strong></div><div><i className="legend-en" /><span>{t.publishedContent}</span><strong>{content?.published ?? "—"}</strong></div><div><i className="legend-pending" /><span>{t.pendingReview}</span><strong>{reviewCount}</strong></div></div></div></div>
-      <div className="dashboard-card publish-card"><div className="card-heading-simple"><div><h3>{t.upcomingTitle}</h3><p>{t.upcomingSub}</p></div><button onClick={() => onNavigate("publishing")}>{t.viewAll}</button></div>{loading ? <p className="overview-empty">{t.loading}</p> : scheduled.length ? scheduled.slice(0,5).map((item)=><div className="publish-item" key={item.id}><div className="publish-date"><strong>{item.publish_at ? new Date(item.publish_at).getDate() : "—"}</strong><small>{item.publish_at ? new Date(item.publish_at).toLocaleDateString(locale === "ar" ? "ar-EG" : "en-US",{month:"short"}).toUpperCase() : "—"}</small></div><div className="publish-info"><strong>{item.title}</strong><small>{item.kind} · {item.publish_at ? formatter.format(new Date(item.publish_at)) : t.noDate}</small></div><span className="status-scheduled">{t.scheduledBadge}</span></div>) : <p className="overview-empty">{t.noScheduled}</p>}</div>
-    </div>
-    <div className="overview-grid lower-grid">
-      <div className="dashboard-card activity-card"><div className="card-heading-simple"><div><h3>{t.activityTitle}</h3><p>{t.activitySub}</p></div><button onClick={() => onNavigate("activity")}>{t.activityLog}</button></div>{loading ? <p className="overview-empty">{t.loading}</p> : activity.length ? activity.slice(0,5).map((item,index)=><div className="activity-row" key={item.id}><div className={`activity-avatar ${["avatar-blue","avatar-gold","avatar-green"][index%3]}`}>{actorName(item.actor).slice(0,2)}</div><div><strong>{item.description}</strong><small>{actorName(item.actor)} · {item.created_at ? formatter.format(new Date(item.created_at)) : ""}</small></div><span>{item.action.split(" ")[0]}</span></div>) : <p className="overview-empty">{t.noActivity}</p>}</div>
-      <div className="dashboard-card quick-card"><div className="card-heading-simple"><div><h3>{t.quickTitle}</h3><p>{t.quickSub}</p></div></div><button onClick={() => onNavigate("pages")}><span className="quick-icon">＋</span><span><strong>{t.qaPagesTitle}</strong><small>{t.qaPagesSub}</small></span><b>{locale === "ar" ? "←" : "→"}</b></button><button onClick={() => onNavigate("media")}><span className="quick-icon">▧</span><span><strong>{t.qaMediaTitle}</strong><small>{t.qaMediaSub}</small></span><b>{locale === "ar" ? "←" : "→"}</b></button><button onClick={() => onNavigate("leads")}><span className="quick-icon">◎</span><span><strong>{t.qaLeadsTitle}</strong><small>{t.qaLeadsSub}</small></span><b>{locale === "ar" ? "←" : "→"}</b></button></div>
-    </div>
-  </>;
 }
 
 function StatCard({ icon, label, value, change, tone }: { icon: string; label: string; value: string; change: string; tone: string }) {

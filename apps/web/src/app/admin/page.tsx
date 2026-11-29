@@ -8,6 +8,7 @@ import AdminChrome from "./admin-chrome";
 import "./admin.css";
 import "./admin-3d.css";
 import "./admin-nav.css";
+import "./admin-pro.css";
 
 export const metadata: Metadata = {
   title: "Admin Dashboard | NDS Technology",
