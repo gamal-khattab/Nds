@@ -1,0 +1,33 @@
+/* Page-wide polish for existing sections (selectors match CSS-module class fragments). */
+.nx-progress { position: fixed; inset: 0 0 auto 0; height: 3px; z-index: 9999; transform: scaleX(0); transform-origin: left; pointer-events: none; background: linear-gradient(90deg, #164e8f, #d4af37, #6ee6d4); box-shadow: 0 0 12px #d4af37aa; }
+html[dir="rtl"] .nx-progress { transform-origin: right; }
+
+html.nx-js [data-nx-pre] { opacity: 0; translate: 0 26px; transition: opacity .7s cubic-bezier(.2, .8, .2, 1) var(--nx-d, 0ms), translate .7s cubic-bezier(.2, .8, .2, 1) var(--nx-d, 0ms); }
+html.nx-js [data-nx-pre][data-nx-in] { opacity: 1; translate: 0 0; }
+
+/* Section titles: animated accent bar */
+section:not([class*="finale"]):not([class*="hero"]) h2::after { content: ""; display: block; width: 72px; height: 4px; margin-top: 14px; border-radius: 4px; background: linear-gradient(90deg, #d4af37, #6ee6d4, #d4af37); background-size: 200% 100%; animation: nxShift 4s linear infinite; }
+
+/* Sector explorer */
+[class*="sectorPanel"] { animation: nxPanelGlow 6s ease-in-out infinite; }
+[class*="sectorNumber"] { background: linear-gradient(110deg, #ffffff40, #d4af37cc, #ffffff40); background-size: 200% 100%; -webkit-background-clip: text; background-clip: text; color: transparent !important; animation: nxShift 7s linear infinite; }
+[class*="sectorTabs"] > * { transition: translate .3s, box-shadow .3s, background .3s, border-color .3s; }
+@media (hover: hover) {
+  [class*="sectorTabs"] > *:hover { translate: 0 -2px; box-shadow: 0 16px 30px -18px #0a2342aa; border-color: #d4af37aa; }
+  [class*="challenges"] li:hover { border-color: #d4af37aa; translate: 0 -3px; }
+  [class*="chips"] > *:hover { translate: 0 -3px; box-shadow: 0 10px 20px -10px #d4af37aa; }
+}
+[class*="challenges"] li, [class*="chips"] > * { transition: translate .3s, border-color .3s, box-shadow .3s; }
+
+/* Journey */
+[class*="timeline"] li span { transition: scale .35s, box-shadow .35s; }
+@media (hover: hover) { [class*="timeline"] li:hover span { scale: 1.12; box-shadow: 0 0 0 8px #d4af3722, 0 18px 30px -12px #0a2342aa; } }
+
+@keyframes nxPanelGlow {
+  0%, 100% { box-shadow: 0 40px 80px -40px #0a234288, 0 0 0 0 #d4af3700; }
+  50% { box-shadow: 0 40px 90px -36px #164e8faa, 0 0 60px -10px #d4af3755; }
+}
+@media (prefers-reduced-motion: reduce) {
+  [class*="sectorPanel"], [class*="sectorNumber"], section h2::after { animation: none !important; }
+  html.nx-js [data-nx-pre] { opacity: 1; translate: none; transition: none; }
+}

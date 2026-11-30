@@ -3,6 +3,7 @@ import type { LocaleCode, MarketCode } from "@/lib/content-api";
 import { compliance, impact, offices, sectors, type Text } from "./home-content";
 import { CountUp, Reveal } from "./reveal";
 import "./new-sections.css";
+import "./upgrades.css";
 
 type Props = { market: MarketCode; locale: LocaleCode };
 
@@ -11,6 +12,22 @@ const extraCerts: Array<{ name: Text; scope: Text }> = [];
 
 /** Real client names only. Put logos in apps/web/public/clients/ and reference them as "/clients/name.png". */
 const clients: Array<{ name: string; logo?: string }> = [];
+
+const P = {
+  shield: "M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6z|M9 12l2 2 4-4",
+  doc: "M7 3h7l4 4v14H7z|M14 3v4h4|M9 12h6|M9 16h6",
+  link: "M10 14a4 4 0 005.7 0l3-3a4 4 0 00-5.7-5.7l-1 1|M14 10a4 4 0 00-5.7 0l-3 3a4 4 0 005.7 5.7l1-1",
+  lock: "M6 11h12v9H6z|M8 11V8a4 4 0 018 0v3"
+};
+const ICONS = [P.shield, P.doc, P.link, P.lock];
+
+function Ico({ d }: { d: string }) {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+      {d.split("|").map((x) => <path key={x} d={x} />)}
+    </svg>
+  );
+}
 
 export function Certifications({ market, locale }: Props) {
   const ar = locale === "ar";
@@ -22,7 +39,8 @@ export function Certifications({ market, locale }: Props) {
 
   return (
     <section className="nx nx-cert" id="certifications" aria-labelledby="nx-cert-title">
-      <div className="nx-in">
+      <div className="nx-orb nx-orb-c" aria-hidden="true" />
+      <div className="nx-in nx-cert-top">
         <Reveal className="nx-head">
           <span className="nx-kicker">{ar ? "الامتثال والثقة" : "Compliance & trust"}</span>
           <h2 id="nx-cert-title">{ar ? "شهادات وامتثال موثوقة عالميًا، معتمدة محليًا" : "Globally trusted compliance, locally certified"}</h2>
@@ -30,10 +48,26 @@ export function Certifications({ market, locale }: Props) {
             {ar ? "أنظمتنا تلتزم بمتطلبات الجهات التنظيمية في السوق الذي تعمل فيه، فتركّز أنت على نشاطك." : "Our systems follow the regulatory requirements of the market you operate in, so you can focus on your business."}
           </p>
         </Reveal>
+        <div className="nx-orbit" aria-hidden="true">
+          <div className="nx-core"><Ico d={P.shield} /></div>
+          <div className="nx-ring nx-r1">
+            {[0, 120, 240].map((a, i) => (
+              <i key={a} style={{ "--a": `${a}deg` } as CSSProperties}><b><Ico d={ICONS[i]} /></b></i>
+            ))}
+          </div>
+          <div className="nx-ring nx-r2">
+            {[60, 180, 300].map((a, i) => (
+              <i key={a} style={{ "--a": `${a}deg` } as CSSProperties}><b><Ico d={ICONS[i + 1]} /></b></i>
+            ))}
+          </div>
+        </div>
+      </div>
+      <div className="nx-in">
         <div className="nx-grid">
           {cards.map((card, i) => (
-            <Reveal key={card.name} delay={i * 90}>
+            <Reveal key={card.name} delay={i * 110}>
               <article className="nx-card">
+                <span className="nx-card-n">{String(i + 1).padStart(2, "0")}</span>
                 <svg className="nx-seal" viewBox="0 0 64 64" aria-hidden="true">
                   <circle className="nx-seal-ring" cx="32" cy="32" r="29" />
                   <circle className="nx-seal-core" cx="32" cy="32" r="22" />
@@ -70,11 +104,16 @@ export function PosSection({ market, locale }: Props) {
         { t: "E-invoicing", d: "Invoices that meet the e-invoicing requirements of your market." },
         { t: "Live reports", d: "Branch and shift sales in one dashboard." }
       ];
+  const notes = ar
+    ? ["تم تحديث المخزون", "أُرسلت الفاتورة الإلكترونية", "دخلت المبيعات التقرير"]
+    : ["Stock updated", "E-invoice sent", "Sale added to report"];
+  const bars = [.5, .8, .62, .95, .7, .88];
   const posSectors = sectors.filter((s) => s.modules.en.includes("Point of sale"));
 
   return (
     <section className="nx nx-pos" id="pos" aria-labelledby="nx-pos-title">
       <div className="nx-orb nx-orb-a" aria-hidden="true" />
+      <div className="nx-gridbg" aria-hidden="true" />
       <div className="nx-in nx-pos-wrap">
         <div>
           <Reveal className="nx-head">
@@ -104,6 +143,7 @@ export function PosSection({ market, locale }: Props) {
         </div>
 
         <div className="nx-stage" aria-hidden="true">
+          <div className="nx-halo" />
           <div className="nx-term">
             <div className="nx-term-bar"><i /><i /><i /><b>{ar ? "نقطة بيع" : "POS"}</b></div>
             <ul className="nx-term-rows">
@@ -112,7 +152,17 @@ export function PosSection({ market, locale }: Props) {
               ))}
             </ul>
             <div className="nx-term-total"><span>{ar ? "الإجمالي" : "Total"}</span><strong>{total} {currency}</strong></div>
-            <div className="nx-term-pay"><span>{ar ? "دفع" : "Pay"}</span></div>
+            <div className="nx-term-pay">
+              <span className="nx-pay-a">{ar ? "دفع" : "Pay"}</span>
+              <span className="nx-pay-b">{ar ? "✓ تم الدفع" : "✓ Paid"}</span>
+            </div>
+          </div>
+          {notes.map((n, i) => (
+            <div key={n} className={`nx-note nx-note-${i + 1}`} style={{ "--d": `${1.5 + i * 2.6}s` } as CSSProperties}><i />{n}</div>
+          ))}
+          <div className="nx-bars">
+            <small>{ar ? "مبيعات الفروع · عينة" : "Branch sales · sample"}</small>
+            <div>{bars.map((h, i) => <i key={i} style={{ "--h": `${h * 100}%`, "--d": i * .35 } as CSSProperties} />)}</div>
           </div>
           <div className="nx-receipt">
             <div className="nx-qr" />
@@ -127,16 +177,35 @@ export function PosSection({ market, locale }: Props) {
 export function Clients(props: Props) {
   const { locale } = props;
   const ar = locale === "ar";
-  const stat = impact.approved ? impact.items.find((i) => /client/i.test(i.label.en)) : undefined;
+  const metrics = impact.approved ? impact.items : [];
   const countries = (Object.keys(offices) as MarketCode[]).map((m) => offices[m].country[locale]);
-  const wall = clients.length
+  const modules = Array.from(new Set(sectors.flatMap((s) => s.modules[locale])));
+  const row1 = clients.length
     ? clients.map((c) => ({ key: c.name, name: c.name, logo: c.logo }))
     : sectors.map((s) => ({ key: s.id, name: s.name[locale], logo: undefined as string | undefined }));
-  const track = [...wall, ...wall];
+  const row2 = clients.length
+    ? sectors.map((s) => ({ key: s.id, name: s.name[locale], logo: undefined as string | undefined }))
+    : modules.map((m) => ({ key: m, name: m, logo: undefined as string | undefined }));
+
+  const lane = (items: typeof row1, label: string, rev = false) => {
+    const track = [...items, ...items];
+    return (
+      <div className={`nx-marq${rev ? " nx-marq-rev" : ""}`} dir="ltr" role="list" aria-label={label}>
+        <div className="nx-track">
+          {track.map((item, i) => (
+            <div className="nx-logo" role="listitem" key={`${item.key}-${i}`} aria-hidden={i >= items.length ? true : undefined}>
+              {item.logo ? <img src={item.logo} alt={item.name} loading="lazy" /> : <><i className="nx-dot" /><span dir={ar ? "rtl" : "ltr"}>{item.name}</span></>}
+            </div>
+          ))}
+        </div>
+      </div>
+    );
+  };
 
   return (
     <section className="nx nx-clients" id="clients" aria-labelledby="nx-clients-title">
       <div className="nx-orb nx-orb-b" aria-hidden="true" />
+      <div className="nx-gridbg" aria-hidden="true" />
       <div className="nx-in">
         <Reveal className="nx-head">
           <span className="nx-kicker">{ar ? "ثقة العملاء" : "Client trust"}</span>
@@ -149,27 +218,22 @@ export function Clients(props: Props) {
         </Reveal>
 
         <Reveal>
-          <div className="nx-stats">
-            {stat && (
-              <div className="nx-stat">
-                <strong><CountUp value={stat.value} /></strong>
-                <span>{stat.label[locale]}</span>
-              </div>
-            )}
-            <div className="nx-countries">{countries.map((c) => <span key={c}>{c}</span>)}</div>
-          </div>
-        </Reveal>
-
-        <div className="nx-marq" dir="ltr" role="list" aria-label={ar ? "عملاؤنا" : "Our clients"}>
-          <div className="nx-track">
-            {track.map((item, i) => (
-              <div className="nx-logo" role="listitem" key={`${item.key}-${i}`} aria-hidden={i >= wall.length ? true : undefined}>
-                {item.logo ? <img src={item.logo} alt={item.name} loading="lazy" /> : <span dir={ar ? "rtl" : "ltr"}>{item.name}</span>}
+          <div className="nx-metrics">
+            {metrics.map((m) => (
+              <div className="nx-metric" key={m.label.en}>
+                <strong><CountUp value={m.value} /></strong>
+                <span>{m.label[locale]}</span>
               </div>
             ))}
+            <div className="nx-metric nx-metric-geo">
+              <div className="nx-countries">{countries.map((c) => <span key={c}><i />{c}</span>)}</div>
+              <span>{ar ? "أسواق نخدمها" : "Markets we serve"}</span>
+            </div>
           </div>
-        </div>
+        </Reveal>
       </div>
+      {lane(row1, ar ? "عملاؤنا" : "Our clients")}
+      {lane(row2, ar ? "ما نخدمه" : "What we serve", true)}
     </section>
   );
 }

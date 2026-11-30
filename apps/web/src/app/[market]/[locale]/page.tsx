@@ -29,6 +29,7 @@ import SectionFx from "./section-fx";
 import SectionFx2 from "./section-fx2";
 import "./nds-v7.css";
 import { Certifications, Clients, PosSection } from "./new-sections";
+import FxLayer from "./fx";
 import WhyNds from "./why-nds";
 import ErpShowcase from "./erp-showcase";
 import { getHomeAlternates, organizationJsonLd } from "@/lib/seo";
@@ -182,6 +183,7 @@ export default async function LocalizedHomePage({ params }: PageProps) {
       <About locale={locale} />
       <ErpShowcase market={market} locale={locale} />
       <SolutionsGrid market={market} locale={locale} />
+      <FxLayer />
       <PosSection market={market} locale={locale} />
       <ContentSection id="services" title={isArabic ? "خدماتنا وحلولنا" : "Services & Solutions"} items={services} market={market} locale={locale} collection="services" />
       <WhyNds locale={locale} />
