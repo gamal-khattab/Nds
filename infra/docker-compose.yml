@@ -108,6 +108,7 @@ services:
       dockerfile: Dockerfile
       args:
         NEXT_PUBLIC_API_BASE_URL: http://api/api
+        NEXT_PUBLIC_SITE_URL: ${NEXT_PUBLIC_SITE_URL:-http://localhost:3000}
     restart: unless-stopped
     environment:
       NODE_ENV: production
@@ -115,6 +116,8 @@ services:
       NEXT_PUBLIC_SITE_URL: ${NEXT_PUBLIC_SITE_URL:-http://localhost:3000}
     ports:
       - "${WEB_BIND_IP:-127.0.0.1}:${WEB_PORT:-3000}:3000"
+    volumes:
+      - nds_tech_web_data:/data
     depends_on:
       api:
         condition: service_healthy
@@ -127,6 +130,7 @@ services:
     security_opt: [no-new-privileges:true]
 
 volumes:
+  nds_tech_web_data:
   nds_tech_postgres:
   nds_tech_media:
   nds_tech_api_framework:
