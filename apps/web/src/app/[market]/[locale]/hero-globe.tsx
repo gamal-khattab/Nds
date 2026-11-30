@@ -168,72 +168,48 @@ export default function HeroGlobe({ locale }: { locale: LocaleCode }) {
         context.arc(p.x, p.y, city.hub ? 5 : 4, 0, Math.PI * 2);
         context.fill();
 
-        // Label card: staggered entrance, then a gentle float
-        const enter = still ? 1 : easeOut(clamp((seconds - .5 - i * .35) / .75));
+        // City name only: rises in with a fade, glows, light shimmer runs across the letters
+        const enter = still ? 1 : easeOut(clamp((seconds - .4 - i * .3) / .9));
         if (enter <= 0) { context.globalAlpha = 1; return; }
-        const bob = still ? 0 : Math.sin(seconds * 1.1 + i * 1.7) * 2.2;
-        const cx = p.x + city.ox * size * enter;
-        const cy = p.y + city.oy * size * enter + bob;
         const name = locale === "ar" ? city.ar : city.en;
-        const country = locale === "ar" ? city.arSub : city.enSub;
-
-        const nameSize = city.hub ? title * 1.12 : title;
+        const float = still ? 0 : Math.sin(seconds * 1.2 + i * 1.7) * 2;
+        const cx = p.x + city.ox * size * .75 * enter;
+        const cy = p.y + city.oy * size * .75 * enter + float + (1 - enter) * 14;
+        const nameSize = city.hub ? title * 1.25 : title * 1.08;
         context.font = `800 ${nameSize}px ${family}`;
-        const nameWidth = context.measureText(name).width;
-        context.font = `600 ${sub}px ${family}`;
-        const subWidth = context.measureText(country).width;
-        const w = Math.max(nameWidth, subWidth) + 30;
-        const h = nameSize + sub + 18;
-        const x = cx - w / 2;
-        const y = cy - h / 2;
-
+        const w = context.measureText(name).width;
         context.globalAlpha = fade * enter;
-        // Leader line with a dot at the card end
-        const line = context.createLinearGradient(p.x, p.y, cx, cy);
-        line.addColorStop(0, `rgba(${accent},.9)`);
-        line.addColorStop(1, `rgba(${accent},.15)`);
-        context.strokeStyle = line;
-        context.lineWidth = 1.2;
+
+        // Thin fading tick from the marker to the name
+        const tick = context.createLinearGradient(p.x, p.y, cx, cy);
+        tick.addColorStop(0, `rgba(${accent},.85)`);
+        tick.addColorStop(1, `rgba(${accent},0)`);
+        context.strokeStyle = tick;
+        context.lineWidth = 1.1;
         context.beginPath();
         context.moveTo(p.x, p.y);
         context.lineTo(cx, cy);
         context.stroke();
 
-        // Glass card
+        // Shimmering text with a soft glow
+        const m = still ? .5 : ((seconds * .35 + i * .27) % 1.6) - .3;
+        const mid = clamp(m);
+        const shine = context.createLinearGradient(cx - w / 2, 0, cx + w / 2, 0);
+        shine.addColorStop(0, "#ffffff");
+        shine.addColorStop(clamp(mid - .18), "#ffffff");
+        shine.addColorStop(mid, city.hub ? "#ffd86b" : "#8ff3e2");
+        shine.addColorStop(clamp(mid + .18), "#ffffff");
+        shine.addColorStop(1, "#ffffff");
         context.save();
-        context.shadowColor = `rgba(${accent},.45)`;
-        context.shadowBlur = 18;
-        pill(context, x, y, w, h, h / 2.6);
-        context.fillStyle = "rgba(8,24,52,.78)";
-        context.fill();
+        context.lineJoin = "round";
+        context.lineWidth = 3.5;
+        context.strokeStyle = "rgba(4,16,38,.55)";
+        context.strokeText(name, cx, cy);
+        context.shadowColor = `rgba(${accent},.9)`;
+        context.shadowBlur = 16;
+        context.fillStyle = shine;
+        context.fillText(name, cx, cy);
         context.restore();
-        context.strokeStyle = `rgba(${accent},.7)`;
-        context.lineWidth = 1.2;
-        pill(context, x, y, w, h, h / 2.6);
-        context.stroke();
-
-        // Light sweep across the card
-        if (!still) {
-          context.save();
-          pill(context, x, y, w, h, h / 2.6);
-          context.clip();
-          const sweep = ((seconds * .22 + i * .37) % 1.7) - .35;
-          const sx = x + sweep * w * 1.6 - w * .3;
-          const shine = context.createLinearGradient(sx, y, sx + w * .35, y + h);
-          shine.addColorStop(0, "rgba(255,255,255,0)");
-          shine.addColorStop(.5, "rgba(255,255,255,.18)");
-          shine.addColorStop(1, "rgba(255,255,255,0)");
-          context.fillStyle = shine;
-          context.fillRect(x, y, w, h);
-          context.restore();
-        }
-
-        context.font = `800 ${nameSize}px ${family}`;
-        context.fillStyle = "#fff";
-        context.fillText(name, cx, cy - sub * .5);
-        context.font = `600 ${sub}px ${family}`;
-        context.fillStyle = `rgb(${accent})`;
-        context.fillText(country, cx, cy + nameSize * .5 + 1);
         context.globalAlpha = 1;
       });
       canvas!.dataset.ready = "true";
