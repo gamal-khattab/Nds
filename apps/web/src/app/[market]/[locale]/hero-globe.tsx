@@ -143,7 +143,10 @@ export default function HeroGlobe({ locale }: { locale: LocaleCode }) {
         context.shadowBlur = 0;
       });
 
-      const title = Math.max(12, size * .03);
+      // Small (phone) globes: spread the names further from their markers and use slightly smaller type.
+      const compact = size < 380;
+      const spread = compact ? 1.4 : 1;
+      const title = Math.max(compact ? 10.5 : 12, size * .03);
       const sub = title * .74;
       const family = getComputedStyle(canvas!).fontFamily;
       context.textAlign = "center";
@@ -173,8 +176,8 @@ export default function HeroGlobe({ locale }: { locale: LocaleCode }) {
         if (enter <= 0) { context.globalAlpha = 1; return; }
         const name = locale === "ar" ? city.ar : city.en;
         const float = still ? 0 : Math.sin(seconds * 1.2 + i * 1.7) * 2;
-        const cx = p.x + city.ox * size * .75 * enter;
-        const cy = p.y + city.oy * size * .75 * enter + float + (1 - enter) * 14;
+        const cx = p.x + city.ox * size * .75 * spread * enter;
+        const cy = p.y + city.oy * size * .75 * spread * enter + float + (1 - enter) * 14;
         const nameSize = city.hub ? title * 1.25 : title * 1.08;
         context.font = `800 ${nameSize}px ${family}`;
         const w = context.measureText(name).width;

@@ -4,6 +4,7 @@ import { FormEvent, useState, type PointerEvent as ReactPointerEvent, type React
 import type { LocaleCode, MarketCode } from "@/lib/content-api";
 import styles from "../page.module.css";
 import p from "./proposal.module.css";
+import { offices, salesEmail } from "../home-content";
 
 const solutions = {
   ar: ["أنظمة ERP", "تطبيقات الجوال", "تطوير المواقع", "CRM والأتمتة", "السحابة والبنية التحتية", "التحول الرقمي"],
@@ -149,6 +150,7 @@ export default function ProposalForm({ market, locale }: { market: MarketCode; l
 
     setBusy(true);
     setError("");
+    const unreachable = `${t.failed} ${offices[market].phones[0]} · ${salesEmail}`;
     const { sector: _s, size: _z, message, ...contact } = fields;
     const sep = isArabic ? "، " : ", ";
     const details = [
@@ -167,12 +169,13 @@ export default function ProposalForm({ market, locale }: { market: MarketCode; l
       });
       const payload = await response.json();
       if (!response.ok) {
+        if (response.status >= 500) { setError(unreachable); return; }
         setError(payload.errors ? Object.values(payload.errors as Record<string, string[]>).flat().join(" · ") : payload.message);
         return;
       }
       setSent(true);
     } catch {
-      setError(t.failed);
+      setError(unreachable);
     } finally {
       setBusy(false);
     }

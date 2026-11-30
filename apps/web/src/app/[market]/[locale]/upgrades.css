@@ -1,6 +1,7 @@
 /* Page-wide polish for existing sections (selectors match CSS-module class fragments). */
 .nx-progress { position: fixed; inset: 0 0 auto 0; height: 3px; z-index: 9999; transform: scaleX(0); transform-origin: left; pointer-events: none; background: linear-gradient(90deg, #164e8f, #d4af37, #6ee6d4); box-shadow: 0 0 12px #d4af37aa; }
 html[dir="rtl"] .nx-progress { transform-origin: right; }
+html.nx-js header [class*="progressBar"] { display: none; }
 
 html.nx-js [data-nx-pre] { opacity: 0; translate: 0 26px; transition: opacity .7s cubic-bezier(.2, .8, .2, 1) var(--nx-d, 0ms), translate .7s cubic-bezier(.2, .8, .2, 1) var(--nx-d, 0ms); }
 html.nx-js [data-nx-pre][data-nx-in] { opacity: 1; translate: 0 0; }

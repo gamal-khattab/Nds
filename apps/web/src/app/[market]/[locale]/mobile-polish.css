@@ -1,0 +1,55 @@
+/* Phone layout for the home page. Loaded last, so it refines the section styles above it. */
+@media (max-width: 680px) {
+  /* hero: a larger globe with readable city names, calmer text block */
+  main[data-home] [data-hero] canvas[role="img"] { max-width: min(74vw, 290px, 33svh); }
+  main[data-home] [data-hero] [data-hx="tagline"] { display: none; }
+  main[data-home] [data-hero] [data-hx="lead"] { text-align: center; font-size: 14.5px; line-height: 1.85; }
+  main[data-home] [data-hero] .nds-rotator { justify-content: center; gap: 2px 8px; margin-bottom: 10px; font-size: 16px; text-align: center; }
+
+  /* Arabic headings need more room between lines */
+  main[data-home][dir="rtl"] > section:not(#top) h2, main[data-home][dir="rtl"] footer h2 { line-height: 1.45; letter-spacing: 0; }
+  main[data-home] .nx h2 { font-size: 27px; }
+  main[data-home] .nx-sub { font-size: 15px; }
+  main[data-home] .nx { padding-block: 60px; }
+
+  /* point of sale: notices, chart and receipt sit under the terminal instead of covering it */
+  main[data-home] .nx-stage { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 10px; min-height: 0; }
+  main[data-home] .nx-halo { position: absolute; top: 20px; width: 100%; height: 320px; }
+  main[data-home] .nx-term { width: 100%; max-width: 360px; animation: none; }
+  main[data-home] .nx-note { position: static; width: 100%; max-width: 360px; opacity: 1; animation: nxPhoneIn 10s var(--d) infinite backwards; }
+  main[data-home] .nx-receipt { position: static; justify-content: center; width: 100%; max-width: 360px; animation: none; }
+  main[data-home] .nx-feat { gap: 10px; }
+  main[data-home] .nx-feat li { padding: 15px 16px; }
+  main[data-home] .nx-cta { display: flex; justify-content: center; }
+
+  /* certifications: compact rows, badge beside the name */
+  main[data-home] .nx-orbit { --k: .7; margin-bottom: 26px; }
+  main[data-home] .nx-grid { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  main[data-home] .nx-card { display: grid; grid-template-columns: 52px minmax(0, 1fr); align-items: center; gap: 14px; padding: 16px; transform: none; }
+  main[data-home] .nx-seal { width: 52px; height: 52px; margin: 0; }
+  main[data-home] .nx-card h3 { margin: 0; font-size: 15px; line-height: 1.6; }
+  main[data-home] .nx-card p, main[data-home] .nx-card-n { display: none; }
+
+  /* clients */
+  main[data-home] .nx-metrics { gap: 12px; margin-bottom: 28px; }
+  main[data-home] .nx-metric { padding: 20px 18px; }
+  main[data-home] .nx-logo { min-width: 138px; height: 62px; padding: 0 18px; font-size: 13.5px; }
+
+  /* footer: link lists side by side */
+  main[data-home] footer.nf .nf-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 18px; }
+  main[data-home] footer.nf .nf-brand, main[data-home] footer.nf .nf-offices { grid-column: 1 / -1; }
+  main[data-home] footer.nf .nf-col h3 { font-size: 13.5px; }
+  main[data-home] footer.nf .nf-col li { font-size: 12.5px; }
+  main[data-home] footer.nf .nf-office a { display: flex; align-items: center; min-height: 40px; }
+}
+
+/* touch screens: cards answer the finger */
+@media (hover: none) {
+  main[data-home] :is(.nx-card, .nx-feat li, .nx-metric, #about article, #why li, #stories article) { transition: scale .2s; }
+  main[data-home] :is(.nx-card, .nx-feat li, .nx-metric, #about article, #why li, #stories article):active { scale: .975; }
+}
+
+@keyframes nxPhoneIn { 0% { opacity: .35; translate: 0 8px; } 6%, 28% { opacity: 1; translate: 0 0; } 40%, 100% { opacity: .55; translate: 0 0; } }
+@media (prefers-reduced-motion: reduce) {
+  main[data-home] .nx-note { animation: none; }
+}

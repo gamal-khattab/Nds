@@ -3,12 +3,14 @@
 import { FormEvent, useState } from "react";
 import type { LocaleCode, MarketCode } from "@/lib/content-api";
 import styles from "./page.module.css";
+import { offices, salesEmail } from "./home-content";
 
 export default function ContactForm({ market, locale }: { market: MarketCode; locale: LocaleCode }) {
   const isArabic = locale === "ar";
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   const [success, setSuccess] = useState(false);
+  const [offline, setOffline] = useState(false);
   const [consent, setConsent] = useState(false);
   const [fields, setFields] = useState({ name: "", email: "", phone: "", company: "", service_interest: "", message: "", website: "" });
 
@@ -21,6 +23,7 @@ export default function ContactForm({ market, locale }: { market: MarketCode; lo
     setBusy(true);
     setMessage("");
     setSuccess(false);
+    setOffline(false);
 
     try {
       const response = await fetch("/api/contact", {
@@ -30,6 +33,7 @@ export default function ContactForm({ market, locale }: { market: MarketCode; lo
       });
       const payload = await response.json();
       if (!response.ok) {
+        if (response.status >= 500) { setOffline(true); return; }
         setMessage(payload.errors ? Object.values(payload.errors as Record<string, string[]>).flat().join(" · ") : payload.message);
         return;
       }
@@ -38,7 +42,7 @@ export default function ContactForm({ market, locale }: { market: MarketCode; lo
       setFields({ name: "", email: "", phone: "", company: "", service_interest: "", message: "", website: "" });
       setConsent(false);
     } catch {
-      setMessage(isArabic ? "تعذر إرسال الرسالة. حاول مرة أخرى." : "Unable to send your inquiry. Please try again.");
+      setOffline(true);
     } finally {
       setBusy(false);
     }
@@ -63,6 +67,14 @@ export default function ContactForm({ market, locale }: { market: MarketCode; lo
         <label className={styles.honeypot} aria-hidden="true">{isArabic ? "الموقع" : "Website"}<input tabIndex={-1} autoComplete="off" value={fields.website} onChange={(event) => updateField("website", event.target.value)} /></label>
         <label className={styles.consent}><input type="checkbox" checked={consent} onChange={(event) => setConsent(event.target.checked)} required /><span>{isArabic ? "أوافق على استخدام بياناتي للرد على هذا الطلب." : "I agree to the use of my details to respond to this inquiry."}</span></label>
         {message && <p className={success ? styles.success : styles.error} role="status">{message}</p>}
+        {offline && (
+          <p className={styles.error} role="alert">
+            {isArabic ? "تعذر إرسال الرسالة الآن. تواصل معنا مباشرة: " : "We could not send your message right now. Reach us directly: "}
+            <a href={`https://wa.me/${offices[market].phones[0].replace(/\D/g, "")}`} target="_blank" rel="noreferrer">{isArabic ? "واتساب" : "WhatsApp"}</a>
+            {" · "}
+            <a href={`mailto:${salesEmail}`}>{salesEmail}</a>
+          </p>
+        )}
         <button type="submit" disabled={busy}>{busy ? (isArabic ? "جارٍ الإرسال..." : "Sending...") : (isArabic ? "إرسال الطلب" : "Send inquiry")} <span>→</span></button>
       </form>
     </section>

@@ -13,7 +13,7 @@ import SolutionsGrid from "./solutions-grid";
 import SectorExplorer from "./sector-explorer";
 import Journey from "./journey";
 import { footerLists, ticker } from "./home-content";
-import { About, Compliance, Faq, ImpactNumbers, MobileApps, Offices, Stories } from "./home-sections";
+import { About, Faq, ImpactNumbers, MobileApps, Offices, Stories } from "./home-sections";
 import ContactForm from "./contact-form";
 import HeroGlobe from "./hero-globe";
 import HeroBackdrop from "./hero-backdrop";
@@ -30,6 +30,7 @@ import SectionFx2 from "./section-fx2";
 import "./nds-v7.css";
 import { Certifications, Clients, PosSection } from "./new-sections";
 import FxLayer from "./fx";
+import "./mobile-polish.css";
 import WhyNds from "./why-nds";
 import ErpShowcase from "./erp-showcase";
 import { getHomeAlternates, organizationJsonLd } from "@/lib/seo";
@@ -193,7 +194,6 @@ export default async function LocalizedHomePage({ params }: PageProps) {
       <Clients market={market} locale={locale} />
       <SectorExplorer market={market} locale={locale} />
       <ContentSection id="industries" title={isArabic ? "القطاعات التي نخدمها" : "Industries"} items={industries} market={market} locale={locale} collection="industries" />
-      <Compliance market={market} locale={locale} />
       <Certifications market={market} locale={locale} />
       <MobileApps market={market} locale={locale} />
       <Faq market={market} locale={locale} />
