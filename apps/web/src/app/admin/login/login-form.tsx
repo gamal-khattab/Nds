@@ -80,7 +80,7 @@ export default function LoginForm({ locale }: { locale: LoginLocale }) {
         <>
           <div className={styles.field}>
             <span className={styles.ic}><MailIcon /></span>
-            <input id="admin-email" className={styles.input} type="email" dir="ltr" autoComplete="username" value={email} onChange={(event) => setEmail(event.target.value)} placeholder=" " required />
+            <input id="admin-email" className={styles.input} type="text" inputMode="email" dir="ltr" autoComplete="username" autoCapitalize="none" spellCheck={false} value={email} onChange={(event) => setEmail(event.target.value)} placeholder=" " required />
             <label htmlFor="admin-email">{t.email}</label>
           </div>
           <div className={styles.field}>

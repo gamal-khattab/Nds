@@ -16,7 +16,7 @@ class AuthController extends Controller
     public function login(Request $request): JsonResponse
     {
         $credentials = $request->validate([
-            'email' => ['required', 'email'],
+            'email' => app()->environment('local') ? ['required', 'string', 'max:255'] : ['required', 'email'],
             'password' => ['required', 'string', 'max:255'],
             'device_name' => ['nullable', 'string', 'max:100'],
             'otp' => ['nullable', 'string', 'max:32'],

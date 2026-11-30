@@ -91,10 +91,10 @@ export function MobileApps({ market, locale }: Props) {
     ? ["iOS و Android بتجربة أصلية", "مزامنة لحظية مع ERP", `فوترة إلكترونية ${tax}`, "يعمل بدون اتصال"]
     : ["Native iOS & Android", "Real-time ERP sync", `${tax} e-invoicing`, "Works offline"];
   const icons = [
-    <svg {...ic} key="a"><rect x="7" y="3" width="10" height="18" rx="2.5" /><path d="M11 18h2" /></svg>,
-    <svg {...ic} key="b"><path d="M20 12a8 8 0 0 0-14-5M4 12a8 8 0 0 0 14 5M6 3v4h4M18 21v-4h-4" /></svg>,
-    <svg {...ic} key="c"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6" /></svg>,
-    <svg {...ic} key="d"><path d="M3 12h4l3-8 4 16 3-8h4" /></svg>
+    <svg {...ic}><rect x="7" y="3" width="10" height="18" rx="2.5" /><path d="M11 18h2" /></svg>,
+    <svg {...ic}><path d="M20 12a8 8 0 0 0-14-5M4 12a8 8 0 0 0 14 5M6 3v4h4M18 21v-4h-4" /></svg>,
+    <svg {...ic}><path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6" /></svg>,
+    <svg {...ic}><path d="M3 12h4l3-8 4 16 3-8h4" /></svg>
   ];
   const rows = isArabic ? [["الطلبات", "24"], ["الفواتير", "18 ✓"], ["المخزون", "1,240"]] : [["Orders", "24"], ["Invoices", "18 ✓"], ["Stock", "1,240"]];
 
