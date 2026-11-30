@@ -28,6 +28,7 @@ import HeroRotator from "./hero-rotator";
 import SectionFx from "./section-fx";
 import SectionFx2 from "./section-fx2";
 import "./nds-v7.css";
+import { Certifications, Clients, PosSection } from "./new-sections";
 import WhyNds from "./why-nds";
 import ErpShowcase from "./erp-showcase";
 import { getHomeAlternates, organizationJsonLd } from "@/lib/seo";
@@ -181,14 +182,17 @@ export default async function LocalizedHomePage({ params }: PageProps) {
       <About locale={locale} />
       <ErpShowcase market={market} locale={locale} />
       <SolutionsGrid market={market} locale={locale} />
+      <PosSection market={market} locale={locale} />
       <ContentSection id="services" title={isArabic ? "خدماتنا وحلولنا" : "Services & Solutions"} items={services} market={market} locale={locale} collection="services" />
       <WhyNds locale={locale} />
       <Journey locale={locale} />
       {projects.length === 0 && <Stories market={market} locale={locale} />}
       <ContentSection id="projects" title={isArabic ? "مشروعات مختارة" : "Selected Projects"} items={projects} market={market} locale={locale} collection="projects" />
+      <Clients market={market} locale={locale} />
       <SectorExplorer market={market} locale={locale} />
       <ContentSection id="industries" title={isArabic ? "القطاعات التي نخدمها" : "Industries"} items={industries} market={market} locale={locale} collection="industries" />
       <Compliance market={market} locale={locale} />
+      <Certifications market={market} locale={locale} />
       <MobileApps market={market} locale={locale} />
       <Faq market={market} locale={locale} />
       <ContentSection id="articles" title={isArabic ? "الأخبار والرؤى" : "News & Insights"} items={articles} market={market} locale={locale} collection="articles" />
