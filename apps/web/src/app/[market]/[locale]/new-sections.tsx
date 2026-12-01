@@ -197,7 +197,7 @@ export function Clients(props: Props) {
           <div className="nx-netcard">
             <div className="nx-net" dir="ltr">
               {left.map((n) => <Fragment key={n.key}>{node(n)}<i className="nx-link" /></Fragment>)}
-              <div className="nx-hub"><img src="/images/nds-logo.png" alt="NDS" /></div>
+              <div className="nx-hub"><img src="/_next/image?url=%2Fimages%2Fnds-logo.png&w=256&q=90" alt="NDS" width="150" height="50" loading="lazy" decoding="async" /></div>
               {right.map((n) => <Fragment key={n.key}><i className="nx-link" />{node(n)}</Fragment>)}
             </div>
             <p className="nx-netcap">{ar ? "منظومة واحدة تخدم أسواقًا متعددة" : "One platform serving multiple markets"}</p>

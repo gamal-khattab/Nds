@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { headers } from "next/headers";
-import "@fontsource-variable/alexandria";
-import "@fontsource-variable/manrope";
+import "./fonts.css";
 import "./globals.css";
 import { themeScript } from "@/lib/theme";
 
@@ -31,7 +30,10 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
 
   return (
     <html lang={locale} dir={direction} suppressHydrationWarning>
-      <head><script dangerouslySetInnerHTML={{ __html: themeScript }} /></head>
+      <head>
+        <link rel="preload" as="font" type="font/woff2" crossOrigin="anonymous" href={locale === "ar" ? "/fonts/alexandria-arabic-wght-normal.woff2" : "/fonts/manrope-latin-wght-normal.woff2"} />
+        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+      </head>
       <body>{children}</body>
     </html>
   );
