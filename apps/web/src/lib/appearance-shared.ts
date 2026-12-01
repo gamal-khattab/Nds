@@ -16,16 +16,31 @@ export const DIRECTIONS = ["side", "bottom", "uniform"] as const;
 export type OverlayDirection = (typeof DIRECTIONS)[number];
 
 export type HeroTexts = { eyebrow: string; title: string; summary: string; primaryCta: string; secondaryCta: string };
+/** Phone-only overrides. Empty text fields, or custom=false, fall back to the desktop values. */
+export type HeroMobile = {
+  bg: { custom: boolean; src: string; posX: number; posY: number; overlay: number; direction: OverlayDirection };
+  texts: Record<LocaleKey, HeroTexts>;
+  fx: boolean;
+};
 export type HeroAppearance = {
   bg: { src: string; posX: number; posY: number; parallax: boolean; blur: number };
   overlay: { color: string; opacity: number; direction: OverlayDirection };
   type: { heading: FontKey; body: FontKey; weight: Weight; scale: number };
   colors: { heading: string; accent: string; text: string; buttonBg: string; buttonText: string };
   texts: Record<LocaleKey, HeroTexts>;
+  mobile: HeroMobile;
 };
 export type AppearanceFile = { version: 1; updatedAt: string | null; updatedBy: string | null; markets: Record<MarketKey, HeroAppearance> };
 
 const emptyTexts = (): HeroTexts => ({ eyebrow: "", title: "", summary: "", primaryCta: "", secondaryCta: "" });
+
+export function defaultMobile(): HeroMobile {
+  return {
+    bg: { custom: false, src: "", posX: 50, posY: 50, overlay: 64, direction: "uniform" },
+    texts: { ar: emptyTexts(), en: emptyTexts() },
+    fx: true
+  };
+}
 
 export function defaultHero(): HeroAppearance {
   return {
@@ -33,7 +48,8 @@ export function defaultHero(): HeroAppearance {
     overlay: { color: "#071a33", opacity: 58, direction: "side" },
     type: { heading: "alexandria", body: "alexandria", weight: 800, scale: 1 },
     colors: { heading: "#ffffff", accent: "#e6cd7a", text: "#dce6f2", buttonBg: "#d4af37", buttonText: "#0a2342" },
-    texts: { ar: emptyTexts(), en: emptyTexts() }
+    texts: { ar: emptyTexts(), en: emptyTexts() },
+    mobile: defaultMobile()
   };
 }
 
@@ -46,6 +62,26 @@ const hex = (v: unknown, fb: string) => (typeof v === "string" && HEX.test(v) ? 
 const pick = <T extends string | number>(v: unknown, list: readonly T[], fb: T): T => ((list as readonly unknown[]).includes(v) ? (v as T) : fb);
 const src = (v: unknown, fb: string) =>
   typeof v === "string" && !v.includes("..") && /^\/(images|api\/appearance\/media)\/[A-Za-z0-9._-]+$/.test(v) ? v : fb;
+
+function sanitizeMobile(input: unknown, fb: HeroMobile): HeroMobile {
+  const i = rec(input), bg = rec(i.bg), tx = rec(i.texts);
+  const text = (k: LocaleKey): HeroTexts => {
+    const t = rec(tx[k]), f = fb.texts[k];
+    return {
+      eyebrow: str(t.eyebrow, 80, f.eyebrow), title: str(t.title, 100, f.title), summary: str(t.summary, 200, f.summary),
+      primaryCta: str(t.primaryCta, 40, f.primaryCta), secondaryCta: str(t.secondaryCta, 40, f.secondaryCta)
+    };
+  };
+  return {
+    bg: {
+      custom: typeof bg.custom === "boolean" ? bg.custom : fb.bg.custom, src: src(bg.src, fb.bg.src),
+      posX: num(bg.posX, 0, 100, fb.bg.posX), posY: num(bg.posY, 0, 100, fb.bg.posY),
+      overlay: num(bg.overlay, 0, 90, fb.bg.overlay), direction: pick(bg.direction, DIRECTIONS, fb.bg.direction)
+    },
+    texts: { ar: text("ar"), en: text("en") },
+    fx: typeof i.fx === "boolean" ? i.fx : fb.fx
+  };
+}
 
 export function sanitizeHero(input: unknown, fb: HeroAppearance): HeroAppearance {
   const i = rec(input), bg = rec(i.bg), ov = rec(i.overlay), ty = rec(i.type), co = rec(i.colors), tx = rec(i.texts);
@@ -61,7 +97,8 @@ export function sanitizeHero(input: unknown, fb: HeroAppearance): HeroAppearance
     overlay: { color: hex(ov.color, fb.overlay.color), opacity: num(ov.opacity, 0, 90, fb.overlay.opacity), direction: pick(ov.direction, DIRECTIONS, fb.overlay.direction) },
     type: { heading: pick(ty.heading, FONT_KEYS, fb.type.heading), body: pick(ty.body, FONT_KEYS, fb.type.body), weight: pick(ty.weight, WEIGHTS, fb.type.weight), scale: num(ty.scale, 0.8, 1.25, fb.type.scale) },
     colors: { heading: hex(co.heading, fb.colors.heading), accent: hex(co.accent, fb.colors.accent), text: hex(co.text, fb.colors.text), buttonBg: hex(co.buttonBg, fb.colors.buttonBg), buttonText: hex(co.buttonText, fb.colors.buttonText) },
-    texts: { ar: text("ar"), en: text("en") }
+    texts: { ar: text("ar"), en: text("en") },
+    mobile: sanitizeMobile(i.mobile, fb.mobile)
   };
 }
 
@@ -111,6 +148,7 @@ export function heroVars(a: HeroAppearance, rtl: boolean): Record<string, string
     "--hx-btn-bg": a.colors.buttonBg, "--hx-btn-text": a.colors.buttonText,
     "--hx-heading-font": FONTS[a.type.heading].stack, "--hx-body-font": FONTS[a.type.body].stack,
     "--hx-weight": String(a.type.weight), "--hx-scale": String(a.type.scale),
-    "--hx-overlay": overlayCss(a, rtl)
+    "--hx-overlay": overlayCss(a, rtl),
+    ...(a.mobile.bg.custom ? { "--hx-overlay-m": overlayCss({ ...a, overlay: { ...a.overlay, opacity: a.mobile.bg.overlay, direction: a.mobile.bg.direction } }, rtl) } : {})
   };
 }

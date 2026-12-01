@@ -1,8 +1,23 @@
 "use client";
 
-import Image from "next/image";
-import { useEffect, useRef } from "react";
+import Image, { getImageProps } from "next/image";
+import { useEffect, useRef, type CSSProperties } from "react";
 import type { HeroAppearance } from "@/lib/appearance-shared";
+
+/** Art direction: each device downloads only its own image. */
+function Art({ desktop, phone, style }: { desktop: string; phone: string; style: CSSProperties }) {
+  const base = { alt: "", fill: true, priority: true, sizes: "100vw", quality: 80, style } as const;
+  const wide = getImageProps({ ...base, src: desktop }).props;
+  const narrow = getImageProps({ ...base, src: phone }).props;
+  const { srcSet, ...rest } = wide;
+  return (
+    <picture>
+      <source media="(max-width: 900px)" srcSet={narrow.srcSet} />
+      <source media="(min-width: 901px)" srcSet={srcSet} />
+      <img {...rest} />
+    </picture>
+  );
+}
 
 /** Background image + overlay for the home hero. Optional gentle parallax, off for reduced motion. */
 export default function HeroBackdrop({ look }: { look: HeroAppearance }) {
@@ -29,10 +44,16 @@ export default function HeroBackdrop({ look }: { look: HeroAppearance }) {
     };
   }, [look.bg.parallax, look.bg.src]);
 
+  const mob = look.mobile.bg;
+  const mobileSrc = mob.custom ? mob.src : "";
+  const bgStyle: CSSProperties = { objectFit: "cover", objectPosition: `${look.bg.posX}% ${look.bg.posY}%` };
+
   return (
     <div className="hx-bg" aria-hidden="true">
-      <div className="hx-media" ref={media} style={{ filter: look.bg.blur ? `blur(${look.bg.blur}px)` : undefined }}>
-        <Image src={look.bg.src} alt="" fill priority sizes="100vw" quality={80} style={{ objectFit: "cover", objectPosition: `${look.bg.posX}% ${look.bg.posY}%` }} />
+      <div className="hx-media" ref={media} data-m-pos={mob.custom ? "" : undefined} style={{ filter: look.bg.blur ? `blur(${look.bg.blur}px)` : undefined, ...(mob.custom ? { "--hx-pos-m": `${mob.posX}% ${mob.posY}%` } : {}) } as CSSProperties}>
+        {mobileSrc
+          ? <Art desktop={look.bg.src} phone={mobileSrc} style={bgStyle} />
+          : <Image src={look.bg.src} alt="" fill priority sizes="100vw" quality={80} style={bgStyle} />}
       </div>
       <div className="hx-shade" />
     </div>

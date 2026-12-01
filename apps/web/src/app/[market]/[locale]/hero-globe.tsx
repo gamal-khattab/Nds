@@ -66,7 +66,7 @@ function pill(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h:
   ctx.closePath();
 }
 
-export default function HeroGlobe({ locale }: { locale: LocaleCode }) {
+export default function HeroGlobe({ locale, labels = true }: { locale: LocaleCode; labels?: boolean }) {
   const ref = useRef<HTMLCanvasElement>(null);
   const names = CITIES.map((c) => (locale === "ar" ? c.ar : c.en));
 
@@ -171,6 +171,8 @@ export default function HeroGlobe({ locale }: { locale: LocaleCode }) {
         context.arc(p.x, p.y, city.hub ? 5 : 4, 0, Math.PI * 2);
         context.fill();
 
+        if (!labels) { context.globalAlpha = 1; return; }
+
         // City name only: rises in with a fade, glows, light shimmer runs across the letters
         const enter = still ? 1 : easeOut(clamp((seconds - .4 - i * .3) / .9));
         if (enter <= 0) { context.globalAlpha = 1; return; }
@@ -259,7 +261,7 @@ export default function HeroGlobe({ locale }: { locale: LocaleCode }) {
       watcher.disconnect();
       window.removeEventListener("pointermove", move);
     };
-  }, [locale]);
+  }, [locale, labels]);
 
-  return <canvas ref={ref} className={styles.globe} role="img" aria-label={names.join(" · ")} />;
+  return <canvas ref={ref} className={styles.globe} {...(labels ? { role: "img", "aria-label": names.join(" · ") } : { "aria-hidden": true })} />;
 }

@@ -1,0 +1,12 @@
+/* Phone-only content from the admin "Mobile" card. data-vp nodes exist only when an override is filled in. */
+@media (min-width: 901px) {
+  section[data-hero] [data-vp="m"] { display: none !important; }
+}
+@media (max-width: 900px) {
+  section[data-hero] [data-vp="d"] { display: none !important; }
+  section[data-hero] p[data-vp="m"][data-hx="lead"] { display: block; }
+  section[data-hero] a[data-hx="primary"] { order: 1; }
+  section[data-hero] a[data-hx="secondary"] { order: 2; }
+  section[data-hero] .hx-media[data-m-pos] img { object-position: var(--hx-pos-m) !important; }
+  section[data-hero] .hx-shade { background: var(--hx-overlay-m, var(--hx-overlay)); }
+}

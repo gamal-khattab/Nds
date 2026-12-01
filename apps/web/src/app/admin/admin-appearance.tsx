@@ -31,7 +31,12 @@ const T = {
     palettes: "لوحات جاهزة", pal: { gold: "ذهبي NDS", aqua: "أكوا", sunrise: "شروق", mono: "أحادي" },
     cHeading: "لون العنوان", cAccent: "لون التمييز", cText: "لون الوصف", cBtnBg: "خلفية الزر", cBtnText: "نص الزر",
     readability: "وضوح القراءة", readabilityHint: "تقدير حسب متوسط ألوان الصورة والطبقة الحالية.", onHeading: "العنوان", onText: "الوصف", onButton: "الزر",
-    preview: "المعاينة", desktop: "كمبيوتر", mobile: "جوال", previewNote: "نص تجريبي حيث لا يوجد نص مخصص."
+    preview: "المعاينة", desktop: "كمبيوتر", mobile: "جوال", previewNote: "نص تجريبي حيث لا يوجد نص مخصص.",
+    mobTitle: "الجوال", mobSub: "محتوى وصور تظهر على الجوال فقط، والكمبيوتر لا يتأثر.",
+    mobBgOn: "خلفية خاصة بالجوال", mobBgHint: "عند الإيقاف يستخدم الجوال نفس خلفية الكمبيوتر.", mobSame: "نفس صورة الكمبيوتر",
+    mobDropHint: "صورة بالطول · يُفضّل 1080 × 1920 · حتى 8 ميجا", mobFocal: "نقطة التركيز على الجوال", mobOverlay: "الطبقة على الجوال",
+    mobTexts: "نصوص الجوال", mobTextsHint: "الحقل الفارغ يستخدم نص الكمبيوتر. الوصف يبقى مخفيًا على الجوال ما لم تكتبه هنا.",
+    mobFx: "المؤثرات", mobFxOn: "جزيئات ومدارات متحركة", mobFxHint: "تعمل على الجوال فقط، وتتوقف تلقائيًا مع تقليل الحركة."
   },
   en: {
     title: "Site appearance", sub: "Control the hero background, texts, fonts and colors, and see the result live before publishing.",
@@ -50,7 +55,12 @@ const T = {
     palettes: "Ready palettes", pal: { gold: "NDS Gold", aqua: "Aqua", sunrise: "Sunrise", mono: "Mono" },
     cHeading: "Heading color", cAccent: "Accent color", cText: "Description color", cBtnBg: "Button background", cBtnText: "Button text",
     readability: "Readability", readabilityHint: "Estimated from the image's average color and the current overlay.", onHeading: "Heading", onText: "Description", onButton: "Button",
-    preview: "Preview", desktop: "Desktop", mobile: "Mobile", previewNote: "Sample text where no custom text is set."
+    preview: "Preview", desktop: "Desktop", mobile: "Mobile", previewNote: "Sample text where no custom text is set.",
+    mobTitle: "Mobile", mobSub: "Content and images for phones only. Desktop is not affected.",
+    mobBgOn: "Separate phone background", mobBgHint: "When off, phones use the desktop background.", mobSame: "Same as desktop image",
+    mobDropHint: "Portrait image · 1080 × 1920 is best · up to 8 MB", mobFocal: "Focal point on phones", mobOverlay: "Phone overlay",
+    mobTexts: "Phone texts", mobTextsHint: "An empty field uses the desktop text. The description stays hidden on phones unless you write it here.",
+    mobFx: "Effects", mobFxOn: "Animated particles and orbits", mobFxHint: "Phones only; stops automatically for reduced motion."
   }
 };
 
@@ -108,6 +118,25 @@ function ColorField({ label, value, onChange }: { label: string; value: string; 
   );
 }
 
+function effective(a: HeroAppearance, device: Device): HeroAppearance {
+  if (device !== "mobile") return a;
+  const m = a.mobile;
+  const pickText = (own: string, fallback: string) => own.trim() || fallback;
+  const texts = (k: LocaleKey) => ({
+    eyebrow: pickText(m.texts[k].eyebrow, a.texts[k].eyebrow),
+    title: pickText(m.texts[k].title, a.texts[k].title),
+    summary: pickText(m.texts[k].summary, a.texts[k].summary),
+    primaryCta: pickText(m.texts[k].primaryCta, a.texts[k].primaryCta),
+    secondaryCta: pickText(m.texts[k].secondaryCta, a.texts[k].secondaryCta)
+  });
+  return {
+    ...a,
+    bg: m.bg.custom ? { ...a.bg, src: m.bg.src || a.bg.src, posX: m.bg.posX, posY: m.bg.posY } : a.bg,
+    overlay: m.bg.custom ? { ...a.overlay, opacity: m.bg.overlay, direction: m.bg.direction } : a.overlay,
+    texts: { ar: texts("ar"), en: texts("en") }
+  };
+}
+
 function Preview({ a, locale, device }: { a: HeroAppearance; locale: LocaleKey; device: Device }) {
   const rtl = locale === "ar";
   const s = SAMPLE[locale];
@@ -122,7 +151,7 @@ function Preview({ a, locale, device }: { a: HeroAppearance; locale: LocaleKey; 
       <div className="ap-pv-body">
         <p className="ap-pv-badge">{tx.eyebrow.trim() || s.eyebrow}</p>
         <h3>{words.map((w, i) => <span key={i} className={i >= half ? "ac" : undefined}>{w}{i < words.length - 1 ? " " : ""}</span>)}</h3>
-        <p className="ap-pv-lead">{tx.summary.trim() || s.summary}</p>
+        {device === "mobile" && !a.mobile.texts[locale].summary.trim() ? null : <p className="ap-pv-lead">{tx.summary.trim() || s.summary}</p>}
         <div className="ap-pv-actions"><span className="p">{tx.primaryCta.trim() || s.primary}</span><span className="s">{tx.secondaryCta.trim() || s.secondary}</span></div>
       </div>
     </div>
@@ -146,6 +175,8 @@ export default function AppearanceModule() {
   const [toast, setToast] = useState<{ ok: boolean; text: string } | null>(null);
   const [avg, setAvg] = useState<RGB | null>(null);
   const fileInput = useRef<HTMLInputElement>(null);
+  const mobileInput = useRef<HTMLInputElement>(null);
+  const [mdrag, setMdrag] = useState(false);
 
   const a = draft.markets[market];
   const dirty = state === "ready" && JSON.stringify(draft.markets) !== savedJson;
@@ -239,7 +270,7 @@ export default function AppearanceModule() {
     return () => window.removeEventListener("beforeunload", guard);
   }, [dirty]);
 
-  async function upload(file: File) {
+  async function upload(file: File, target: "desktop" | "mobile" = "desktop") {
     if (!/^image\/(jpeg|png|webp)$/.test(file.type)) { flash(false, t.badType); return; }
     if (file.size > 8 * 1024 * 1024) { flash(false, t.tooBig); return; }
     setUploading(true);
@@ -249,7 +280,8 @@ export default function AppearanceModule() {
       const response = await fetch("/api/admin/appearance/upload", { method: "POST", body: form });
       const payload = await response.json();
       if (!response.ok || typeof payload.src !== "string") throw new Error("upload");
-      patch((h) => ({ ...h, bg: { ...h.bg, src: payload.src, posX: 50, posY: 50 } }));
+      if (target === "mobile") patchMobile((m) => ({ ...m, bg: { ...m.bg, src: payload.src, posX: 50, posY: 50 } }));
+      else patch((h) => ({ ...h, bg: { ...h.bg, src: payload.src, posX: 50, posY: 50 } }));
       flash(true, t.uploaded);
     } catch {
       flash(false, t.uploadFail);
@@ -265,6 +297,18 @@ export default function AppearanceModule() {
     const x = Math.round(Math.min(100, Math.max(0, ((event.clientX - box.left) / box.width) * 100)));
     const y = Math.round(Math.min(100, Math.max(0, ((event.clientY - box.top) / box.height) * 100)));
     patch((h) => ({ ...h, bg: { ...h.bg, posX: x, posY: y } }));
+  }
+
+  const patchMobile = (fn: (m: HeroAppearance["mobile"]) => HeroAppearance["mobile"]) => patch((h) => ({ ...h, mobile: fn(h.mobile) }));
+  const mt = a.mobile.texts[textLocale];
+  const setMText = (key: keyof typeof mt, value: string) => patchMobile((m) => ({ ...m, texts: { ...m.texts, [textLocale]: { ...m.texts[textLocale], [key]: value } } }));
+  function pickMobileFocal(event: ReactPointerEvent<HTMLDivElement>) {
+    if (!canManage) return;
+    if (event.type === "pointermove" && event.buttons !== 1) return;
+    const box = event.currentTarget.getBoundingClientRect();
+    const x = Math.round(Math.min(100, Math.max(0, ((event.clientX - box.left) / box.width) * 100)));
+    const y = Math.round(Math.min(100, Math.max(0, ((event.clientY - box.top) / box.height) * 100)));
+    patchMobile((m) => ({ ...m, bg: { ...m.bg, posX: x, posY: y } }));
   }
 
   const other: MarketKey = market === "sa" ? "eg" : "sa";
@@ -429,15 +473,80 @@ export default function AppearanceModule() {
           </div>
         </div>
 
+        <div className="ap-col">
         <aside className="ap-side">
           <div className="ap-pvhead">
             <b>{t.preview}</b>
             <Seg value={textLocale} onChange={setTextLocale} options={[{ v: "ar", label: "AR" }, { v: "en", label: "EN" }]} />
             <Seg value={device} onChange={setDevice} options={[{ v: "desktop", label: t.desktop }, { v: "mobile", label: t.mobile }]} />
           </div>
-          <Preview a={a} locale={textLocale} device={device} />
+          <Preview a={effective(a, device)} locale={textLocale} device={device} />
           <p className="ap-hint">{t.previewNote}</p>
         </aside>
+        <section className="ap-side ap-mob" aria-labelledby="ap-mob-title">
+          <div className="ap-mob-head"><h3 id="ap-mob-title">{t.mobTitle}</h3><p className="ap-hint">{t.mobSub}</p></div>
+          <fieldset className="ap-sec" disabled={off}>
+            <label className="ap-switch">
+              <input type="checkbox" checked={a.mobile.bg.custom} onChange={(e) => { const on = e.target.checked; patchMobile((m) => ({ ...m, bg: { ...m.bg, custom: on, posX: on && !m.bg.custom ? a.bg.posX : m.bg.posX, posY: on && !m.bg.custom ? a.bg.posY : m.bg.posY } })); }} />
+              <i /><span><b>{t.mobBgOn}</b><small>{t.mobBgHint}</small></span>
+            </label>
+            {a.mobile.bg.custom && (
+              <>
+                <div className="ap-gallery">
+                  <button type="button" className={`ap-thumb ${a.mobile.bg.src === "" ? "is-on" : ""}`} onClick={() => patchMobile((m) => ({ ...m, bg: { ...m.bg, src: "" } }))}>
+                    <img src={a.bg.src} alt="" onError={(e) => { e.currentTarget.style.visibility = "hidden"; }} />
+                    <span>{t.mobSame}</span>
+                    {a.mobile.bg.src === "" && <i><Icon name="check" size={12} /></i>}
+                  </button>
+                  {PRESETS.map((p) => (
+                    <button type="button" key={p.src} className={`ap-thumb ${a.mobile.bg.src === p.src ? "is-on" : ""}`} onClick={() => patchMobile((m) => ({ ...m, bg: { ...m.bg, src: p.src } }))}>
+                      <img src={p.src} alt="" onError={(e) => { e.currentTarget.style.visibility = "hidden"; }} />
+                      <span>{adminLocale === "ar" ? p.ar : p.en}</span>
+                      {a.mobile.bg.src === p.src && <i><Icon name="check" size={12} /></i>}
+                    </button>
+                  ))}
+                </div>
+                <div className={`ap-drop ${mdrag ? "is-drag" : ""}`}
+                  onClick={() => mobileInput.current?.click()}
+                  onDragOver={(e) => { e.preventDefault(); setMdrag(true); }}
+                  onDragLeave={() => setMdrag(false)}
+                  onDrop={(e) => { e.preventDefault(); setMdrag(false); const f = e.dataTransfer.files[0]; if (f) void upload(f, "mobile"); }}
+                  role="button" tabIndex={0} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") mobileInput.current?.click(); }}>
+                  <Icon name="upload" size={22} />
+                  <strong>{uploading ? t.uploading : t.dropHere}</strong>
+                  <small>{t.mobDropHint}</small>
+                  <input ref={mobileInput} type="file" accept="image/jpeg,image/png,image/webp" hidden onChange={(e) => { const f = e.target.files?.[0]; if (f) void upload(f, "mobile"); e.target.value = ""; }} />
+                </div>
+                <h4>{t.mobFocal}</h4>
+                <div className="ap-focal" onPointerDown={pickMobileFocal} onPointerMove={pickMobileFocal}>
+                  <img src={a.mobile.bg.src || a.bg.src} alt="" draggable={false} />
+                  <i style={{ left: `${a.mobile.bg.posX}%`, top: `${a.mobile.bg.posY}%` }} />
+                </div>
+                <h4>{t.mobOverlay}</h4>
+                <Range label={t.overlayOpacity} value={a.mobile.bg.overlay} min={0} max={90} unit="%" onChange={(v) => patchMobile((m) => ({ ...m, bg: { ...m.bg, overlay: v } }))} />
+                <Seg value={a.mobile.bg.direction} onChange={(v) => patchMobile((m) => ({ ...m, bg: { ...m.bg, direction: v } }))} options={DIRECTIONS.map((d) => ({ v: d, label: t.dirs[d] }))} />
+              </>
+            )}
+
+            <h4>{t.mobTexts}</h4>
+            <div className="ap-row"><b>{t.textLang}</b><Seg value={textLocale} onChange={setTextLocale} options={[{ v: "ar", label: "العربية" }, { v: "en", label: "English" }]} /></div>
+            <p className="ap-hint">{t.mobTextsHint}</p>
+            <label className="ap-field"><span>{t.eyebrow}</span><input value={mt.eyebrow} maxLength={80} placeholder={a.texts[textLocale].eyebrow || SAMPLE[textLocale].eyebrow} dir={textLocale === "ar" ? "rtl" : "ltr"} onChange={(e) => setMText("eyebrow", e.target.value)} /></label>
+            <label className="ap-field"><span>{t.heading}<em>{mt.title.length}/100</em></span><textarea rows={2} value={mt.title} maxLength={100} placeholder={a.texts[textLocale].title || SAMPLE[textLocale].title} dir={textLocale === "ar" ? "rtl" : "ltr"} onChange={(e) => setMText("title", e.target.value)} /></label>
+            <label className="ap-field"><span>{t.summary}<em>{mt.summary.length}/200</em></span><textarea rows={3} value={mt.summary} maxLength={200} dir={textLocale === "ar" ? "rtl" : "ltr"} onChange={(e) => setMText("summary", e.target.value)} /></label>
+            <div className="ap-two">
+              <label className="ap-field"><span>{t.primaryCta}</span><input value={mt.primaryCta} maxLength={40} placeholder={a.texts[textLocale].primaryCta || SAMPLE[textLocale].primary} dir={textLocale === "ar" ? "rtl" : "ltr"} onChange={(e) => setMText("primaryCta", e.target.value)} /></label>
+              <label className="ap-field"><span>{t.secondaryCta}</span><input value={mt.secondaryCta} maxLength={40} placeholder={a.texts[textLocale].secondaryCta || SAMPLE[textLocale].secondary} dir={textLocale === "ar" ? "rtl" : "ltr"} onChange={(e) => setMText("secondaryCta", e.target.value)} /></label>
+            </div>
+
+            <h4>{t.mobFx}</h4>
+            <label className="ap-switch">
+              <input type="checkbox" checked={a.mobile.fx} onChange={(e) => patchMobile((m) => ({ ...m, fx: e.target.checked }))} />
+              <i /><span><b>{t.mobFxOn}</b><small>{t.mobFxHint}</small></span>
+            </label>
+          </fieldset>
+        </section>
+        </div>
       </div>
       {toast && <div className={`ap-toast ${toast.ok ? "ok" : "bad"}`} role="status">{toast.text}</div>}
     </section>

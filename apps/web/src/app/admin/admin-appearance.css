@@ -195,3 +195,10 @@ main.admin-shell[dir=rtl] .pa-tab:hover:not(.is-on) .pa-tab-go{translate:-3px 0}
 }
 @media (prefers-reduced-motion:reduce){html body main.admin-shell .pa-tabs .pa-tab.is-on::after{animation:none}}
 html[data-admin-theme="dark"] main.admin-shell .pa-tab.is-on{filter:invert(1) hue-rotate(180deg)}
+
+/* Mobile card under the preview: the whole left column pins and scrolls inside itself */
+.ap-col{display:grid;gap:16px;align-content:start;position:sticky;top:84px;max-height:calc(100vh - 100px);overflow-y:auto;scrollbar-width:thin}
+.ap-col .ap-side{position:static}
+.ap-mob-head h3{margin:0 0 4px;font-size:15px}
+.ap-mob-head p{margin:0}
+@media (max-width:1100px){.ap-col{position:static;max-height:none;overflow:visible;order:-1}}

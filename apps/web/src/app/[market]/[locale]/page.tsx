@@ -33,6 +33,7 @@ import FxLayer from "./fx";
 import "./mobile-polish.css";
 import "./hero-mobile.css";
 import MobileFx from "./mobile-fx";
+import "./hero-mobile-content.css";
 import WhyNds from "./why-nds";
 import ErpShowcase from "./erp-showcase";
 import { getHomeAlternates, organizationJsonLd } from "@/lib/seo";
@@ -138,6 +139,15 @@ export default async function LocalizedHomePage({ params }: PageProps) {
   const heroSummary = copyOver.summary.trim() || hero.summary;
   const heroEyebrow = copyOver.eyebrow.trim() || hero.eyebrow;
   const words = heroTitle.split(" ");
+  const mvLook = look.mobile;
+  const mvText = mvLook.texts[locale];
+  const mvEyebrow = mvText.eyebrow.trim();
+  const mvTitle = mvText.title.trim();
+  const mvSummary = mvText.summary.trim();
+  const mvPrimary = mvText.primaryCta.trim();
+  const mvSecondary = mvText.secondaryCta.trim();
+  const mvWords = mvTitle.split(" ");
+  const mvPrimaryHref = hero.primary_cta_label && hero.primary_cta_url ? hero.primary_cta_url : proposal;
 
   return (
     <main className={`${styles.site} ${home.page}`} lang={locale} dir={direction} data-home>
@@ -145,14 +155,15 @@ export default async function LocalizedHomePage({ params }: PageProps) {
       <HomeHeader market={market} locale={locale} brand={site.brand_name ?? "NDS"} navigation={site.navigation ?? []} />
       <section className={home.hero} id="top" data-hero style={heroVars(look, direction === "rtl") as CSSProperties}>
         <HeroBackdrop look={look} />
-        <MobileFx />
+        {mvLook.fx && <MobileFx />}
         <div className={home.spot} aria-hidden="true" />
         <HeroStage market={market} locale={locale} />
         <div className={home.aurora} data-hx="aurora" aria-hidden="true" />
         <div className={home.heroInner}>
           <div className={home.heroText}>
-            {heroEyebrow && <p className={home.badge} data-hx="badge">{heroEyebrow}</p>}
-            <h1 data-hx="title">
+            {heroEyebrow && <p className={home.badge} data-hx="badge" data-vp={mvEyebrow ? "d" : undefined}>{heroEyebrow}</p>}
+            {mvEyebrow && <p className={home.badge} data-hx="badge" data-vp="m">{mvEyebrow}</p>}
+            <h1 data-hx="title" data-vp={mvTitle ? "d" : undefined}>
               {words.map((word, index) => (
                 <Fragment key={index}>
                   <span className={index >= Math.ceil(words.length / 2) ? home.accentWord : home.word} data-accent={index >= Math.ceil(words.length / 2) ? "" : undefined} style={{ animationDelay: `${index * 70}ms` }}>{word}</span>
@@ -160,14 +171,27 @@ export default async function LocalizedHomePage({ params }: PageProps) {
                 </Fragment>
               ))}
             </h1>
+            {mvTitle && (
+              <h1 data-hx="title" data-vp="m">
+                {mvWords.map((word, index) => (
+                  <Fragment key={index}>
+                    <span className={index >= Math.ceil(mvWords.length / 2) ? home.accentWord : home.word} data-accent={index >= Math.ceil(mvWords.length / 2) ? "" : undefined} style={{ animationDelay: `${index * 70}ms` }}>{word}</span>
+                    {index < mvWords.length - 1 ? " " : ""}
+                  </Fragment>
+                ))}
+              </h1>
+            )}
             <HeroRotator market={market} locale={locale} />
-            <p className={home.lead} data-hx="lead">{heroSummary}</p>
+            <p className={home.lead} data-hx="lead" data-vp={mvSummary ? "d" : undefined}>{heroSummary}</p>
+            {mvSummary && <p className={home.lead} data-hx="lead" data-vp="m">{mvSummary}</p>}
             {site.tagline && <p className={home.tagline} data-hx="tagline">{site.tagline}</p>}
             <div className={home.actions}>
               {hero.primary_cta_label && hero.primary_cta_url
-                ? <a className={home.primary} data-hx="primary" href={hero.primary_cta_url} data-magnetic>{copyOver.primaryCta.trim() || hero.primary_cta_label}</a>
-                : <a className={home.primary} data-hx="primary" href={proposal} data-magnetic>{copyOver.primaryCta.trim() || (isArabic ? "ناقش احتياجات شركتك" : "Discuss your needs")}</a>}
-              <a className={home.secondary} data-hx="secondary" href="#erp-demo" data-magnetic>{copyOver.secondaryCta.trim() || (isArabic ? "استكشف حلول ERP" : "Explore ERP solutions")}</a>
+                ? <a className={home.primary} data-hx="primary" href={hero.primary_cta_url} data-vp={mvPrimary ? "d" : undefined} data-magnetic>{copyOver.primaryCta.trim() || hero.primary_cta_label}</a>
+                : <a className={home.primary} data-hx="primary" href={proposal} data-vp={mvPrimary ? "d" : undefined} data-magnetic>{copyOver.primaryCta.trim() || (isArabic ? "ناقش احتياجات شركتك" : "Discuss your needs")}</a>}
+              <a className={home.secondary} data-hx="secondary" href="#erp-demo" data-vp={mvSecondary ? "d" : undefined} data-magnetic>{copyOver.secondaryCta.trim() || (isArabic ? "استكشف حلول ERP" : "Explore ERP solutions")}</a>
+            {mvPrimary && <a className={home.primary} data-hx="primary" href={mvPrimaryHref} data-vp="m" data-magnetic>{mvPrimary}</a>}
+            {mvSecondary && <a className={home.secondary} data-hx="secondary" href="#erp-demo" data-vp="m" data-magnetic>{mvSecondary}</a>}
             </div>
             <ul className={home.trust}>
               {ticker[market].slice(0, 4).map((item) => <li key={item}>{item}</li>)}

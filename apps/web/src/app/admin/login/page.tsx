@@ -7,6 +7,7 @@ import { getHeroAppearance } from "@/lib/appearance-store";
 import { heroVars } from "@/lib/appearance-shared";
 import HeroBackdrop from "../../[market]/[locale]/hero-backdrop";
 import HeroStage from "../../[market]/[locale]/hero-stage";
+import HeroGlobe from "../../[market]/[locale]/hero-globe";
 import "../../[market]/[locale]/hero-appearance.css";
 import "../../[market]/[locale]/nds-fx.css";
 import LoginForm from "./login-form";
@@ -38,6 +39,7 @@ export default async function AdminLoginPage() {
     <main className={styles.page} dir={rtl ? "rtl" : "ltr"} lang={locale} data-hero style={heroVars(look, rtl) as CSSProperties}>
       <HeroBackdrop look={look} />
       <HeroStage market="sa" locale={locale} />
+      <div className={styles.globeWrap} aria-hidden="true"><HeroGlobe locale={locale} labels={false} /></div>
 
       <div className={styles.shell}>
         <header className={styles.top}>
@@ -49,7 +51,7 @@ export default async function AdminLoginPage() {
         </header>
 
         <section className={styles.card} aria-labelledby="login-title">
-          <a href="/" className={styles.logo} aria-label="NDS Technology"><img src="/images/nds-logo.png" alt="NDS Technology" width="150" height="50" /></a>
+          <a href="/" className={styles.mark} aria-label="NDS Technology"><img className={styles.markImg} src="/images/nds-logo.png" alt="NDS Technology" width="900" height="300" /></a>
           <p className={styles.eyebrow}><i />{t.eyebrow}</p>
           <h1 id="login-title">{t.welcome}</h1>
           <p className={styles.intro}>{t.intro}</p>

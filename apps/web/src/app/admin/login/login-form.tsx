@@ -1,6 +1,6 @@
 "use client";
 
-import { FormEvent, KeyboardEvent, useEffect, useState } from "react";
+import { FormEvent, KeyboardEvent, useEffect, useRef, useState } from "react";
 import { loginText, localizeApiMessage, type LoginLocale } from "./login-i18n";
 import styles from "./login.module.css";
 
@@ -13,10 +13,16 @@ const CheckIcon = () => <svg {...svg} strokeWidth={2.4}><path d="m5 12.5 4.5 4.5
 
 const EMAIL_KEY = "nds_admin_email";
 
+type PasswordCredentialCtor = new (data: { id: string; password: string; name?: string }) => Credential;
+
 export default function LoginForm({ locale }: { locale: LoginLocale }) {
   const t = loginText[locale];
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
+  const formRef = useRef<HTMLFormElement>(null);
+  const emailRef = useRef<HTMLInputElement>(null);
+  const passRef = useRef<HTMLInputElement>(null);
+  // Kept in memory only, so the OTP step can resubmit without the password inputs being mounted.
+  const creds = useRef({ email: "", password: "" });
+
   const [otp, setOtp] = useState("");
   const [needsOtp, setNeedsOtp] = useState(false);
   const [error, setError] = useState("");
@@ -27,11 +33,29 @@ export default function LoginForm({ locale }: { locale: LoginLocale }) {
   const [remember, setRemember] = useState(true);
   const [shake, setShake] = useState(0);
 
+  // Prefill the saved email (the browser's password manager fills the password itself), then focus the next empty field.
   useEffect(() => {
-    try {
-      const saved = window.localStorage.getItem(EMAIL_KEY);
-      if (saved) setEmail(saved);
-    } catch { /* storage can be blocked */ }
+    let saved = "";
+    try { saved = window.localStorage.getItem(EMAIL_KEY) ?? ""; } catch { /* storage can be blocked */ }
+    const mail = emailRef.current;
+    const pass = passRef.current;
+    if (mail && saved && !mail.value) mail.value = saved;
+    if (!window.matchMedia("(pointer: coarse)").matches) (mail && mail.value ? pass : mail)?.focus();
+  }, []);
+
+  // Soft 3D tilt of the card that follows the pointer (desktop only, off for reduced motion).
+  useEffect(() => {
+    const card = formRef.current?.closest<HTMLElement>("section");
+    const page = card?.closest<HTMLElement>("main");
+    if (!card || !page) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches || window.matchMedia("(pointer: coarse)").matches) return;
+    const move = (event: PointerEvent) => {
+      const box = page.getBoundingClientRect();
+      card.style.setProperty("--tx", ((event.clientX - box.left) / box.width - 0.5).toFixed(3));
+      card.style.setProperty("--ty", ((event.clientY - box.top) / box.height - 0.5).toFixed(3));
+    };
+    page.addEventListener("pointermove", move);
+    return () => page.removeEventListener("pointermove", move);
   }, []);
 
   function fail(message: string) {
@@ -46,9 +70,15 @@ export default function LoginForm({ locale }: { locale: LoginLocale }) {
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (loading || done) return;
+
+    // Read straight from the inputs: browsers may autofill without firing change events.
+    if (!needsOtp) {
+      creds.current = { email: (emailRef.current?.value ?? "").trim(), password: passRef.current?.value ?? "" };
+    }
+    const { email, password } = creds.current;
+
     setError("");
     setLoading(true);
-
     try {
       const response = await fetch("/api/auth/login", {
         method: "POST",
@@ -61,10 +91,19 @@ export default function LoginForm({ locale }: { locale: LoginLocale }) {
         fail(localizeApiMessage(locale, payload.message) ?? t.errLogin);
         return;
       }
+
       try {
-        if (remember) window.localStorage.setItem(EMAIL_KEY, email.trim());
+        if (remember) window.localStorage.setItem(EMAIL_KEY, email);
         else window.localStorage.removeItem(EMAIL_KEY);
       } catch { /* storage can be blocked */ }
+
+      // Hand the credentials to the browser's own password manager (never to our storage).
+      const Cred = (window as unknown as { PasswordCredential?: PasswordCredentialCtor }).PasswordCredential;
+      if (remember && Cred && navigator.credentials?.store) {
+        try { await navigator.credentials.store(new Cred({ id: email, password, name: email })); } catch { /* optional */ }
+      }
+
+      creds.current = { email: "", password: "" };
       setDone(true);
       window.setTimeout(() => window.location.assign("/admin"), 650);
     } catch {
@@ -75,17 +114,17 @@ export default function LoginForm({ locale }: { locale: LoginLocale }) {
   }
 
   return (
-    <form className={styles.form} onSubmit={submit} noValidate={false}>
+    <form ref={formRef} className={styles.form} method="post" onSubmit={submit}>
       {!needsOtp ? (
         <>
           <div className={styles.field}>
             <span className={styles.ic}><MailIcon /></span>
-            <input id="admin-email" className={styles.input} type="text" inputMode="email" dir="ltr" autoComplete="username" autoCapitalize="none" spellCheck={false} value={email} onChange={(event) => setEmail(event.target.value)} placeholder=" " required />
+            <input ref={emailRef} id="admin-email" name="username" className={styles.input} type="text" inputMode="email" dir="ltr" autoComplete="username" autoCapitalize="none" spellCheck={false} placeholder=" " />
             <label htmlFor="admin-email">{t.email}</label>
           </div>
           <div className={styles.field}>
             <span className={styles.ic}><LockIcon /></span>
-            <input id="admin-password" className={styles.input} type={show ? "text" : "password"} dir="ltr" autoComplete="current-password" value={password} onChange={(event) => setPassword(event.target.value)} onKeyDown={watchCaps} onKeyUp={watchCaps} onBlur={() => setCaps(false)} placeholder=" " required />
+            <input ref={passRef} id="admin-password" name="password" className={styles.input} type={show ? "text" : "password"} dir="ltr" autoComplete="current-password" placeholder=" " onKeyDown={watchCaps} onKeyUp={watchCaps} />
             <label htmlFor="admin-password">{t.password}</label>
             <button type="button" className={styles.eye} onClick={() => setShow((value) => !value)} aria-label={show ? t.hide : t.show} aria-pressed={show}><EyeIcon off={show} /></button>
           </div>
@@ -100,10 +139,10 @@ export default function LoginForm({ locale }: { locale: LoginLocale }) {
         <div className={styles.otpBox}>
           <div className={styles.otpHead}><span className={styles.otpIc}><KeyIcon /></span><div><strong>{t.otpTitle}</strong><small>{t.otpHint}</small></div></div>
           <div className={styles.field}>
-            <input id="admin-otp" className={`${styles.input} ${styles.otp}`} type="text" dir="ltr" inputMode="text" autoComplete="one-time-code" value={otp} onChange={(event) => setOtp(event.target.value)} maxLength={32} placeholder=" " autoFocus required aria-label={t.otp} />
+            <input id="admin-otp" name="otp" className={`${styles.input} ${styles.otp}`} type="text" dir="ltr" inputMode="text" autoComplete="one-time-code" placeholder=" " value={otp} onChange={(event) => setOtp(event.target.value)} maxLength={32} autoFocus />
             <label htmlFor="admin-otp">{t.otp}</label>
           </div>
-          <button type="button" className={styles.linkBtn} onClick={() => { setNeedsOtp(false); setOtp(""); setError(""); }}>{t.back}</button>
+          <button type="button" className={styles.linkBtn} onClick={() => { setNeedsOtp(false); setOtp(""); setError(""); creds.current = { email: "", password: "" }; }}>{t.back}</button>
         </div>
       )}
 
