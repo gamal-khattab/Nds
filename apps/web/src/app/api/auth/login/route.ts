@@ -66,9 +66,11 @@ export async function POST(request: NextRequest) {
     return result;
   } catch (error) {
     const timedOut = error instanceof Error && (error.name === "TimeoutError" || error.name === "AbortError");
+    const cause = error instanceof Error ? (error as { cause?: { code?: string } }).cause : undefined;
+    const code = cause?.code ?? (error instanceof Error ? error.name : "unknown");
     console.error("auth/login upstream failure:", error instanceof Error ? `${error.name}: ${error.message}` : "unknown");
     return NextResponse.json(
-      { message: timedOut ? "انتهت مهلة الاتصال بخدمة تسجيل الدخول." : "تعذر الاتصال بخدمة تسجيل الدخول." },
+      { code, message: timedOut ? "انتهت مهلة الاتصال بخدمة تسجيل الدخول." : "تعذر الاتصال بخدمة تسجيل الدخول." },
       { status: timedOut ? 504 : 502 }
     );
   }
