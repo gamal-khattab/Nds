@@ -35,6 +35,7 @@ import "./mobile-polish.css";
 import "./hero-mobile.css";
 import MobileFx from "./mobile-fx";
 import "./hero-mobile-content.css";
+import "./perf-mobile.css";
 import WhyNds from "./why-nds";
 import ErpShowcase from "./erp-showcase";
 import { getHomeAlternates, organizationJsonLd } from "@/lib/seo";

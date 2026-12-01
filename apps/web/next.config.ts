@@ -3,6 +3,9 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   reactStrictMode: true,
   output: "standalone",
+  poweredByHeader: false,
+  compress: true,
+  images: { formats: ["image/avif", "image/webp"], minimumCacheTTL: 2678400 },
   async headers() {
     return [{
       source: "/:path*",
@@ -13,6 +16,9 @@ const nextConfig: NextConfig = {
         { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
         { key: "Content-Security-Policy", value: "base-uri 'self'; form-action 'self'; frame-ancestors 'none'; object-src 'none'" }
       ]
+    }, {
+      source: "/images/:path*",
+      headers: [{ key: "Cache-Control", value: "public, max-age=86400, stale-while-revalidate=604800" }]
     }];
   }
 };

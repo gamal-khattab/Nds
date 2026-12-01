@@ -17,17 +17,19 @@ export default function HeroStage({ market, locale }: { market: MarketCode; loca
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
     let width = 0, height = 0, frame = 0, visible = true;
+    const lite = window.innerWidth < 900 || (navigator.hardwareConcurrency || 8) <= 4;
+    let last = 0;
     const mouse = { x: -999, y: -999 };
     let dots: Array<{ x: number; y: number; vx: number; vy: number }> = [];
 
     const resize = () => {
-      const ratio = Math.min(window.devicePixelRatio || 1, 1.5);
+      const ratio = Math.min(window.devicePixelRatio || 1, lite ? 1 : 1.5);
       width = hero.clientWidth;
       height = hero.clientHeight;
       canvas.width = width * ratio;
       canvas.height = height * ratio;
       context.setTransform(ratio, 0, 0, ratio, 0, 0);
-      const count = Math.min(90, Math.round((width * height) / 17000));
+      const count = Math.min(lite ? 36 : 90, Math.round((width * height) / (lite ? 24000 : 17000)));
       dots = Array.from({ length: count }, () => ({ x: Math.random() * width, y: Math.random() * height, vx: (Math.random() - .5) * .35, vy: (Math.random() - .5) * .35 }));
     };
 
@@ -43,11 +45,13 @@ export default function HeroStage({ market, locale }: { market: MarketCode; loca
 
     const draw = (time: number) => {
       frame = 0;
+      if (lite && time - last < 33) { if (visible && !document.hidden) frame = requestAnimationFrame(draw); return; }
+      last = time;
       context.clearRect(0, 0, width, height);
       context.globalCompositeOperation = "lighter";
 
       // Light streams with a bright comet travelling along each one.
-      for (let i = 0; i < 6; i++) {
+      for (let i = 0; i < (lite ? 3 : 6); i++) {
         const base = height * (.34 + i * .11);
         const wave = Math.sin(time / 2600 + i) * 40;
         const p = [[-60, base + 90], [width * .3, base - 150 + wave], [width * .65, base + 130 - wave], [width + 60, base - 120]];
@@ -60,7 +64,7 @@ export default function HeroStage({ market, locale }: { market: MarketCode; loca
         context.bezierCurveTo(p[1][0], p[1][1], p[2][0], p[2][1], p[3][0], p[3][1]);
         context.stroke();
         const head = (time / (5200 + i * 700) + i * .17) % 1.25;
-        for (let s = 0; s < 48; s++) {
+        for (let s = 0; s < 48; s += lite ? 2 : 1) {
           const t = head - s * .0027;
           if (t <= 0 || t >= 1) continue;
           context.strokeStyle = `rgba(${color},${(1 - s / 48) * .8})`;

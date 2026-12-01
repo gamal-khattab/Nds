@@ -30,6 +30,27 @@ function getRedirectPath(request: NextRequest): string | null {
   return pathname;
 }
 
+const redirectCache = new Map<string, { at: number; status: number; body: string }>();
+
+/** The redirect lookup runs on every page view; remember answers briefly so it stops costing an API round trip. */
+async function cachedRedirectLookup(url: URL): Promise<Response> {
+  const key = url.toString();
+  const hit = redirectCache.get(key);
+  if (hit && Date.now() - hit.at < (hit.status === 503 ? 15000 : 60000)) {
+    return new Response(hit.body || null, { status: hit.status, headers: { "Content-Type": "application/json" } });
+  }
+  let status = 503;
+  let body = "";
+  try {
+    const response = await fetch(url, { headers: { Accept: "application/json" }, cache: "no-store", signal: AbortSignal.timeout(2000) });
+    status = response.status;
+    body = await response.text();
+  } catch { /* API unreachable: remember briefly so requests do not each wait for the timeout */ }
+  if (redirectCache.size > 500) redirectCache.clear();
+  redirectCache.set(key, { at: Date.now(), status, body });
+  return new Response(body || null, { status, headers: { "Content-Type": "application/json" } });
+}
+
 export async function middleware(request: NextRequest) {
   const legacy = request.nextUrl.pathname.match(/^\/(?:sa|eg)(?:\/(ar|en)(?=\/|$))?(\/.*)?$/);
   if (legacy) {
@@ -48,11 +69,7 @@ export async function middleware(request: NextRequest) {
     try {
       const url = new URL(endpoint);
       url.searchParams.set("path", redirectPath);
-      const response = await fetch(url, {
-        headers: { Accept: "application/json" },
-        cache: "no-store",
-        signal: AbortSignal.timeout(2000)
-      });
+      const response = await cachedRedirectLookup(url);
 
       if (response.ok) {
         const payload = await response.json() as {

@@ -76,7 +76,7 @@ async function fetchPublicSite(
   try {
     const response = await fetch(url, {
       headers: { Accept: "application/json" },
-      cache: "no-store",
+      next: { revalidate: 30 },
       signal: AbortSignal.timeout(API_TIMEOUT_MS)
     });
 
@@ -141,7 +141,7 @@ export async function getPublicContent(
   try {
     const response = await fetch(url, {
       headers: { Accept: "application/json" },
-      cache: "no-store",
+      next: { revalidate: 30 },
       signal: AbortSignal.timeout(API_TIMEOUT_MS)
     });
     if (!response.ok) return [];
@@ -170,7 +170,7 @@ export async function getPublicContentItem(
   try {
     const response = await fetch(url, {
       headers: { Accept: "application/json" },
-      cache: "no-store",
+      next: { revalidate: 30 },
       signal: AbortSignal.timeout(API_TIMEOUT_MS)
     });
     if (!response.ok) return null;

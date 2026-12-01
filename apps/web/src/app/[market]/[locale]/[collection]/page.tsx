@@ -50,7 +50,7 @@ async function loadPage(market: Market, locale: Locale, slug: string): Promise<P
   url.searchParams.set("locale", locale);
 
   try {
-    const response = await fetch(url, { headers: { Accept: "application/json" }, cache: "no-store" });
+    const response = await fetch(url, { headers: { Accept: "application/json" }, next: { revalidate: 30 } });
     if (!response.ok) return null;
     const payload = await response.json() as { data?: PublicPage };
     return payload.data && typeof payload.data.title === "string" ? payload.data : null;

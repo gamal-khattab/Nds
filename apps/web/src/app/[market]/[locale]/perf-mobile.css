@@ -1,0 +1,5 @@
+/* Sections below the fold are rendered only when they approach the viewport (big win on phones). */
+main[data-home] > section:not([data-hero]):not(:first-of-type) {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 720px;
+}
