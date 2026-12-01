@@ -4,6 +4,7 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { getAdminSession } from "@/lib/admin-session";
 import { getHeroAppearance } from "@/lib/appearance-store";
+import { ndsTitle } from "@/lib/page-title";
 import { heroVars } from "@/lib/appearance-shared";
 import HeroBackdrop from "../../[market]/[locale]/hero-backdrop";
 import HeroStage from "../../[market]/[locale]/hero-stage";
@@ -20,8 +21,7 @@ async function currentLocale(): Promise<LoginLocale> {
 }
 
 export async function generateMetadata(): Promise<Metadata> {
-  const locale = await currentLocale();
-  return { title: loginText[locale].title, robots: { index: false, follow: false } };
+  return { title: ndsTitle("Login"), robots: { index: false, follow: false } };
 }
 
 export default async function AdminLoginPage() {

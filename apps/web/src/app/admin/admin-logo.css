@@ -1,0 +1,43 @@
+/* NDS admin sidebar logo: transparent, soft halo, gentle float, glint across the letters (same language as the login page) */
+@keyframes ndsLogoFloat { 50% { transform: translateY(-3px); } }
+@keyframes ndsLogoGlint { from { background-position: 170% 0; } to { background-position: -70% 0; } }
+@keyframes ndsLogoHalo { 50% { opacity: .95; transform: scale(1.1); } }
+
+html body main.admin-shell .admin-sidebar .admin-brand .admin-logo {
+  position: relative; isolation: isolate; background: transparent; box-shadow: none; border-radius: 0; padding: 0;
+  animation: ndsLogoFloat 6s ease-in-out infinite;
+}
+html body main.admin-shell .admin-sidebar .admin-brand .admin-logo::before {
+  content: ""; position: absolute; inset: -14px -10px; z-index: -1; border-radius: 50%; pointer-events: none;
+  background: radial-gradient(closest-side, #40cfc94d, #2878d022 55%, transparent);
+  filter: blur(8px); opacity: .65; animation: ndsLogoHalo 5s ease-in-out infinite;
+}
+html body main.admin-shell .admin-sidebar .admin-brand .admin-logo-full {
+  height: 40px; width: auto; max-width: 100%;
+  filter: drop-shadow(0 0 10px #8fc4ff55) drop-shadow(0 0 1.5px #ffffff66) drop-shadow(0 6px 10px #0008);
+  transition: transform .35s cubic-bezier(.2, .7, .2, 1), filter .35s;
+}
+html body main.admin-shell .admin-sidebar .admin-brand .admin-logo:hover .admin-logo-full {
+  transform: scale(1.05);
+  filter: drop-shadow(0 0 14px #8fc4ffaa) drop-shadow(0 0 2px #ffffff99) drop-shadow(0 8px 12px #000a);
+}
+@supports ((-webkit-mask-image: url("/x.png")) or (mask-image: url("/x.png"))) {
+  html body main.admin-shell .admin-sidebar .admin-brand .admin-logo::after {
+    content: ""; position: absolute; inset: 0; pointer-events: none;
+    background: linear-gradient(105deg, transparent 38%, #ffffffee 50%, transparent 62%) 170% 0 / 260% 100% no-repeat;
+    -webkit-mask: url("/images/nds-logo.png") center / 100% 100% no-repeat;
+    mask: url("/images/nds-logo.png") center / 100% 100% no-repeat;
+    animation: ndsLogoGlint 4.8s ease-in-out infinite;
+  }
+}
+
+/* Collapsed sidebar: only the small mark shows, so no halo/glint, just a soft glow */
+html[data-admin-collapsed="1"] body main.admin-shell .admin-sidebar .admin-brand .admin-logo::before,
+html[data-admin-collapsed="1"] body main.admin-shell .admin-sidebar .admin-brand .admin-logo::after { display: none; }
+html body main.admin-shell .admin-sidebar .admin-brand .admin-logo .brand-mark { filter: drop-shadow(0 0 8px #40cfc9aa); }
+
+@media (prefers-reduced-motion: reduce) {
+  html body main.admin-shell .admin-sidebar .admin-brand .admin-logo,
+  html body main.admin-shell .admin-sidebar .admin-brand .admin-logo::before,
+  html body main.admin-shell .admin-sidebar .admin-brand .admin-logo::after { animation: none; }
+}

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import { ADMIN_SCREEN_TITLES, ndsTitle } from "@/lib/page-title";
 import LeadsModule from "./leads-module";
 import ContentModule from "./content-module";
 import MediaModule from "./media-module";
@@ -76,6 +77,12 @@ export default function AdminDashboard({ userName, permissions, initialLocale = 
   const [active, setActive] = useState<SectionKey>("overview");
   const [search, setSearch] = useState("");
   const [pagesTab, setPagesTab] = useState<"pages" | "appearance">("appearance");
+
+  // Browser-tab title follows the open screen: "NDS | Dashboard", "NDS | Leads", ...
+  useEffect(() => {
+    const screen = active === "pages" && pagesTab === "appearance" ? "Site Appearance" : (ADMIN_SCREEN_TITLES[active] ?? "Dashboard");
+    document.title = ndsTitle(screen);
+  }, [active, pagesTab]);
   const [appearanceSeen, setAppearanceSeen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [slug, setSlug] = useState("home");

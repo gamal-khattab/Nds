@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import { cookies } from "next/headers";
 import { getAdminSession } from "@/lib/admin-session";
+import { ndsTitle } from "@/lib/page-title";
 import AdminDashboard from "./admin-dashboard";
 import AdminFx from "./admin-fx";
 import AdminChrome from "./admin-chrome";
@@ -14,9 +15,10 @@ import "./admin-fit.css";
 import "./admin-leads.css";
 import "./admin-v3.css";
 import "./admin-appearance.css";
+import "./admin-logo.css";
 
 export const metadata: Metadata = {
-  title: "Admin Dashboard | NDS Technology",
+  title: ndsTitle("Dashboard"),
   description: "NDS Technology website administration workspace.",
   robots: { index: false, follow: false }
 };

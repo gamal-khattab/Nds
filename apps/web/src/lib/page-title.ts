@@ -1,0 +1,25 @@
+/** One place for the browser-tab title format: "NDS | <screen>". */
+export const TITLE_BRAND = "NDS";
+
+export function ndsTitle(screen: string): string {
+  return `${TITLE_BRAND} | ${screen}`;
+}
+
+/** Admin dashboard screens, keyed like the dashboard's section keys. */
+export const ADMIN_SCREEN_TITLES: Record<string, string> = {
+  overview: "Dashboard",
+  pages: "Pages",
+  navigation: "Menus & Footer",
+  services: "Services",
+  industries: "Industries",
+  projects: "Projects",
+  news: "News",
+  media: "Media Library",
+  leads: "Leads",
+  seo: "SEO & Redirects",
+  markets: "Markets & Languages",
+  users: "Users & Roles",
+  publishing: "Publishing",
+  activity: "Activity Log",
+  security: "Security"
+};

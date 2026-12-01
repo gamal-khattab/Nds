@@ -2,6 +2,7 @@ import Tilt3D from "./tilt-3d";
 import SiteFooter from "./site-footer";
 import HeroDepth from "./hero-depth";
 import type { Metadata } from "next";
+import { ndsTitle } from "@/lib/page-title";
 import { notFound } from "next/navigation";
 import { Fragment, type CSSProperties } from "react";
 import { getPublicContent, getPublicSite, type LocaleCode, type MarketCode, type PublicContentItem } from "@/lib/content-api";
@@ -73,7 +74,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const result = await getPublicSite(market, locale);
   if (result.kind === "ready") {
     return {
-      title: result.data.hero?.seo_title || result.data.hero?.title || result.data.brand_name || "NDS Technology",
+      title: ndsTitle("Home"),
       description: result.data.hero?.seo_description || result.data.hero?.summary,
       alternates: { canonical: `/${market}/${locale}`, languages: await getHomeAlternates() },
       openGraph: {
@@ -93,7 +94,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   }
 
   return {
-    title: locale === "ar" ? "NDS Technology | الموقع الرسمي" : "NDS Technology | Official Website",
+    title: ndsTitle("Home"),
     robots: { index: false, follow: false }
   };
 }

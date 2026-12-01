@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { ndsTitle } from "@/lib/page-title";
 import { notFound } from "next/navigation";
 import { getPublicContent, getPublicSite } from "@/lib/content-api";
 import styles from "../page.module.css";
@@ -101,7 +102,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     const path = "/" + listing.market + "/" + listing.locale + "/" + listing.collection;
     const title = listing.title + " | " + (listing.site?.brand_name || "NDS Technology");
     return {
-      title,
+      title: ndsTitle(listing.title),
       alternates: { canonical: path },
       openGraph: { type: "website", url: path, title, locale: listing.locale === "ar" ? "ar_AR" : "en_US" },
       ...(listing.items.length === 0 ? { robots: { index: false, follow: true } } : {})
@@ -112,7 +113,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!resolved) return { title: "NDS Technology", robots: { index: false, follow: false } };
 
   return {
-    title: resolved.page.seo_title || resolved.page.title,
+    title: ndsTitle(resolved.page.title),
     description: resolved.page.seo_description || resolved.page.summary || undefined,
     alternates: { canonical: "/" + resolved.market + "/" + resolved.locale + "/" + resolved.page.slug },
     openGraph: {
