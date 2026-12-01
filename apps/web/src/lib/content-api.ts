@@ -1,6 +1,11 @@
 export type MarketCode = "sa" | "eg";
 export type LocaleCode = "ar" | "en";
 
+import { fallbackSite } from "./fallback-site";
+
+/** A slow or sleeping API must not keep a visitor waiting on a blank screen. */
+const API_TIMEOUT_MS = 4000;
+
 export interface PublicNavigationItem {
   label: string;
   href: string;
@@ -32,7 +37,7 @@ export interface PublicSiteContent {
 }
 
 export type PublicSiteResult =
-  | { kind: "ready"; data: PublicSiteContent }
+  | { kind: "ready"; data: PublicSiteContent; fallback?: boolean }
   | { kind: "unconfigured" }
   | { kind: "unavailable"; status?: number };
 
@@ -50,6 +55,17 @@ export async function getPublicSite(
   market: MarketCode,
   locale: LocaleCode
 ): Promise<PublicSiteResult> {
+  const result = await fetchPublicSite(market, locale);
+  if (result.kind === "ready") return result;
+
+  console.warn(`[content-api] using built-in content for ${market}/${locale}: ${result.kind}${"status" in result && result.status ? ` ${result.status}` : ""}`);
+  return { kind: "ready", data: fallbackSite(market, locale), fallback: true };
+}
+
+async function fetchPublicSite(
+  market: MarketCode,
+  locale: LocaleCode
+): Promise<PublicSiteResult> {
   const endpoint = getApiEndpoint();
   if (!endpoint) return { kind: "unconfigured" };
 
@@ -60,7 +76,8 @@ export async function getPublicSite(
   try {
     const response = await fetch(url, {
       headers: { Accept: "application/json" },
-      cache: "no-store"
+      cache: "no-store",
+      signal: AbortSignal.timeout(API_TIMEOUT_MS)
     });
 
     if (!response.ok) return { kind: "unavailable", status: response.status };
@@ -124,7 +141,8 @@ export async function getPublicContent(
   try {
     const response = await fetch(url, {
       headers: { Accept: "application/json" },
-      cache: "no-store"
+      cache: "no-store",
+      signal: AbortSignal.timeout(API_TIMEOUT_MS)
     });
     if (!response.ok) return [];
     const payload = await response.json() as { data?: PublicContentItem[] };
@@ -152,7 +170,8 @@ export async function getPublicContentItem(
   try {
     const response = await fetch(url, {
       headers: { Accept: "application/json" },
-      cache: "no-store"
+      cache: "no-store",
+      signal: AbortSignal.timeout(API_TIMEOUT_MS)
     });
     if (!response.ok) return null;
 
