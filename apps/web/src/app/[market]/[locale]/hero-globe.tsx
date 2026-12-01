@@ -30,6 +30,8 @@ const toPoint = (lat: number, lon: number): Point => {
 };
 const clamp = (v: number, lo = 0, hi = 1) => Math.min(hi, Math.max(lo, v));
 const easeOut = (t: number) => 1 - Math.pow(1 - t, 3);
+/** Phone layout: every city is labelled at a smaller size, each placed clear of its neighbours. Offsets are fractions of the canvas size, indexed like CITIES. */
+const COMPACT: Record<number, [number, number]> = { 0: [.02, .085], 1: [-.045, .075], 2: [.06, -.04], 3: [.02, -.075], 4: [0, -.065] };
 
 const cityPoints = CITIES.map((c) => toPoint(c.lat, c.lon));
 const hubIndex = Math.max(0, CITIES.findIndex((c) => c.hub));
@@ -84,6 +86,7 @@ export default function HeroGlobe({ locale }: { locale: LocaleCode }) {
     });
 
     let size = 0;
+    let compact = false;
     let frame = 0;
     let visible = true;
     const pointer = { x: 0, y: 0, tx: 0, ty: 0 };
@@ -143,7 +146,7 @@ export default function HeroGlobe({ locale }: { locale: LocaleCode }) {
         context.shadowBlur = 0;
       });
 
-      const title = Math.max(12, size * .03);
+      const title = Math.max(compact ? 14 : 12, size * .03);
       const sub = title * .74;
       const family = getComputedStyle(canvas!).fontFamily;
       context.textAlign = "center";
@@ -173,9 +176,11 @@ export default function HeroGlobe({ locale }: { locale: LocaleCode }) {
         if (enter <= 0) { context.globalAlpha = 1; return; }
         const name = locale === "ar" ? city.ar : city.en;
         const float = still ? 0 : Math.sin(seconds * 1.2 + i * 1.7) * 2;
-        const cx = p.x + city.ox * size * .75 * enter;
-        const cy = p.y + city.oy * size * .75 * enter + float + (1 - enter) * 14;
-        const nameSize = city.hub ? title * 1.25 : title * 1.08;
+        const off: [number, number] = compact ? (COMPACT[i] ?? [city.ox, city.oy]) : [city.ox, city.oy];
+        const k = compact ? 1 : .75;
+        const cx = p.x + off[0] * size * k * enter;
+        const cy = p.y + off[1] * size * k * enter + float + (1 - enter) * 14;
+        const nameSize = (city.hub ? title * 1.25 : title * 1.08) * (compact ? .8 : 1);
         context.font = `800 ${nameSize}px ${family}`;
         const w = context.measureText(name).width;
         context.globalAlpha = fade * enter;
@@ -202,7 +207,7 @@ export default function HeroGlobe({ locale }: { locale: LocaleCode }) {
         shine.addColorStop(1, "#ffffff");
         context.save();
         context.lineJoin = "round";
-        context.lineWidth = 3.5;
+        context.lineWidth = compact ? 3 : 3.5;
         context.strokeStyle = "rgba(4,16,38,.55)";
         context.strokeText(name, cx, cy);
         context.shadowColor = `rgba(${accent},.9)`;
@@ -223,6 +228,7 @@ export default function HeroGlobe({ locale }: { locale: LocaleCode }) {
     function resize() {
       const ratio = Math.min(window.devicePixelRatio || 1, 2);
       size = canvas!.clientWidth;
+      compact = window.matchMedia("(max-width: 900px)").matches;
       canvas!.width = size * ratio;
       canvas!.height = size * ratio;
       context!.setTransform(ratio, 0, 0, ratio, 0, 0);

@@ -1,0 +1,41 @@
+/* Headline accent word (all new sections) */
+.nx h2 em { font-style: normal; background: linear-gradient(110deg, #d4af37, #6ee6d4, #d4af37); background-size: 220% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: nxShift 6s linear infinite; }
+.nx-cert h2 em { background-image: linear-gradient(110deg, #164e8f, #2bb3a9, #d4af37, #164e8f); background-size: 250% 100%; }
+
+/* Certifications: number no longer collides with the seal; living orbit */
+.nx-card-n { inset-block-start: auto; inset-block-end: 12px; inset-inline-start: auto; inset-inline-end: 18px; font-size: 52px; }
+.nx-card::before { opacity: .5; }
+.nx-card h3 { font-size: 19px; }
+.nx-seal-core { transform-box: fill-box; transform-origin: center; animation: sxBeat 3.2s ease-in-out infinite; }
+.nx-orbit::after { content: ""; position: absolute; inset: 36%; z-index: 0; border-radius: 50%; border: 2px solid #d4af37; pointer-events: none; animation: sxWave 3.6s ease-out infinite; }
+.nx-core { z-index: 1; overflow: hidden; }
+.nx-core::after { content: ""; position: absolute; inset: -20%; background: linear-gradient(110deg, transparent 40%, #ffffff55 50%, transparent 60%); translate: -120% 0; animation: sxSheen 3.4s ease-in-out infinite; }
+
+/* Clients: trust network */
+.nx-netcard { position: relative; overflow: hidden; margin-bottom: 28px; padding: clamp(26px, 4vw, 46px); border-radius: 28px; border: 1px solid #ffffff1f; background: radial-gradient(50% 80% at 50% 50%, #164e8f55, transparent 70%), #ffffff08; backdrop-filter: blur(8px); }
+.nx-net { display: flex; align-items: center; justify-content: center; }
+.nx-mkt { position: relative; z-index: 1; display: flex; align-items: center; gap: 10px; padding: 14px 22px; border-radius: 18px; border: 1px solid #d4af3766; background: #0b2a50; color: #e6cd7a; font-size: clamp(14px, 2vw, 18px); font-weight: 800; white-space: nowrap; box-shadow: 0 20px 40px -24px #000; }
+.nx-mkt-dot { width: 10px; height: 10px; border-radius: 50%; background: #6ee6d4; animation: nxPing 2.2s ease-out infinite; }
+.nx-link { position: relative; flex: 1; min-width: 40px; height: 2px; background: repeating-linear-gradient(90deg, #d4af3799 0 8px, transparent 8px 16px); background-size: 16px 2px; animation: sxDash 1s linear infinite; }
+.nx-link::after { content: ""; position: absolute; top: 50%; left: 0; width: 10px; height: 10px; margin-top: -5px; border-radius: 50%; background: #ffe8a3; box-shadow: 0 0 14px #d4af37; animation: sxTravel 2.8s ease-in-out infinite; }
+.nx-hub { position: relative; z-index: 2; display: grid; place-items: center; width: clamp(110px, 16vw, 150px); aspect-ratio: 1; margin-inline: -6px; border-radius: 50%; border: 1px solid #d4af3799; background: radial-gradient(closest-side, #123761, #0a2342); box-shadow: 0 0 0 10px #d4af3712, 0 30px 60px -20px #000; }
+.nx-hub::before, .nx-hub::after { content: ""; position: absolute; inset: 0; border-radius: 50%; border: 1.5px solid #d4af37; animation: sxRing 3.6s ease-out infinite; }
+.nx-hub::after { animation-delay: 1.8s; }
+.nx-hub img { position: relative; z-index: 1; width: 64%; height: auto; }
+.nx-netcap { margin-top: 24px; text-align: center; color: #c3d2e4; font-weight: 700; }
+
+@keyframes sxBeat { 0%, 100% { scale: 1; } 50% { scale: 1.07; } }
+@keyframes sxWave { from { scale: .6; opacity: .7; } to { scale: 2.1; opacity: 0; } }
+@keyframes sxSheen { 0%, 40% { translate: -120% 0; } 100% { translate: 120% 0; } }
+@keyframes sxDash { to { background-position: 16px 0; } }
+@keyframes sxTravel { 0% { left: 0; opacity: 0; } 15%, 85% { opacity: 1; } 100% { left: calc(100% - 10px); opacity: 0; } }
+@keyframes sxRing { from { scale: 1; opacity: .7; } to { scale: 1.9; opacity: 0; } }
+
+@media (max-width: 560px) {
+  .nx-mkt { padding: 10px 12px; }
+  .nx-mkt-dot { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nx-orbit::after, .nx-core::after, .nx-hub::before, .nx-hub::after, .nx-link, .nx-link::after { animation: none !important; }
+  .nx-link::after { display: none; }
+}

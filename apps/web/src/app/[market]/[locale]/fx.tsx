@@ -25,7 +25,7 @@ export default function FxLayer() {
     window.addEventListener("scroll", onScroll, { passive: true });
     onScroll();
 
-    const spot = ".nx-card,.nx-metric,.nx-logo,.nx-feat li,.nx-term";
+    const spot = ".nx-card,.nx-metric,.nx-logo,.nx-feat li,.nx-term,.sx-ch";
     let tilted: HTMLElement | null = null;
     const reset = (el: HTMLElement | null) => {
       el?.style.setProperty("--rx", "0deg");

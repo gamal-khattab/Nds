@@ -521,3 +521,21 @@
 @media (prefers-reduced-motion: reduce) {
   .solutions::before, .solutions::after, .why::after, .sectorPanel::before, .solution svg, .timeline li span::after, .footer::before { animation: none; }
 }
+
+/* Header v2: compact logo; header scrolls away on phones */
+.headerRow { min-height: 66px; padding-block: 10px; }
+.brand img { height: 44px; }
+
+@media (max-width: 900px) {
+  .header { position: absolute; }
+  .headerSolid { position: relative; }
+  .headerRow { min-height: 56px; padding: 8px 14px; gap: 10px; flex-wrap: nowrap; }
+  .brand img { height: 34px; }
+  .headerTools { gap: 8px; }
+  .mobileLanguage { width: 34px; height: 34px; font-size: 11px; }
+  .headerTools button:not(.menuButton) { width: 34px; height: 34px; }
+}
+@media (max-width: 420px) {
+  .headerRow { padding-inline: 12px; }
+  .brand img { height: 30px; }
+}

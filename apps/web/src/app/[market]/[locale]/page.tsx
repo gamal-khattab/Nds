@@ -10,7 +10,7 @@ import home from "./home.module.css";
 import HomeHeader from "./home-header";
 import HomeMotion from "./home-motion";
 import SolutionsGrid from "./solutions-grid";
-import SectorExplorer from "./sector-explorer";
+import SectorShowcase from "./sector-showcase";
 import Journey from "./journey";
 import { footerLists, ticker } from "./home-content";
 import { About, Compliance, Faq, ImpactNumbers, MobileApps, Offices, Stories } from "./home-sections";
@@ -30,6 +30,8 @@ import SectionFx2 from "./section-fx2";
 import "./nds-v7.css";
 import { Certifications, Clients, PosSection } from "./new-sections";
 import FxLayer from "./fx";
+import "./hero-mobile.css";
+import MobileFx from "./mobile-fx";
 import WhyNds from "./why-nds";
 import ErpShowcase from "./erp-showcase";
 import { getHomeAlternates, organizationJsonLd } from "@/lib/seo";
@@ -142,6 +144,7 @@ export default async function LocalizedHomePage({ params }: PageProps) {
       <HomeHeader market={market} locale={locale} brand={site.brand_name ?? "NDS"} navigation={site.navigation ?? []} />
       <section className={home.hero} id="top" data-hero style={heroVars(look, direction === "rtl") as CSSProperties}>
         <HeroBackdrop look={look} />
+        <MobileFx />
         <div className={home.spot} aria-hidden="true" />
         <HeroStage market={market} locale={locale} />
         <div className={home.aurora} data-hx="aurora" aria-hidden="true" />
@@ -191,7 +194,7 @@ export default async function LocalizedHomePage({ params }: PageProps) {
       {projects.length === 0 && <Stories market={market} locale={locale} />}
       <ContentSection id="projects" title={isArabic ? "مشروعات مختارة" : "Selected Projects"} items={projects} market={market} locale={locale} collection="projects" />
       <Clients market={market} locale={locale} />
-      <SectorExplorer market={market} locale={locale} />
+      <SectorShowcase market={market} locale={locale} />
       <ContentSection id="industries" title={isArabic ? "القطاعات التي نخدمها" : "Industries"} items={industries} market={market} locale={locale} collection="industries" />
       <Compliance market={market} locale={locale} />
       <Certifications market={market} locale={locale} />

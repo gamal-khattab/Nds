@@ -1,9 +1,11 @@
-import type { CSSProperties } from "react";
+import { Fragment, type CSSProperties } from "react";
 import type { LocaleCode, MarketCode } from "@/lib/content-api";
 import { compliance, impact, offices, sectors, type Text } from "./home-content";
 import { CountUp, Reveal } from "./reveal";
 import "./new-sections.css";
 import "./upgrades.css";
+import PosLive from "./pos-live";
+import "./polish-v2.css";
 
 type Props = { market: MarketCode; locale: LocaleCode };
 
@@ -43,7 +45,7 @@ export function Certifications({ market, locale }: Props) {
       <div className="nx-in nx-cert-top">
         <Reveal className="nx-head">
           <span className="nx-kicker">{ar ? "الامتثال والثقة" : "Compliance & trust"}</span>
-          <h2 id="nx-cert-title">{ar ? "شهادات وامتثال موثوقة عالميًا، معتمدة محليًا" : "Globally trusted compliance, locally certified"}</h2>
+          <h2 id="nx-cert-title">{ar ? <>شهادات وامتثال موثوقة عالميًا، <em>معتمدة محليًا</em></> : <>Globally trusted compliance, <em>locally certified</em></>}</h2>
           <p className="nx-sub">
             {ar ? "أنظمتنا تلتزم بمتطلبات الجهات التنظيمية في السوق الذي تعمل فيه، فتركّز أنت على نشاطك." : "Our systems follow the regulatory requirements of the market you operate in, so you can focus on your business."}
           </p>
@@ -86,11 +88,6 @@ export function Certifications({ market, locale }: Props) {
 
 export function PosSection({ market, locale }: Props) {
   const ar = locale === "ar";
-  const currency = market === "eg" ? (ar ? "ج.م" : "EGP") : (ar ? "ر.س" : "SAR");
-  const rows = ar
-    ? [{ n: "قهوة مختصة", p: 18 }, { n: "كرواسان", p: 12 }, { n: "عصير طازج", p: 15 }]
-    : [{ n: "Specialty coffee", p: 18 }, { n: "Croissant", p: 12 }, { n: "Fresh juice", p: 15 }];
-  const total = rows.reduce((sum, r) => sum + r.p, 0);
   const features = ar
     ? [
         { t: "كاشير بسيط وسريع", d: "واجهة واضحة تختصر خطوات البيع على فريقك." },
@@ -104,10 +101,6 @@ export function PosSection({ market, locale }: Props) {
         { t: "E-invoicing", d: "Invoices that meet the e-invoicing requirements of your market." },
         { t: "Live reports", d: "Branch and shift sales in one dashboard." }
       ];
-  const notes = ar
-    ? ["تم تحديث المخزون", "أُرسلت الفاتورة الإلكترونية", "دخلت المبيعات التقرير"]
-    : ["Stock updated", "E-invoice sent", "Sale added to report"];
-  const bars = [.5, .8, .62, .95, .7, .88];
   const posSectors = sectors.filter((s) => s.modules.en.includes("Point of sale"));
 
   return (
@@ -118,7 +111,9 @@ export function PosSection({ market, locale }: Props) {
         <div>
           <Reveal className="nx-head">
             <span className="nx-kicker">{ar ? "نقاط البيع" : "Point of sale"}</span>
-            <h2 id="nx-pos-title">{ar ? "نظام نقاط البيع الذي يبيع بسرعة ويحاسب بدقة" : "The point of sale that sells fast and accounts precisely"}</h2>
+            <h2 id="nx-pos-title">
+              {ar ? <>نظام نقاط البيع الذي <em>يبيع بسرعة ويحاسب بدقة</em></> : <>The point of sale that <em>sells fast and accounts precisely</em></>}
+            </h2>
             <p className="nx-sub">
               {ar ? "من الكاشير إلى المخزن إلى الحسابات في منظومة واحدة، لكل فروعك." : "From cashier to stockroom to accounts in one system, across all your branches."}
             </p>
@@ -141,34 +136,7 @@ export function PosSection({ market, locale }: Props) {
             <a className="nx-cta" href={`/${market}/${locale}/request-proposal`}>{ar ? "اطلب عرضًا لنظام نقاط البيع" : "Request a POS proposal"}</a>
           </Reveal>
         </div>
-
-        <div className="nx-stage" aria-hidden="true">
-          <div className="nx-halo" />
-          <div className="nx-term">
-            <div className="nx-term-bar"><i /><i /><i /><b>{ar ? "نقطة بيع" : "POS"}</b></div>
-            <ul className="nx-term-rows">
-              {rows.map((r, i) => (
-                <li key={r.n} style={{ "--i": i } as CSSProperties}><span>{r.n}</span><em>{r.p} {currency}</em></li>
-              ))}
-            </ul>
-            <div className="nx-term-total"><span>{ar ? "الإجمالي" : "Total"}</span><strong>{total} {currency}</strong></div>
-            <div className="nx-term-pay">
-              <span className="nx-pay-a">{ar ? "دفع" : "Pay"}</span>
-              <span className="nx-pay-b">{ar ? "✓ تم الدفع" : "✓ Paid"}</span>
-            </div>
-          </div>
-          {notes.map((n, i) => (
-            <div key={n} className={`nx-note nx-note-${i + 1}`} style={{ "--d": `${1.5 + i * 2.6}s` } as CSSProperties}><i />{n}</div>
-          ))}
-          <div className="nx-bars">
-            <small>{ar ? "مبيعات الفروع · عينة" : "Branch sales · sample"}</small>
-            <div>{bars.map((h, i) => <i key={i} style={{ "--h": `${h * 100}%`, "--d": i * .35 } as CSSProperties} />)}</div>
-          </div>
-          <div className="nx-receipt">
-            <div className="nx-qr" />
-            <div><b>{ar ? "فاتورة إلكترونية" : "E-invoice"}</b><small>{ar ? "بيانات توضيحية" : "Sample data"}</small></div>
-          </div>
-        </div>
+        <PosLive market={market} />
       </div>
     </section>
   );
@@ -178,7 +146,11 @@ export function Clients(props: Props) {
   const { locale } = props;
   const ar = locale === "ar";
   const metrics = impact.approved ? impact.items : [];
-  const countries = (Object.keys(offices) as MarketCode[]).map((m) => offices[m].country[locale]);
+  const markets = (Object.keys(offices) as MarketCode[]).map((m) => ({ key: m, name: offices[m].country[locale] }));
+  const nodes = ar ? [...markets].reverse() : markets;
+  const half = Math.ceil(nodes.length / 2);
+  const left = nodes.slice(0, half);
+  const right = nodes.slice(half);
   const modules = Array.from(new Set(sectors.flatMap((s) => s.modules[locale])));
   const row1 = clients.length
     ? clients.map((c) => ({ key: c.name, name: c.name, logo: c.logo }))
@@ -186,6 +158,10 @@ export function Clients(props: Props) {
   const row2 = clients.length
     ? sectors.map((s) => ({ key: s.id, name: s.name[locale], logo: undefined as string | undefined }))
     : modules.map((m) => ({ key: m, name: m, logo: undefined as string | undefined }));
+
+  const node = (n: { key: string; name: string }) => (
+    <div className="nx-mkt"><i className="nx-mkt-dot" /><b dir={ar ? "rtl" : "ltr"}>{n.name}</b></div>
+  );
 
   const lane = (items: typeof row1, label: string, rev = false) => {
     const track = [...items, ...items];
@@ -209,7 +185,7 @@ export function Clients(props: Props) {
       <div className="nx-in">
         <Reveal className="nx-head">
           <span className="nx-kicker">{ar ? "ثقة العملاء" : "Client trust"}</span>
-          <h2 id="nx-clients-title">{ar ? "عملاء يثقون بنا" : "Clients who trust us"}</h2>
+          <h2 id="nx-clients-title">{ar ? <>عملاء <em>يثقون بنا</em></> : <>Clients who <em>trust us</em></>}</h2>
           <p className="nx-sub">
             {clients.length
               ? (ar ? "شركات اختارت NDS لتشغيل أعمالها كل يوم." : "Companies that chose NDS to run their business every day.")
@@ -218,18 +194,24 @@ export function Clients(props: Props) {
         </Reveal>
 
         <Reveal>
-          <div className="nx-metrics">
-            {metrics.map((m) => (
-              <div className="nx-metric" key={m.label.en}>
-                <strong><CountUp value={m.value} /></strong>
-                <span>{m.label[locale]}</span>
-              </div>
-            ))}
-            <div className="nx-metric nx-metric-geo">
-              <div className="nx-countries">{countries.map((c) => <span key={c}><i />{c}</span>)}</div>
-              <span>{ar ? "أسواق نخدمها" : "Markets we serve"}</span>
+          <div className="nx-netcard">
+            <div className="nx-net" dir="ltr">
+              {left.map((n) => <Fragment key={n.key}>{node(n)}<i className="nx-link" /></Fragment>)}
+              <div className="nx-hub"><img src="/images/nds-logo.png" alt="NDS" /></div>
+              {right.map((n) => <Fragment key={n.key}><i className="nx-link" />{node(n)}</Fragment>)}
             </div>
+            <p className="nx-netcap">{ar ? "منظومة واحدة تخدم أسواقًا متعددة" : "One platform serving multiple markets"}</p>
           </div>
+          {metrics.length > 0 && (
+            <div className="nx-metrics">
+              {metrics.map((m) => (
+                <div className="nx-metric" key={m.label.en}>
+                  <strong><CountUp value={m.value} /></strong>
+                  <span>{m.label[locale]}</span>
+                </div>
+              ))}
+            </div>
+          )}
         </Reveal>
       </div>
       {lane(row1, ar ? "عملاؤنا" : "Our clients")}
