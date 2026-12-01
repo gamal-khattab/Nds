@@ -28,9 +28,13 @@ export async function POST(request: NextRequest) {
       method: "POST",
       headers: { Accept: "application/json", "Content-Type": "application/json", ...getClientIpHeaders(request) },
       body: JSON.stringify({ ...credentials, device_name: "nds-admin-web" }),
-      cache: "no-store"
+      cache: "no-store",
+      signal: AbortSignal.timeout(10000)
     });
-    const payload = await response.json();
+    const payload = await response.json().catch(() => null);
+    if (!payload) {
+      return NextResponse.json({ message: "خدمة تسجيل الدخول أرجعت ردًا غير مفهوم." }, { status: 502 });
+    }
 
     if (response.status === 422 && payload.mfa_required) {
       return NextResponse.json(
@@ -60,7 +64,12 @@ export async function POST(request: NextRequest) {
       maxAge: 60 * 60
     });
     return result;
-  } catch {
-    return NextResponse.json({ message: "تعذر الاتصال بخدمة تسجيل الدخول." }, { status: 502 });
+  } catch (error) {
+    const timedOut = error instanceof Error && (error.name === "TimeoutError" || error.name === "AbortError");
+    console.error("auth/login upstream failure:", error instanceof Error ? `${error.name}: ${error.message}` : "unknown");
+    return NextResponse.json(
+      { message: timedOut ? "انتهت مهلة الاتصال بخدمة تسجيل الدخول." : "تعذر الاتصال بخدمة تسجيل الدخول." },
+      { status: timedOut ? 504 : 502 }
+    );
   }
 }
