@@ -3,6 +3,8 @@
 import { useEffect, useMemo, useState } from "react";
 import { ADMIN_SCREEN_TITLES, ndsTitle } from "@/lib/page-title";
 import LeadsModule from "./leads-module";
+import TrialsAdmin from "./trials/trials-admin";
+import "./trials/trials-admin.css";
 import ContentModule from "./content-module";
 import MediaModule from "./media-module";
 import UsersModule from "./users-module";
@@ -25,7 +27,7 @@ import { tr, setAdminLocale } from "./admin-tr";
 
 type PageListItem = { id: number; slug: string; type: string; status: string; market_scope: string[]; translations: Array<{ locale: string; title: string; summary?: string; body?: Record<string, unknown> | null; seo_title?: string | null; seo_description?: string | null }> };
 
-type SectionKey = "overview" | "pages" | "navigation" | "services" | "industries" | "projects" | "news" | "media" | "leads" | "seo" | "markets" | "users" | "publishing" | "activity" | "security";
+type SectionKey = "overview" | "pages" | "navigation" | "services" | "industries" | "projects" | "news" | "media" | "leads" | "trials" | "seo" | "markets" | "users" | "publishing" | "activity" | "security";
 
 const navigation: { key: SectionKey; label: string; icon: string; group: string }[] = [
   { key: "overview", label: "نظرة عامة", icon: "◫", group: "مساحة العمل" },
@@ -37,6 +39,7 @@ const navigation: { key: SectionKey; label: string; icon: string; group: string 
   { key: "news", label: "الأخبار والمقالات", icon: "▥", group: "إدارة المحتوى" },
   { key: "media", label: "مكتبة الوسائط", icon: "▧", group: "إدارة المحتوى" },
   { key: "leads", label: "النماذج والعملاء المحتملون", icon: "◎", group: "التسويق والنمو" },
+  { key: "trials", label: "التجارب المجانية", icon: "◷", group: "التسويق والنمو" },
   { key: "seo", label: "SEO والتحويلات", icon: "⌕", group: "التسويق والنمو" },
   { key: "markets", label: "الأسواق واللغات", icon: "◎", group: "إعدادات النظام" },
   { key: "users", label: "المستخدمون والصلاحيات", icon: "♙", group: "إعدادات النظام" },
@@ -62,6 +65,7 @@ const sectionDescriptions: Record<SectionKey, string> = {
   news: "أدر الأخبار والمقالات والإعلانات والتصنيفات.",
   media: "نظّم الصور والملفات والبيانات البديلة وحقوق الاستخدام.",
   leads: "راجع رسائل التواصل وطلبات الخدمات والعملاء المحتملون.",
+  trials: "تابع التجارب المجانية ومدّدها أو أوقفها أو أكّد الدفع.",
   seo: "تحكم في بيانات محركات البحث والروابط والتحويلات.",
   markets: "أدر إعدادات السعودية ومصر واللغات المتاحة لكل سوق.",
   users: "أدر حسابات الفريق والأدوار ونطاقات الوصول.",
@@ -113,7 +117,7 @@ export default function AdminDashboard({ userName, permissions, initialLocale = 
 
   const filteredNavigation = useMemo(
     () => navigation.filter((item) => {
-      const requiredPermission = item.key === "overview" || item.key === "security" ? null : item.key === "leads" ? "leads.view" : item.key === "media" ? "media.view" : item.key === "users" ? "users.view" : item.key === "seo" ? "seo.view" : item.key === "markets" ? "settings.view" : item.key === "activity" ? "activity.view" : ["services", "industries", "projects", "news"].includes(item.key) ? "content.view" : "pages.view";
+      const requiredPermission = item.key === "overview" || item.key === "security" ? null : item.key === "leads" ? "leads.view" : item.key === "trials" ? "trials.view" : item.key === "media" ? "media.view" : item.key === "users" ? "users.view" : item.key === "seo" ? "seo.view" : item.key === "markets" ? "settings.view" : item.key === "activity" ? "activity.view" : ["services", "industries", "projects", "news"].includes(item.key) ? "content.view" : "pages.view";
       return (!requiredPermission || permissions.includes(requiredPermission)) && t.nav[item.key].toLowerCase().includes(search.trim().toLowerCase());
     }),
     [search, permissions, locale]
@@ -238,7 +242,7 @@ export default function AdminDashboard({ userName, permissions, initialLocale = 
 
   function selectSection(key: SectionKey) {
     if (key !== "pages" && window.location.hash === "#appearance") { try { window.history.replaceState(null, "", window.location.pathname); } catch {} }
-    const requiredPermission = key === "overview" || key === "security" ? null : key === "leads" ? "leads.view" : key === "media" ? "media.view" : key === "users" ? "users.view" : key === "seo" ? "seo.view" : key === "markets" ? "settings.view" : key === "activity" ? "activity.view" : ["services", "industries", "projects", "news"].includes(key) ? "content.view" : "pages.view";
+    const requiredPermission = key === "overview" || key === "security" ? null : key === "leads" ? "leads.view" : key === "trials" ? "trials.view" : key === "media" ? "media.view" : key === "users" ? "users.view" : key === "seo" ? "seo.view" : key === "markets" ? "settings.view" : key === "activity" ? "activity.view" : ["services", "industries", "projects", "news"].includes(key) ? "content.view" : "pages.view";
     if (requiredPermission && !permissions.includes(requiredPermission)) return;
     setActive(key);
     setMenuOpen(false);
@@ -533,7 +537,7 @@ export default function AdminDashboard({ userName, permissions, initialLocale = 
                 <div className="side-card"><h3>{tr("سير العمل")}</h3>{workflowSteps.map((step, index) => <div className={`workflow-step ${pageStatus === step.status ? "current" : ""}`} key={step.status}><i>{index + 1}</i><span><strong>{step.label}</strong><small>{step.hint}</small></span>{pageStatus === step.status && <b>{tr("الحالة الحالية")}</b>}</div>)}</div></aside>
             </div>
             </>
-          ) : active === "leads" ? <LeadsModule canManage={permissions.includes("leads.manage")} /> : active === "services" ? <ContentModule key="service" kind="service" label={activeLabel} permissions={permissions} /> : active === "industries" ? <ContentModule key="industry" kind="industry" label={activeLabel} permissions={permissions} /> : active === "projects" ? <ContentModule key="project" kind="project" label={activeLabel} permissions={permissions} /> : active === "news" ? <ContentModule key="article" kind="article" label={activeLabel} permissions={permissions} /> : active === "media" ? <MediaModule permissions={permissions} /> : active === "users" ? <UsersModule permissions={permissions} /> : active === "navigation" ? <NavigationModule permissions={permissions} /> : active === "seo" ? <RedirectsModule permissions={permissions} /> : active === "markets" ? <MarketSettingsModule permissions={permissions} /> : active === "activity" ? <ActivityModule /> : active === "security" ? <SecurityModule /> : active === "publishing" ? <PublishingModule permissions={permissions} /> : null}
+          ) : active === "trials" ? <TrialsAdmin embedded locale={locale} canManage={permissions.includes("trials.manage")} /> : active === "leads" ? <LeadsModule canManage={permissions.includes("leads.manage")} /> : active === "services" ? <ContentModule key="service" kind="service" label={activeLabel} permissions={permissions} /> : active === "industries" ? <ContentModule key="industry" kind="industry" label={activeLabel} permissions={permissions} /> : active === "projects" ? <ContentModule key="project" kind="project" label={activeLabel} permissions={permissions} /> : active === "news" ? <ContentModule key="article" kind="article" label={activeLabel} permissions={permissions} /> : active === "media" ? <MediaModule permissions={permissions} /> : active === "users" ? <UsersModule permissions={permissions} /> : active === "navigation" ? <NavigationModule permissions={permissions} /> : active === "seo" ? <RedirectsModule permissions={permissions} /> : active === "markets" ? <MarketSettingsModule permissions={permissions} /> : active === "activity" ? <ActivityModule /> : active === "security" ? <SecurityModule /> : active === "publishing" ? <PublishingModule permissions={permissions} /> : null}
 
           {showPreview && <div className="preview-overlay" role="dialog" aria-modal="true" aria-label={tr("معاينة المحتوى")}><div className="preview-modal"><div className="preview-modal-head"><div><span className="step-tag">LIVE PREVIEW</span><h2>{tr("معاينة المحتوى")}</h2></div><button onClick={() => setShowPreview(false)} aria-label={tr("إغلاق المعاينة")}>×</button></div><div className="preview-switch"><button className={previewLocale === "ar" ? "selected" : ""} onClick={() => setPreviewLocale("ar")}>العربية</button><button className={previewLocale === "en" ? "selected" : ""} onClick={() => setPreviewLocale("en")}>English</button></div><div className="preview-page" dir={previewLocale === "ar" ? "rtl" : "ltr"}><div className="preview-brand">NDS<span>.</span></div><span className="preview-eyebrow">NDS TECHNOLOGY</span><h1>{previewLocale === "ar" ? arabicTitle : englishTitle}</h1><p>{previewLocale === "ar" ? arabicSummary : englishSummary}</p></div><p className="preview-disclaimer">{tr("معاينة محلية للمدخلات الحالية — لا تمثل صفحة منشورة.")}</p></div></div>}
           <footer className="admin-footer"><span>© 2026 NDS Technology. All rights reserved.</span><span>ADMIN WORKSPACE</span></footer>
